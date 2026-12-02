@@ -19,17 +19,11 @@ M01–M09 remain [delivery history with prior approvals](VERIFICATION.md#approve
 with no milestone review queued. Dashboard releases and access have
 [dated verification](VERIFICATION.md#dashboard-releases-and-access).
 
-The dashboard branch distinguishes reviews of existing trades from new openings
-on the latest and historical run pages. [Offline dashboard evidence](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/dashboard/test_controller_shows_newly_opened_pairs_in_their_entry_run)
-covers paired legs, partial entries and reserved sets. The development preview
-also explains why an occupied or blocked pair can skip entry. [Offline skip-reason checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/entry-reasons-UqoAQT/verification/test_controller_skips_do_not_invent_a_signal_reason_or_hide_uncertain_entry)
-cover both points at which the controller checks pair availability.
-The journal preview identifies signal exits and uses a 19-column trade table.
-[Offline journal checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/journal-exits-y3nW1E/checks/test_journal_links_signal_to_the_actual_closing_fill)
-cover linked and unattributed closes. Journal summaries now reconcile the balance
-and show a separate total including open trades. The [Python 01 snapshot check](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/account-summary-eFwLZn/published-ledger-check.json)
-matches the rendered offline example to the saved journal postings. The development
-preview uses sample notebooks. Production deployment is pending.
+The [2 December production dashboard release](VERIFICATION.md#2-december-dashboard-release)
+distinguishes existing trade reviews from new openings and explains occupied or
+blocked pairs. Journals show verified exit signals, a 19-column trade table and
+each notebook’s trading total including open trades. All three live account
+summaries and balance breakdowns matched their saved figures.
 
 ## Python 01
 

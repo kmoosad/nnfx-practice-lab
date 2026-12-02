@@ -189,6 +189,20 @@ verified 191 artifacts before archiving/removing the worktree. Row count is date
 Experiment installation evidence: [Python 02](PYTHON_02.md#recorded-installation-evidence)
 and [Python 03](PYTHON_03.md#recorded-installation-evidence).
 
+### 2 December dashboard release
+
+At 22:00 Melbourne (11:00 UTC), the dashboard-only helper installed the six changed
+presentation files from main commit `882ed30`. All ten allowlisted files matched
+the commit. Release `dashboard-deploy-3980ffbcac3e6265bff388e1` passed the helper’s
+service, health and preservation checks. [Deployment receipt](/var/lib/nnfx-dashboard-deploy/20261202T110044270127.json)
+
+The live controller and history pages loaded. All three journal summaries and
+expandable balance breakdowns matched the pre-deployment snapshots and published
+ledger postings. Python 01 showed +897.2462 AUD including open trades, with two
+Exit signal closes, two reverse C1 closes and one close with an unconfirmed trigger.
+Python 02 and 03 each showed 0.0000 AUD trading P/L. The release also passed 32
+offline deployment and dashboard checks. [Live page checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/production-release-NOsHce/live-dashboard-checks.json)
+
 ## Host cleanup
 
 28 November 16:40 [completion verification](/mnt/nnfx-usb/development/data/nnfx-practice-lab/host-cleanup-20261128-ft4lhowm/completion-verification.json)
