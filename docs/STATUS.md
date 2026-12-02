@@ -23,7 +23,10 @@ The dashboard branch distinguishes reviews of existing trades from new openings
 on the latest and historical run pages. [Offline dashboard evidence](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/dashboard/test_controller_shows_newly_opened_pairs_in_their_entry_run)
 covers paired legs, partial entries and reserved sets. The development preview
 also explains why an occupied or blocked pair can skip entry. [Offline skip-reason checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/entry-reasons-UqoAQT/verification/test_controller_skips_do_not_invent_a_signal_reason_or_hide_uncertain_entry)
-cover both points at which the controller checks pair availability. Production deployment is pending.
+cover both points at which the controller checks pair availability.
+The journal preview identifies signal exits and uses a 19-column trade table.
+[Offline journal checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/journal-exits-y3nW1E/checks/test_journal_links_signal_to_the_actual_closing_fill)
+cover linked and unattributed closes. Production deployment is pending.
 
 ## Python 01
 

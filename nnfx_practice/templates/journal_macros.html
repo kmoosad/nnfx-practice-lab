@@ -32,7 +32,7 @@
   {% if leg.broker_state == 'closed' %}
     {% if kind == 'time' %}{{ leg[key]|ny if leg[key] else 'Not recorded' }}
     {% elif kind == 'table_time' %}{{ trade_time(leg[key]) }}
-    {% elif kind == 'reason' %}{{ leg[key]|journal_label }}
+    {% elif kind == 'label' %}{{ leg[key] }}
     {% elif kind == 'amount' %}{{ amount(leg[key], signed=true, missing='Not recorded') }}
     {% else %}{{ leg[key]|number(missing='Not recorded') }}{% endif %}
   {% elif leg.broker_state == 'open' %}<span class="muted">Not closed yet</span>
@@ -71,7 +71,7 @@
     {% if leg.leg_no == 1 and leg.intended_target %}<dt>Planned take-profit price</dt><dd>{{ leg.intended_target|number }}{% if not leg.confirmed_target and leg.broker_state not in ('closed', 'not_opened') %} (not confirmed){% endif %}</dd>{% endif %}
     <dt>Exit date/time</dt><dd>{{ final_value(leg, 'exit_at', 'time') }}</dd>
     <dt>Exit price</dt><dd>{{ final_value(leg, 'exit_price') }}</dd>
-    <dt>Exit reason</dt><dd>{{ final_value(leg, 'exit_reason', 'reason') }}</dd>
+    <dt>Exit reason</dt><dd>{{ final_value(leg, 'exit_label', 'label') }}</dd>
     <dt>Result (pips)</dt><dd>{{ final_value(leg, 'pips', 'amount') }}</dd>
     <dt>Profit / loss ({{ currency }})</dt><dd>{{ final_value(leg, 'trading_pl', 'amount') }}</dd>
     <dt>Financing ({{ currency }})</dt><dd>{{ amount(leg.financing, signed=true, missing='Not recorded') }}</dd>
@@ -103,7 +103,7 @@
   <table class="trade-table">
     <caption class="sr-only">Trade records for {{ notebook_id }}. Dates and times are in New York time.</caption>
     <thead><tr>
-      {% for label in ['Pair / trade', 'Trade status', 'Entry date/time', 'Entry price', 'Stop-loss price', 'Take-profit price', 'Units: entry / current', 'Result (pips)', 'Profit / loss (' ~ currency ~ ')', 'Exit price', 'Exit date/time', 'Exit reason', 'Original stop-loss', 'Move stop to entry', 'Financing (' ~ currency ~ ')', 'Commission (' ~ currency ~ ')', 'Other charges (' ~ currency ~ ')', 'Direction', 'Reporting period', 'Set entry status', 'Broker trade ID', 'Trade set ID'] %}<th scope="col">{{ label }}</th>{% endfor %}
+      {% for label in ['Pair / trade', 'Trade status', 'Entry date/time', 'Entry price', 'Stop-loss price', 'Take-profit price', 'Units: entry / current', 'Result (pips)', 'Profit / loss (' ~ currency ~ ')', 'Exit price', 'Exit date/time', 'Exit reason', 'Original stop-loss', 'Move stop to entry', 'Financing (' ~ currency ~ ')', 'Direction', 'Set entry status', 'Broker trade ID', 'Trade set ID'] %}<th scope="col">{{ label }}</th>{% endfor %}
     </tr></thead>
     <tbody>
     {% for leg in trades.rows %}
@@ -126,19 +126,16 @@
         <td>{{ final_value(leg, 'trading_pl', 'amount') }}</td>
         <td>{{ final_value(leg, 'exit_price') }}</td>
         <td class="trade-time">{{ final_value(leg, 'exit_at', 'table_time') }}</td>
-        <td>{{ final_value(leg, 'exit_reason', 'reason') }}</td>
+        <td>{{ final_value(leg, 'exit_label', 'label') }}</td>
         <td>{{ leg.original_stop|number(missing='Not recorded') }}</td>
         <td class="{{ 'error' if stop_attention else '' }}">{{ stop_change(leg) }}</td>
         <td>{{ amount(leg.financing, signed=true, missing='Not recorded') }}</td>
-        <td>{{ amount(leg.commission, signed=true, missing='Not recorded') }}</td>
-        <td>{{ amount(leg.other_charges, signed=true, missing='Not recorded') }}</td>
         <td>{{ leg.direction|title }}</td>
-        <td>{{ leg.period|journal_label }}</td>
         <td class="{{ 'warning' if leg.establishment_status != 'complete' else '' }}">{{ leg.establishment_status|journal_label }}</td>
         <td>{{ leg.broker_trade_id or 'Not recorded' }}</td>
         <td>{{ leg.set_id }}</td>
       </tr>
-    {% else %}<tr><td colspan="22" class="journal-empty">No trade records match these filters.</td></tr>
+    {% else %}<tr><td colspan="19" class="journal-empty">No trade records match these filters.</td></tr>
     {% endfor %}
     </tbody>
   </table>

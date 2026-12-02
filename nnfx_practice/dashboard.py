@@ -135,6 +135,44 @@ def _pip_location(db, run_id, pair):
     return None
 
 
+def _signal_exit_labels(db):
+    # Reconciliation can mark a request confirmed when its leg is found closed.
+    # Match the actual closing fill to independent evidence from that request.
+    rows = db.execute('''SELECT a.broker_trade_id, d.triggers_json
+        FROM broker_attempts a
+        JOIN pair_decisions d ON d.run_id = a.run_id AND d.stage = a.stage
+            AND d.pair = a.pair AND d.set_id = a.set_id
+        JOIN trade_legs l ON l.set_id = a.set_id AND l.leg_no = a.leg_no
+            AND l.broker_trade_id = a.broker_trade_id
+        JOIN fills f ON f.transaction_id = l.exit_transaction_id AND f.broker_trade_id = l.broker_trade_id
+            AND f.effect = 'close' AND f.reason = l.exit_reason
+        JOIN broker_transactions fill_tx ON fill_tx.transaction_id = f.transaction_id
+        LEFT JOIN broker_transactions order_tx ON order_tx.transaction_id = f.order_id AND order_tx.type = 'MARKET_ORDER'
+        WHERE l.broker_state = 'closed' AND l.exit_reason = 'MARKET_ORDER_TRADE_CLOSE'
+            AND a.stage = 'manage_open' AND a.purpose = 'signal_close' AND a.outcome = 'confirmed'
+            AND d.requested_action = 'close'
+            AND ((a.request_id != '' AND a.request_id IN (fill_tx.request_id, order_tx.request_id))
+                OR CASE WHEN json_valid(a.response_json) THEN
+                    json_extract(a.response_json, '$.body.orderFillTransaction.id') = f.transaction_id
+                    OR json_extract(a.response_json, '$.body.orderCreateTransaction.id') = f.order_id
+                END)
+        GROUP BY a.broker_trade_id HAVING count(*) = 1''')
+    labels = {}
+    for trade_id, triggers in rows:
+        try:
+            evidence = json.loads(triggers or 'null')
+        except ValueError:
+            continue
+        match evidence:
+            case {'reasons': ['c1']}:
+                labels[trade_id] = 'Reverse C1 signal'
+            case {'reasons': ['exit']}:
+                labels[trade_id] = 'Exit signal'
+            case {'reasons': ['c1', 'exit'] | ['exit', 'c1']}:
+                labels[trade_id] = 'Exit signal and reverse C1 signal'
+    return labels
+
+
 def _journal(db, binding, boundary):
     rows = db.execute('''SELECT trade_legs.set_id, leg_no, broker_trade_id, planned_units,
                          initial_units, current_units, broker_state, broker_state_at,
@@ -144,6 +182,7 @@ def _journal(db, binding, boundary):
                          trade_sets.run_id, trade_sets.establishment_status, run_invocations.mode
                          FROM trade_legs JOIN trade_sets USING (set_id)
                          LEFT JOIN run_invocations USING (run_id) ORDER BY trade_sets.rowid, leg_no''').fetchall()
+    signal_exits = _signal_exit_labels(db)
     journal = []
     for row in rows:
         leg = dict(row)
@@ -162,6 +201,9 @@ def _journal(db, binding, boundary):
         # Final outcomes are deliberately absent on open/partly reduced legs.
         if row['broker_state'] != 'closed':
             leg.update(exit_at=None, exit_price=None, exit_reason=None, pips=None, trading_pl=None)
+        leg['exit_label'] = journal_label(leg['exit_reason'])
+        if leg['exit_reason'] == 'MARKET_ORDER_TRADE_CLOSE':
+            leg['exit_label'] = signal_exits.get(leg['broker_trade_id'], 'Trade close order (trigger unconfirmed)')
         journal.append(leg)
     return journal
 
@@ -200,7 +242,7 @@ def journal_table(view, args):
                 return False
         searchable = ' '.join(str(leg.get(key) or '') for key in
                               ('pair', 'direction', 'set_id', 'broker_trade_id', 'run_id',
-                               'exit_reason', 'period', 'broker_state')).casefold()
+                               'exit_reason', 'exit_label', 'period', 'broker_state')).casefold()
         searchable += ' ' + journal_label(leg['exit_reason']).casefold()
         return all(term in searchable for term in filters['q'].casefold().split())
 

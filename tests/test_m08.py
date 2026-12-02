@@ -127,8 +127,51 @@ class DashboardChecks(NotebookCase):
         for column in ('Trade set ID', 'Broker trade ID', 'Pair / trade', 'Direction', 'Units: entry / current',
                        'Entry date/time', 'Trade status', 'Entry price', 'Original stop-loss', 'Stop-loss price',
                        'Take-profit price', 'Exit date/time', 'Exit price', 'Exit reason', 'Result (pips)',
-                       'Financing (USD)', 'Other charges (USD)'):
-            self.assertIn(column, html)
+                       'Financing (USD)'):
+            self.assertIn(f'<th scope="col">{column}</th>', html)
+        for column in ('Commission (USD)', 'Other charges (USD)', 'Reporting period'):
+            self.assertNotIn(f'<th scope="col">{column}</th>', html)
+        detail = self.filtered(record_set='set-a', record_leg='1').split('id="trade-record"', 1)[1]
+        for field in ('Commission (USD)', 'Other charges (USD)', 'Reporting period'):
+            self.assertIn(f'<dt>{field}</dt>', detail)
+
+    def test_journal_links_signal_to_the_actual_closing_fill(self):
+        self.register()
+        self.start_run(self.db, 'management')
+        self.add_decision(self.db, 'EUR-USD', run_id='management', stage='manage_open')
+        self.db.execute("""UPDATE pair_decisions SET requested_action='close',set_id='set-a'
+            WHERE run_id='management' AND stage='manage_open'""")
+        for leg, trade in ((1, '40'), (2, '41')):
+            prepare_attempt(self.db, self.bound, attempt_id='close-' + trade, run_id='management',
+                            stage='manage_open', pair='EUR-USD', set_id='set-a', leg_no=leg,
+                            broker_trade_id=trade, purpose='signal_close', method='PUT',
+                            path=f'/trades/{trade}/close', prepared_at=self.clock.now())
+        self.db.execute("UPDATE broker_attempts SET response_json=? WHERE attempt_id='close-40'",
+                        (json.dumps({'body': {'orderFillTransaction': {'id': '101'}}}),))
+        # Both legs closed. Only the first closing fill came from the signal request.
+        self.snapshot(account(102), order_fill(101, 40, reason='MARKET_ORDER_TRADE_CLOSE'),
+                      order_fill(102, 41, reason='MARKET_ORDER_TRADE_CLOSE'))
+        for reasons, label in ((['exit'], 'Exit signal'), (['c1'], 'Reverse C1 signal'),
+                               (['c1', 'exit'], 'Exit signal and reverse C1 signal')):
+            with self.subTest(reasons=reasons):
+                self.db.execute("UPDATE pair_decisions SET triggers_json=? WHERE run_id='management'",
+                                (json.dumps({'reasons': reasons}),))
+                html = self.filtered(q=label, record_set='set-a', record_leg='1')
+                self.assertEqual(TradeRows(html).rows, [('set-a', 1)])
+                self.assertIn(label, html.split('<tbody>', 1)[1].split('</tbody>', 1)[0])
+                detail = html.split('id="trade-record"', 1)[1]
+                self.assertIn(label, detail)
+                self.assertIn('MARKET_ORDER_TRADE_CLOSE', detail)
+        self.assertEqual(TradeRows(self.filtered(q='trigger unconfirmed')).rows, [('set-a', 2)])
+        self.assertEqual(len(TradeRows(self.filtered(q='market_order_trade_close')).rows), 2)
+        # A queued order can fill later, after the original response.
+        self.db.execute("UPDATE broker_attempts SET response_json=? WHERE attempt_id='close-40'",
+                        (json.dumps({'body': {'orderCreateTransaction': {'id': '100'}}}),))
+        self.assertEqual(TradeRows(self.filtered(q='reverse C1')).rows, [('set-a', 1)])
+        self.db.execute("UPDATE broker_attempts SET response_json=NULL,request_id='request-101' WHERE attempt_id='close-40'")
+        self.assertEqual(TradeRows(self.filtered(q='reverse C1')).rows, [('set-a', 1)])
+        self.db.execute("UPDATE pair_decisions SET triggers_json='invalid' WHERE run_id='management'")
+        self.assertEqual(len(TradeRows(self.filtered(q='trigger unconfirmed')).rows), 2)
 
     def test_a14_short_eur_signed_pips_and_loss(self):
         self.close(direction='short', exit='1.103', pl='-3')

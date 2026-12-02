@@ -181,9 +181,10 @@ with one trade table containing all recorded trades. Filters narrow the displaye
 - Shared trade-set ID, individual trade ID and leg number.
 - FX pair, direction, units and entry date and time.
 - Status, actual entry price, original stop, current stop and take-profit target where applicable.
-- Actual exit date and time, exit price and exit reason.
-- Realised pips and realised result in the account's home currency, with financing and other applicable
-   charges distinguished.
+- Actual exit time, date, price and reason, including the Exit signal, reverse C1 signal or both when verified.
+- Realised pips, realised result in the account's home currency and financing.
+
+The individual trade record shows commission, other charges and reporting period.
 
 For a closed long, pips equal `(exit price − entry price) / pip size`. For a closed short, pips equal `(entry
 price − exit price) / pip size`. Use the instrument's pip size. Show positive results in green and negative

@@ -176,8 +176,15 @@ Missing amounts stay unavailable rather than zero.
 The owner specified one trade table and filters on 25 November. Include open,
 closed, confirmed-not-opened and unconfirmed/planned legs. Default to newest sets
 first, adjacent Trade 1/Trade 2 rows with their shared set ID. Preserve all brief
-fields plus initial/current units, stop-to-entry status, distinct charges and
-original/current protection evidence. Planned legs have no invented fills or IDs.
+table fields plus initial/current units, stop-to-entry status and original/current
+protection evidence. Commission, other charges and reporting period appear in trade
+details. Planned legs have no invented fills or IDs.
+
+For a closed leg, show the Exit signal, reverse C1 signal or both from the saved
+management decision when its close request matches the final broker fill by request,
+returned order or returned fill ID. An unmatched market close or missing trigger
+shows “Trade close order (trigger unconfirmed)”. Protective fills keep the broker's
+reason. The full record retains the original broker code.
 
 Read-only GET filters combine search, pair, status, direction, reporting period
 and inclusive New York entry dates. Show matching/total counts; clear restores
