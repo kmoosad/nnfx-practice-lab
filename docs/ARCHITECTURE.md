@@ -128,12 +128,14 @@ Lead with notebook name, secondary controller identity, account freshness and op
 issues, then latest run and two stacked stages. Empty issues use one line. Keep
 failed/stale refreshes, latest failed checks and unfinished decisions visible.
 
-Stage 1 separates reconciliation from surviving-pair progress; Stage 2 reports
-outcomes out of 28. Counts derive from committed final pair outcomes, including
-failed/unavailable checks and excluding unfinished decisions. Label progress
-“checked”. Entry `skipped` means “with no entry”, with its recorded reason;
-management `skipped` means “exit check(s) unavailable”, never an invented absence
-of required action. Completed empty management says “No open trades to manage”
+Stage 1 reports reconciliation and how many pairs with existing trades were
+reviewed. Stage 2 reports pairs checked out of 28 and shows “New trades opened”
+when a pair in this run has a broker-confirmed open or closed leg. Count each
+such pair once, including a partially opened set. A subsequent close preserves
+the opening count. Progress in each stage counts committed final pair outcomes,
+including failed and unavailable checks. Entry `skipped` means “with no entry”
+and includes the recorded reason. Management `skipped` means “exit check(s)
+unavailable”. Completed empty management says “No open trades to manage”
 and omits a zero-only outcome line.
 
 “No new entries” requires a completed entry stage, all expected pairs skipped and

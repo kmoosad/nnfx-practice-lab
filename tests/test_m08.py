@@ -451,10 +451,38 @@ class DashboardChecks(NotebookCase):
         self.db.execute("UPDATE pair_decisions SET stage='manage_open',reason='Indicator input unavailable; no eligible opposite event' WHERE pair='GBP-USD'")
         self.db.execute("UPDATE stages SET expected_pair_count=1 WHERE stage='manage_open'")
         html = self.get('/controllers')
-        self.assertIn('1 / 1 pairs with open trades checked', html)
+        self.assertIn('Existing trades reviewed on 1 of 1 pair', html)
         self.assertIn('1 exit check unavailable · 0 failed', html)
         self.assertIn('Reason: Indicator input unavailable; no eligible opposite event', html)
         self.assertNotIn('No action required', html)
+
+    def test_controller_shows_newly_opened_pairs_in_their_entry_run(self):
+        self.register(run_id='earlier')
+        self.clock.advance(1)
+        self.register(run_id='latest', set_id='both-legs', pair='GBP-USD', trade_ids=('60', '61'))
+        self.register(run_id='latest', set_id='one-leg', pair='USD-JPY', trade_ids=('62', None),
+                      status='incomplete')
+        self.db.execute("UPDATE trade_legs SET broker_state='closed' WHERE broker_trade_id='62'")
+        finish_pair(self.db, self.bound, run_id='latest', stage='manage_new', pair='GBP-USD',
+                    ended_at=self.clock.now(), outcome='completed')
+        finish_pair(self.db, self.bound, run_id='latest', stage='manage_new', pair='USD-JPY',
+                    ended_at=self.clock.now(), outcome='failed', reason='Second leg failed')
+        self.register(run_id='latest', set_id='reserved', pair='NZD-USD', trade_ids=(None, None),
+                      status='pending')
+        self.add_decision(self.db, 'EUR-USD', stage='manage_open', run_id='latest')
+        finish_pair(self.db, self.bound, run_id='latest', stage='manage_open', pair='EUR-USD',
+                    ended_at=self.clock.now(), outcome='completed')
+        self.db.execute("""UPDATE stages SET expected_pair_count=1,status='completed',ended_at=?
+            WHERE stage='manage_open' AND run_id='latest'""", (STAMP,))
+        self.db.execute("UPDATE stages SET status='running',started_at=? WHERE stage='manage_new' AND run_id='latest'", (STAMP,))
+        html = self.get('/controllers')
+        management, entry = html.split('<h4>Check for new trades</h4>', 1)
+        self.assertIn('Existing trades reviewed on 1 of 1 pair', management)
+        self.assertNotIn('New trades opened', management)
+        self.assertIn('New trades opened on 2 pairs', entry)
+        self.assertIn('USD-JPY · Failed · Second leg failed', entry)
+        earlier = self.get('/controllers/controller-a/runs/earlier')
+        self.assertIn('New trades opened on 1 pair</p>', earlier)
 
     def completed_no_entry_run(self, run_id='run-a', reason='No fresh C1 event with valid entry ATR'):
         self.start_run(self.db, run_id)
@@ -492,7 +520,9 @@ class DashboardChecks(NotebookCase):
         self.register(set_id='uncertain-set', pair='EUR-USD', trade_ids=(None, None), status='pending', run_id='run-b')
         self.db.execute("UPDATE trade_sets SET run_id='run-a' WHERE set_id='uncertain-set'")
         self.assertFalse(read_run(self.root, self.bound.experiment, 'run-a')['run']['no_new_entries'])
-        self.assertNotIn('No new entries', self.get('/controllers'))
+        html = self.get('/controllers/controller-a/runs/run-a')
+        self.assertNotIn('No new entries', html)
+        self.assertNotIn('New trades opened', html)
 
     def test_controller_incomplete_pairs_and_unconfirmed_reconciliation_stay_explicit(self):
         self.completed_no_entry_run()

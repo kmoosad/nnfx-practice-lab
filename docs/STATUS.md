@@ -1,6 +1,6 @@
 # Project status
 
-Updated 28 November 2026 (Melbourne). Observations below are dated records,
+Updated 2 December 2026 (Melbourne). Observations below are dated records,
 not a fresh availability or broker check. For feature work, use the
 [README map and commands](../README.md#code-and-test-map).
 
@@ -18,6 +18,10 @@ The [accepted operating decision](../PROJECT_BRIEF.md#delivery-sequence) removed
 M01–M09 remain [delivery history with prior approvals](VERIFICATION.md#approved-decisions-and-offline-milestones),
 with no milestone review queued. Dashboard releases and access have
 [dated verification](VERIFICATION.md#dashboard-releases-and-access).
+
+The dashboard branch distinguishes reviews of existing trades from new openings
+on the latest and historical run pages. [Offline dashboard evidence](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/dashboard/test_controller_shows_newly_opened_pairs_in_their_entry_run)
+covers paired legs, partial entries and reserved sets. Deployment is pending.
 
 ## Python 01
 

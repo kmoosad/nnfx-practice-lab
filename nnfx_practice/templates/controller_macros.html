@@ -82,16 +82,18 @@
           </div>
           {% if stage.stage == 'manage_open' %}
             <p>{{ 'Account records matched to broker' if stage.reconciled else 'Account reconciliation unconfirmed' }}{% if stage.status == 'completed' and stage.expected_pair_count == 0 %} · No open trades to manage{% endif %}</p>
-          {% endif %}
-          {% if stage.stage != 'manage_open' or stage.expected_pair_count != 0 or stage.status != 'completed' %}
-            <p>{{ stage.finished }} / {{ stage.expected_pair_count if stage.expected_pair_count is not none else 'Unavailable' }} {{ 'pairs with open trades' if stage.stage == 'manage_open' else 'pairs' }} checked</p>
+            {% if stage.expected_pair_count is none %}<p>Number of pairs with existing trades unavailable</p>
+            {% elif stage.expected_pair_count or stage.status != 'completed' %}<p>Existing trades reviewed on {{ stage.finished }} of {{ stage.expected_pair_count }} {{ 'pair' if stage.expected_pair_count == 1 else 'pairs' }}</p>{% endif %}
+          {% else %}
+            <p>{{ stage.finished }} / {{ stage.expected_pair_count if stage.expected_pair_count is not none else 'Unavailable' }} pairs checked</p>
+            {% if run.opened_pair_count %}<p>New trades opened on {{ run.opened_pair_count }} {{ 'pair' if run.opened_pair_count == 1 else 'pairs' }}</p>{% endif %}
           {% endif %}
           {% if stage.stage != 'manage_open' or stage.expected_pair_count != 0 or stage.status != 'completed' or stage.skipped or stage.failed %}
             <p class="muted">{{ stage.skipped }} {{ ('exit check' ~ ('' if stage.skipped == 1 else 's') ~ ' unavailable') if stage.stage == 'manage_open' else 'with no entry' }} · {{ stage.failed }} failed</p>
           {% endif %}
           {% if stage.skip_reasons|length == 1 %}<p class="muted">Reason: {{ stage.skip_reasons[0].reason or 'Reason unavailable' }}</p>
           {% elif stage.skip_reasons %}<details class="skip-reasons"><summary>{{ 'Reasons exit checks were unavailable' if stage.stage == 'manage_open' else 'Reasons for no entry' }}</summary><ul>{% for reason in stage.skip_reasons %}<li>{{ reason.count }} · {{ reason.reason or 'Reason unavailable' }}</li>{% endfor %}</ul></details>{% endif %}
-          {% if stage.expected_pair_count %}<progress max="{{ stage.expected_pair_count }}" value="{{ stage.finished }}" aria-label="{{ 'Manage open trades' if stage.stage == 'manage_open' else 'Check for new trades' }}: pairs checked">{{ stage.finished }} / {{ stage.expected_pair_count }}</progress>{% endif %}
+          {% if stage.expected_pair_count %}<progress max="{{ stage.expected_pair_count }}" value="{{ stage.finished }}" aria-label="{{ 'Pairs reviewed for existing trades' if stage.stage == 'manage_open' else 'Pairs checked for new trades' }}">{{ stage.finished }} / {{ stage.expected_pair_count }}</progress>{% endif %}
           {% if stage.status == 'running' %}<p class="muted">Last recorded step {{ stage.current_step or '—' }} · {{ stage.current_pair or 'No current pair' }}</p>{% endif %}
           {% if stage.failure_summary %}<p class="error">{{ stage.failure_summary }}</p>{% endif %}
           {% for decision in run.decisions if decision.stage == stage.stage %}<p class="{{ 'error' if decision.outcome == 'failed' else 'warning' }}">{{ decision.pair }} · {{ decision.outcome|capitalize if decision.outcome else 'Check unfinished' }} · {{ decision.reason or 'No final result recorded' }}</p>{% endfor %}

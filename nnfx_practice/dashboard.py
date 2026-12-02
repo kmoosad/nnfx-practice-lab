@@ -251,10 +251,15 @@ def _read_run(db, run_id):
         or any(s['status'] != 'completed' or not s['ended_at'] or s['failure_summary']
                for s in run['stages']))
     entry_stage = next((s for s in run['stages'] if s['stage'] == 'manage_new'), None)
+    entries = db.execute('''SELECT count(DISTINCT s.pair) AS reserved,
+        count(DISTINCT s.pair) FILTER (WHERE l.broker_state IN ('open', 'closed')) AS opened
+        FROM trade_sets s LEFT JOIN trade_legs l USING (set_id) WHERE s.run_id = ?''',
+        (run_id,)).fetchone()
+    run['opened_pair_count'] = entries['opened']
     run['no_new_entries'] = bool(entry_stage and entry_stage['status'] == 'completed'
         and entry_stage['ended_at'] and entry_stage['expected_pair_count']
         and entry_stage['finished'] == entry_stage['skipped'] == entry_stage['expected_pair_count']
-        and db.execute('SELECT 1 FROM trade_sets WHERE run_id = ? LIMIT 1', (run_id,)).fetchone() is None)
+        and not entries['reserved'])
     return run
 
 
