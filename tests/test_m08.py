@@ -514,8 +514,15 @@ class DashboardChecks(NotebookCase):
     def test_controller_skips_do_not_invent_a_signal_reason_or_hide_uncertain_entry(self):
         self.completed_no_entry_run(reason='Pair is occupied or blocked')
         html = self.get('/controllers')
-        self.assertIn('Pair is occupied or blocked', html)
+        self.assertIn('Reason: Skipped before checking for an entry signal.', html)
+        self.assertIn('a trade on the pair is still open or awaiting confirmation', html)
+        self.assertIn('the pair has an unresolved issue', html)
         self.assertNotIn('No fresh C1', html)
+        self.db.execute("""UPDATE pair_decisions SET reason='Pair became occupied or blocked during pre-entry history import'
+            WHERE run_id='run-a' AND stage='manage_new' AND pair='GBP-USD'""")
+        history = self.get('/controllers/controller-a/runs/run-a')
+        self.assertIn('27 · Skipped before checking for an entry signal.', history)
+        self.assertIn('1 · Skipped the new order after updating the account history.', history)
         # A reserved or unresolved set means the page cannot assert no new entry.
         self.register(set_id='uncertain-set', pair='EUR-USD', trade_ids=(None, None), status='pending', run_id='run-b')
         self.db.execute("UPDATE trade_sets SET run_id='run-a' WHERE set_id='uncertain-set'")

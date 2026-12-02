@@ -61,6 +61,18 @@
 {% if resolved %}<details class="record-details"><summary>Resolved issues ({{ resolved|length }})</summary>{{ issue_cards(resolved) }}</details>{% endif %}
 {% endmacro %}
 
+{% macro skip_reason(stage, reason) -%}
+  {%- set step = {
+    'Pair is occupied or blocked': 'Skipped before checking for an entry signal.',
+    'Pair became occupied or blocked during pre-entry history import': 'Skipped the new order after updating the account history.'
+  }.get(reason) -%}
+  {%- if stage == 'manage_new' and step -%}
+    {{ step }} This can happen when a trade on the pair is still open or awaiting confirmation, or when the pair has an unresolved issue.
+  {%- else -%}
+    {{ reason or 'Reason unavailable' }}
+  {%- endif -%}
+{%- endmacro %}
+
 {% macro run_card(run, latest=false) %}
 <article class="controller-run" aria-label="{{ 'Latest run' if latest else 'Earlier run' }} {{ run.session_date }}">
   <div class="run-heading">
@@ -91,8 +103,8 @@
           {% if stage.stage != 'manage_open' or stage.expected_pair_count != 0 or stage.status != 'completed' or stage.skipped or stage.failed %}
             <p class="muted">{{ stage.skipped }} {{ ('exit check' ~ ('' if stage.skipped == 1 else 's') ~ ' unavailable') if stage.stage == 'manage_open' else 'with no entry' }} · {{ stage.failed }} failed</p>
           {% endif %}
-          {% if stage.skip_reasons|length == 1 %}<p class="muted">Reason: {{ stage.skip_reasons[0].reason or 'Reason unavailable' }}</p>
-          {% elif stage.skip_reasons %}<details class="skip-reasons"><summary>{{ 'Reasons exit checks were unavailable' if stage.stage == 'manage_open' else 'Reasons for no entry' }}</summary><ul>{% for reason in stage.skip_reasons %}<li>{{ reason.count }} · {{ reason.reason or 'Reason unavailable' }}</li>{% endfor %}</ul></details>{% endif %}
+          {% if stage.skip_reasons|length == 1 %}<p class="muted">Reason: {{ skip_reason(stage.stage, stage.skip_reasons[0].reason) }}</p>
+          {% elif stage.skip_reasons %}<details class="skip-reasons"><summary>{{ 'Reasons exit checks were unavailable' if stage.stage == 'manage_open' else 'Reasons for no entry' }}</summary><ul>{% for reason in stage.skip_reasons %}<li>{{ reason.count }} · {{ skip_reason(stage.stage, reason.reason) }}</li>{% endfor %}</ul></details>{% endif %}
           {% if stage.expected_pair_count %}<progress max="{{ stage.expected_pair_count }}" value="{{ stage.finished }}" aria-label="{{ 'Pairs reviewed for existing trades' if stage.stage == 'manage_open' else 'Pairs checked for new trades' }}">{{ stage.finished }} / {{ stage.expected_pair_count }}</progress>{% endif %}
           {% if stage.status == 'running' %}<p class="muted">Last recorded step {{ stage.current_step or '—' }} · {{ stage.current_pair or 'No current pair' }}</p>{% endif %}
           {% if stage.failure_summary %}<p class="error">{{ stage.failure_summary }}</p>{% endif %}

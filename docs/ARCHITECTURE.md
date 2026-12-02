@@ -141,7 +141,10 @@ and omits a zero-only outcome line.
 “No new entries” requires a completed entry stage, all expected pairs skipped and
 no set recorded for that run. “Account records matched to broker” requires the
 stage's referenced snapshot to be reconciled. These labels describe saved records,
-not current service liveness. Show actual skip reasons rather than assuming no signal.
+not current service liveness. For an occupied or blocked pair, explain when the
+controller skipped entry and why an open or unconfirmed trade or an unresolved
+pair issue can prevent entry. The combined reason alone does not identify which
+condition applied.
 
 Place “Previous run history” immediately after latest “Run and reconciliation
 details”, before account-data details. Exclude the latest run, show the prior-run
