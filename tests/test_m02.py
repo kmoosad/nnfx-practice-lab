@@ -150,13 +150,13 @@ class ReconciliationChecks(NotebookCase):
         self.db = self.notebook(self.bound)
         self.opening(self.db)
 
-    def opening(self, db, *, boundary="0100", balance="1000.00", currency="USD"):
+    def opening(self, db, *, boundary="0100", balance="1000.00", currency="USD", stamp=STAMP):
         with transaction(db):
             db.execute("""
                 INSERT INTO account_snapshots (snapshot_id, purpose, requested_at, responded_at, last_transaction_id,
                     balance, unrealised_pl, home_currency, reconciliation_status)
                 VALUES ('q0', 'qualification', ?, ?, ?, ?, '0', ?, 'reconciled')
-            """, (STAMP, STAMP, boundary, balance, currency))
+            """, (stamp, stamp, boundary, balance, currency))
             db.execute("""
                 UPDATE notebook SET qualification_snapshot_id = 'q0', qualification_transaction_id = ?,
                     qualification_evidence_json = '["offline-q0"]', imported_through_transaction_id = ?

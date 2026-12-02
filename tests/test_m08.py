@@ -11,6 +11,7 @@ from pathlib import Path
 import sqlite3
 from unittest.mock import patch
 from urllib.parse import urlencode
+import xml.etree.ElementTree as ET
 
 from nnfx_practice.broker import BrokerError
 from nnfx_practice.config import PERMITTED_PAIRS
@@ -34,6 +35,12 @@ class TradeRows(HTMLParser):
         attrs = dict(attrs)
         if tag == 'tr' and attrs.get('class') == 'leg-summary':
             self.rows.append((attrs['data-set-id'], int(attrs['data-leg'])))
+
+
+def summary_rows(html, table_class='journal-metrics'):
+    start = html.index(f'<table class="{table_class}"')
+    table = ET.fromstring(html[start:html.index('</table>', start) + len('</table>')])
+    return [tuple(cell.text for cell in row) for row in table.iter('tr')]
 
 
 class DashboardChecks(NotebookCase):
@@ -204,7 +211,54 @@ class DashboardChecks(NotebookCase):
         self.db.execute("UPDATE account_snapshots SET unrealised_pl = NULL WHERE snapshot_id='snapshot'")
         self.assertIsNone(self.model()['report'].unrealised_pl)
         html = self.get('/notebooks/notebook-a')
-        self.assertIn('Unrealised profit / loss (USD)</dt><dd><span class="">Unavailable', html)
+        self.assertEqual(summary_rows(html)[-2:], [
+            ('Unrealised P/L on all open trades at saved update', 'Unavailable'),
+            ('Total trading P/L including open trades', 'Unavailable')])
+
+    def test_practice_summary_reconciles_python_01_example(self):
+        self.write_registry(notebook_a='aud-journal')
+        self.write_private(currency='AUD')
+        self.bound = self.binding()
+        self.db = self.notebook(self.bound)
+        self.opening(self.db, balance='50000.1007', currency='AUD', stamp='2026-11-19T13:43:43Z')
+        self.client = create_app(self.root, now=self.clock.now).test_client()
+        # Keep earlier account activity and newer postings visible outside the report.
+        record_confirmed_transactions(self.db, self.script(), [order_fill(99, 35, name='GBP_USD', pl='640')])
+        self.clock.current = datetime(2026, 11, 20, 21, 50, tzinfo=UTC)
+        with patch.object(m02, 'STAMP', utc_text(self.clock.now())):
+            self.register()
+            open_trades = [open_trade(40, units='600', leg=1, stop_id='50'), open_trade(41, units='600')]
+        self.clock.current = datetime(2026, 12, 1, 21, 50, 32, tzinfo=UTC)
+        with patch.object(m02, 'STAMP', '2026-12-01T21:50:00Z'):
+            self.snapshot(account(103, '50075.8490', currency='AUD', unrealised='871.5279', trades=open_trades),
+                          order_fill(101, 40, effect='reduce', units='400', pl='1984.2656', financing='-303.9642'),
+                          order_fill(102, 41, effect='reduce', units='400', pl='-1654.5831'),
+                          event(103, 'TRANSFER_FUNDS', amount='50.0300000000'))
+        withdrawal = event(104, 'TRANSFER_FUNDS', amount='-15', time='2026-12-01T21:51:00Z')
+        record_confirmed_transactions(self.db, self.script(), [withdrawal])
+        html = self.get('/notebooks/aud-journal')
+        self.assertIn('Before practice start', html)
+        self.assertIn('Newer than account update', html)
+        self.assertIn('20 November 2026</time>', html)
+        self.assertIn('2 December 2026 at 8:50 am Melbourne time (AEDT, UTC+1100)', html)
+        self.assertEqual(summary_rows(html), [
+            ('Account summary', 'Amount (AUD)'),
+            ('Account balance at saved update', '50,075.8490'),
+            ('Realised profit', '+1,984.2656'),
+            ('Realised loss', '−1,654.5831'),
+            ('Net realised trading P/L', '+329.6825'),
+            ('Financing', '−303.9642'),
+            ('Commission', '0.0000'),
+            ('Other charges', '0.0000'),
+            ('Trading result after financing and charges', '+25.7183'),
+            ('Unrealised P/L on all open trades at saved update', '+871.5279'),
+            ('Total trading P/L including open trades', '+897.2462')])
+        self.assertEqual(summary_rows(html, 'journal-metrics balance-equation'), [
+            ('Balance reconciliation', 'Amount (AUD)'),
+            ('Opening balance', '50,000.1007'),
+            ('Trading result after financing and charges', '+25.7183'),
+            ('Cash adjustments', '+50.0300'),
+            ('Calculated closing balance', '50,075.8490')])
 
     def test_a14_split_reductions_charges_and_weighted_exit(self):
         self.register(trade_ids=('40', None))
@@ -220,6 +274,9 @@ class DashboardChecks(NotebookCase):
         self.assertEqual((report.realised_profit, report.financing, report.commission, report.other_charges,
                           report.cash_adjustments, report.net_posted), tuple(map(Decimal, ('10', '-1.5', '-2', '-.5', '50', '56'))))
         html = self.get('/notebooks/notebook-a')
+        rows = dict(summary_rows(html))
+        self.assertEqual([rows[k] for k in ('Financing', 'Commission', 'Other charges',
+                         'Total trading P/L including open trades')], ['−1.5000', '−2.0000', '−0.5000', '+6.0000'])
         trade = html.split('class="leg-summary"', 1)[1].split('</tr>', 1)[0]
         self.assertIn('Not closed yet', trade)
         self.assertNotIn('class="win">+10', trade)
@@ -265,7 +322,7 @@ class DashboardChecks(NotebookCase):
         self.assertIn('Newer than account update', html)
         self.assertIn('Refresh failed', html)
         self.assertIn('showing the last confirmed account figures', html)
-        self.assertIn('<span>1,000.00</span>', html)
+        self.assertIn(('Account balance at saved update', '1,000.0000'), summary_rows(html))
         self.assertIn('class="journal-disclosure ledger-records" open', html)
         overview = self.get('/notebooks')
         self.assertIn('Refresh failed', overview)
@@ -301,7 +358,7 @@ class DashboardChecks(NotebookCase):
         self.db.execute("INSERT INTO run_invocations VALUES ('run-a','qualification','{}')")
         self.snapshot(account(101, '1100', trades=[open_trade(41)]), order_fill(101, 40, pl='100'), name='qual')
         html = self.get('/notebooks/notebook-a')
-        self.assertIn("Results since this notebook's original practice starting balance.", html)
+        self.assertIn('17 November 2026</time>', html)
         self.assertEqual(set(self.model()['reports']), {'practice'})
         self.snapshot(account(102, '1100'), order_fill(102, 41), cursor=101, name='a0')
         self.db.execute('''UPDATE notebook SET activation_snapshot_id = 'a0', activation_transaction_id = '102',
@@ -376,7 +433,7 @@ class DashboardChecks(NotebookCase):
         self.assertEqual(TradeRows(html).rows, [('set-a', 2)])
         self.assertIn('Showing 1 of 6 trade records', html)
         self.assertIn('<option>GBP-USD</option>', html)
-        self.assertIn('<span>1,030</span>', html)
+        self.assertIn(('Account balance at saved update', '1,030.0000'), summary_rows(html))
         self.assertEqual(self.model()['report'], before)
         self.assertEqual(TradeRows(self.filtered(q='60')).rows, [('finished-set', 1)])
         self.assertEqual(TradeRows(self.filtered(q='take_profit_order')).rows, [('set-a', 2)])
@@ -734,7 +791,7 @@ class DashboardChecks(NotebookCase):
         self.assertEqual(model['report'].unrealised_pl, Decimal('-7.25'))
         self.assertIn('30s', model['refresh_age'])
         html = self.get('/notebooks/notebook-a')
-        self.assertIn('class="loss">-7.25', html)
+        self.assertIn(('Unrealised P/L on all open trades at saved update', '−7.2500'), summary_rows(html))
         self.assertIn('Refresh failed', html)
 
     def test_a15_missed_weekday_launch_is_stale_without_catchup(self):
@@ -860,9 +917,10 @@ class DashboardChecks(NotebookCase):
         second = self.get('/notebooks/notebook-b')
         self.assertIn('set-a', first)
         self.assertNotIn('set-a', second)
-        self.assertIn('<span>900</span>', second)
-        self.assertIn('Account balance (EUR)', second)
-        self.assertNotIn('Account balance (USD)', second)
+        self.assertEqual(summary_rows(second)[:2], [('Account summary', 'Amount (EUR)'),
+                                                   ('Account balance at saved update', '900.0000')])
+        self.assertEqual(summary_rows(second)[-1][1], '0.0000')
+        self.assertEqual(summary_rows(first)[0], ('Account summary', 'Amount (USD)'))
         self.get('/notebooks')
 
     def test_a16_selected_manifest_displays_indicator_names_outputs_and_rules(self):
@@ -898,7 +956,7 @@ class DashboardChecks(NotebookCase):
         registry.write_text(registry.read_text().replace('strategy_version = "fixture-v1"', 'strategy_version = "changed"', 1))
         self.client = create_app(self.root, now=self.clock.now).test_client()
         self.assertIn('Notebook unavailable', self.get('/notebooks/notebook-a'))
-        self.assertIn('Account balance (EUR)', self.get('/notebooks/notebook-b'))
+        self.assertIn(('Account summary', 'Amount (EUR)'), summary_rows(self.get('/notebooks/notebook-b')))
 
     def test_a16_registry_symlink_and_unknown_schema_never_write_or_migrate(self):
         self.db.execute('PRAGMA user_version=1')

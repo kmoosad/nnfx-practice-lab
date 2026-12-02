@@ -26,7 +26,10 @@ also explains why an occupied or blocked pair can skip entry. [Offline skip-reas
 cover both points at which the controller checks pair availability.
 The journal preview identifies signal exits and uses a 19-column trade table.
 [Offline journal checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/journal-exits-y3nW1E/checks/test_journal_links_signal_to_the_actual_closing_fill)
-cover linked and unattributed closes. Production deployment is pending.
+cover linked and unattributed closes. Journal summaries now reconcile the balance
+and show a separate total including open trades. The [Python 01 snapshot check](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/account-summary-eFwLZn/published-ledger-check.json)
+matches the rendered offline example to the saved journal postings. The development
+preview uses sample notebooks. Production deployment is pending.
 
 ## Python 01
 

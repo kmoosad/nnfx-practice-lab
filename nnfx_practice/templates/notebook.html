@@ -19,13 +19,15 @@
   {% if view.latest_run %}<p class="muted journal-run">Latest recorded run: <strong>{{ view.latest_run.status|journal_label }}</strong> · {{ view.latest_run.mode|journal_label if view.latest_run.mode else 'Run type not recorded' }}</p>{% endif %}
   {{ controller_issues(view) }}
   {% if newer %}<p class="journal-warning"><strong>Newer activity recorded:</strong> some activity below is newer than the account update above. Account totals will include it after a successful update that covers this activity.</p>{% endif %}
-  <section class="notebook-results" aria-label="{{ view.report.period|title if view.report else 'Account' }} summary">
-    <h3>{{ (view.report.period|journal_label ~ ' account summary') if view.report else 'Account summary' }}</h3>
-    <p class="reporting-note">{% if view.report %}Results since this notebook's original practice starting balance.{% else %}No confirmed starting account record is available.{% endif %}</p>
-    {{ account_figures(view.report, currency) }}
-    <p class="muted">Trading profit and loss exclude financing, commission and other charges. A trade's final result is shown only after it has fully closed.</p>
+  <section class="notebook-results" aria-labelledby="account-summary">
+    <h3 id="account-summary">Practice trading account summary</h3>
+    {% if view.report %}
+    <p class="reporting-note">Practice started <time datetime="{{ view.practice_started_at }}">{{ view.practice_started_at|melbourne(date_only=true) }}</time> (Melbourne date).<br>
+    Saved account update <time datetime="{{ view.report.refreshed_at }}">{{ view.report.refreshed_at|melbourne }}</time>.</p>
+    {% else %}<p class="reporting-note">No confirmed starting account record is available.</p>{% endif %}
+    {{ account_figures(view, currency) }}
   </section>
-  <details class="notebook-details balance-details"><summary>Balance and charges breakdown</summary><p class="muted">Amounts since the practice starting balance. Net balance change includes trading results, charges and cash adjustments.</p>{{ balance_breakdown(view.report, currency) }}</details>
+  <details class="notebook-details balance-details"><summary>Balance and charges breakdown</summary>{{ balance_breakdown(view, currency) }}</details>
   {{ reporting_details(view) }}
 </section>
 <section class="panel notebook-card journal-trades" id="trades">

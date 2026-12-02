@@ -169,9 +169,15 @@ and historical activation records in details. Apply the accounting contract abov
 
 Balance is neutral, without a profit-style plus sign. Signed result text uses
 green/red for positive/negative, neutral zero and thousands separators without
-dropping recorded monetary precision. Journal summary adds unrealised result;
-financing, other charges and balance components remain distinguishable disclosures.
-Missing amounts stay unavailable rather than zero.
+dropping significant monetary digits. Above the journal's two-column account summary,
+show the Melbourne date of the notebook's original practice start and the Melbourne
+date, time and zone of its saved reconciled update. Use the notebook's currency.
+Show saved balance, realised profit and loss, their net, financing, commission and
+other charges. Add those signed charges to net realised P/L, then add the saved
+unrealised P/L across all open trades for the prominent final total. Display at
+least four decimal places. Missing unrealised P/L leaves the total unavailable.
+The expandable balance breakdown adds the after-charges trading result and cash
+adjustments to the opening balance. Cash adjustments affect balance only.
 
 The owner specified one trade table and filters on 25 November. Include open,
 closed, confirmed-not-opened and unconfirmed/planned legs. Default to newest sets

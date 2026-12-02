@@ -1,20 +1,41 @@
 {% from 'notebook_macros.html' import amount %}
 
-{% macro account_figures(report, currency) %}
-<dl class="notebook-metrics journal-metrics">
-  <div><dt>Account balance ({{ currency }})</dt><dd>{{ amount(report.balance if report else none) }}</dd></div>
-  <div><dt>Unrealised profit / loss ({{ currency }})</dt><dd>{{ amount(report.unrealised_pl if report else none, signed=true) }}</dd></div>
-  <div><dt>Realised profit ({{ currency }})</dt><dd>{{ amount(report.realised_profit if report else none, signed=true) }}</dd></div>
-  <div><dt>Realised loss ({{ currency }})</dt><dd>{{ amount(report.realised_loss if report else none, signed=true) }}</dd></div>
-</dl>
+{% macro summary_row(label, value, signed=true, style='') -%}
+<tr{% if style %} class="{{ style }}"{% endif %}><th scope="row">{{ label }}</th><td{% if signed and value %} class="{{ value|tone }}"{% endif %}>{{ value|summary_amount(signed=signed) }}</td></tr>
+{%- endmacro %}
+
+{% macro account_figures(v, currency) %}
+{% set report = v.report %}
+<table class="journal-metrics" aria-labelledby="account-summary">
+  <thead><tr><th scope="col">Account summary</th><th scope="col">Amount ({{ currency }})</th></tr></thead>
+  <tbody>
+    {{ summary_row('Account balance at saved update', report.balance if report else none, signed=false) }}
+    {{ summary_row('Realised profit', report.realised_profit if report else none) }}
+    {{ summary_row('Realised loss', report.realised_loss if report else none) }}
+    {{ summary_row('Net realised trading P/L', v.net_realised if report else none, style='subtotal') }}
+    {{ summary_row('Financing', report.financing if report else none) }}
+    {{ summary_row('Commission', report.commission if report else none) }}
+    {{ summary_row('Other charges', report.other_charges if report else none) }}
+    {{ summary_row('Trading result after financing and charges', v.trading_result if report else none, style='subtotal') }}
+    {{ summary_row('Unrealised P/L on all open trades at saved update', report.unrealised_pl if report else none) }}
+  </tbody>
+  <tfoot>{{ summary_row('Total trading P/L including open trades', v.total_trading_pl if report else none) }}</tfoot>
+</table>
 {% endmacro %}
 
-{% macro balance_breakdown(report, currency) %}
-<dl class="record-grid">
-{% for label, key in [('Opening balance', 'opening_balance'), ('Financing', 'financing'), ('Commission', 'commission'), ('Other charges', 'other_charges'), ('Cash adjustments', 'cash_adjustments'), ('Net balance change', 'net_posted')] %}
-  <dt>{{ label }} ({{ currency }})</dt><dd>{{ amount(report[key] if report else none, signed=(key != 'opening_balance')) }}</dd>
-{% endfor %}
-</dl>
+{% macro balance_breakdown(v, currency) %}
+{% set report = v.report %}
+<p class="muted">The opening balance plus the trading result after charges and any cash adjustments gives the saved balance. Deposits, withdrawals and other cash adjustments affect the balance only.</p>
+<table class="journal-metrics balance-equation" aria-label="Balance reconciliation">
+  <thead><tr><th scope="col">Balance reconciliation</th><th scope="col">Amount ({{ currency }})</th></tr></thead>
+  <tbody>
+    {{ summary_row('Opening balance', report.opening_balance if report else none, signed=false) }}
+    {{ summary_row('Trading result after financing and charges', v.trading_result if report else none) }}
+    {{ summary_row('Cash adjustments', report.cash_adjustments if report else none) }}
+    {{ summary_row('Calculated closing balance', v.reconciled_balance if report else none, signed=false, style='subtotal') }}
+  </tbody>
+</table>
+{% if report and v.reconciled_balance != report.balance %}<p class="warning">The calculated closing balance differs from the saved account balance.</p>{% endif %}
 {% endmacro %}
 
 {% macro snapshot_label(after, has_report) -%}

@@ -105,7 +105,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 
 /* Trading journal: one filterable table over every recorded trade. */
 .journal-page{max-width:1600px}
-.journal-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+.journal-metrics{max-width:48rem;font-size:15px}
+.journal-metrics th,.journal-metrics td{padding:8px 12px;vertical-align:middle}
+.journal-metrics th{white-space:normal}
+.journal-metrics tbody th{background:transparent;font-weight:400}
+.journal-metrics th:last-child,.journal-metrics td{text-align:right;font-variant-numeric:tabular-nums}
+.journal-metrics .subtotal>*{font-weight:650}
+.journal-metrics tfoot th,.journal-metrics tfoot td{background:#e8f1f5;border-top:2px solid var(--accent);font-size:17px;font-weight:700;padding-block:12px}
 .journal-warning{padding:12px 14px;border-left:3px solid #997126;background:#fff7e7;color:#705000;border-radius:0 5px 5px 0}
 .journal-trades h2,.journal-records>h2,.journal-strategy h2{font-size:22px;margin-bottom:8px}
 .journal-empty{padding:20px 0;color:var(--muted)}
@@ -148,6 +154,5 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 .evidence-list p{margin:4px 0}
 .evidence-list details{margin-top:4px}
 .journal-strategy .notebook-strategy{margin-top:0;padding-top:0;border-top:0}
-@media(max-width:800px){.journal-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.trade-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.trade-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.trade-filters{grid-template-columns:minmax(0,1fr);padding:12px}.trade-filters .trade-search{grid-column:auto}}
-@media(max-width:420px){.journal-metrics{grid-template-columns:minmax(0,1fr)}}

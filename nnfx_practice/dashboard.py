@@ -17,6 +17,7 @@ from .notebook import open_readonly, pair_progress
 
 
 NEW_YORK = ZoneInfo('America/New_York')
+MELBOURNE = ZoneInfo('Australia/Melbourne')
 
 
 def _instant(value):
@@ -39,6 +40,15 @@ def ny_short(value):
     return _instant(value).astimezone(NEW_YORK).strftime('%d %b %Y · %H:%M:%S %Z %z')
 
 
+def melbourne_time(value, *, date_only=False):
+    local = _instant(value).astimezone(MELBOURNE)
+    day = f'{local.day} {local:%B %Y}'
+    if date_only:
+        return day
+    clock = local.strftime('%I:%M %p').lstrip('0').lower()
+    return f'{day} at {clock} Melbourne time ({local:%Z}, UTC{local:%z})'
+
+
 def duration(value):
     if value is None:
         return 'Unavailable'
@@ -54,6 +64,14 @@ def number(value, *, signed=False, grouped=False, missing='Unavailable'):
         return missing
     value = Decimal(value)
     return format(value, ('+' if signed else '') + (',' if grouped else '') + 'f')
+
+
+def summary_amount(value, *, signed=True):
+    if value is None:
+        return 'Unavailable'
+    whole, _, fraction = number(value if value else value.copy_abs(), signed=signed and bool(value),
+                                grouped=True).partition('.')
+    return whole.replace('-', '−') + '.' + fraction.rstrip('0').ljust(4, '0')
 
 
 def journal_label(value):
@@ -365,6 +383,16 @@ def read_view(root, experiment, now, *, detail=False):
             view['stale'] = (view['schedule_stale'] or view['refresh_problem'] is not None
                              or bool(view['latest_run'] and view['latest_run']['refresh_error']))
             if detail:
+                if report:
+                    view['practice_started_at'] = next(r['responded_at'] for r in refreshes
+                                                       if r['snapshot_id'] == report.opening_snapshot_id)
+                    net_realised = report.realised_profit + report.realised_loss
+                    trading_result = net_realised + report.financing + report.commission + report.other_charges
+                    view['net_realised'] = net_realised
+                    view['trading_result'] = trading_result
+                    view['total_trading_pl'] = (trading_result + report.unrealised_pl
+                                                if report.unrealised_pl is not None else None)
+                    view['reconciled_balance'] = report.opening_balance + trading_result + report.cash_adjustments
                 view['journal'] = _journal(db, binding, boundary)
                 groups = {}
                 for leg in view['journal']:
@@ -399,7 +427,8 @@ def create_app(root=None, *, now=None):
     registry = read_registry(root)
     notebooks = {e.notebook_id: e for e in registry.values()}
     app = Flask(__name__, static_folder=None)
-    app.jinja_env.filters.update(ny=ny_time, ny_short=ny_short, duration=duration,
+    app.jinja_env.filters.update(ny=ny_time, ny_short=ny_short, melbourne=melbourne_time,
+                                summary_amount=summary_amount, duration=duration,
                                 session_date=session_date, number=number, tone=tone, journal_label=journal_label)
 
     @app.after_request
