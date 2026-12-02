@@ -165,7 +165,8 @@ class DashboardChecks(NotebookCase):
                                 (json.dumps({'reasons': reasons}),))
                 html = self.filtered(q=label, record_set='set-a', record_leg='1')
                 self.assertEqual(TradeRows(html).rows, [('set-a', 1)])
-                self.assertIn(label, html.split('<tbody>', 1)[1].split('</tbody>', 1)[0])
+                trade_row = html.split('<tr class="leg-summary"', 1)[1].split('</tr>', 1)[0]
+                self.assertIn(label, trade_row)
                 detail = html.split('id="trade-record"', 1)[1]
                 self.assertIn(label, detail)
                 self.assertIn('MARKET_ORDER_TRADE_CLOSE', detail)
