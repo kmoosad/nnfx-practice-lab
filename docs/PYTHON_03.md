@@ -55,7 +55,8 @@ rows exactly (2,072 per pair). The [final summary](../strategies/eye_age_supertr
 passes 11,256 endpoints/156 partials. [check_python03_anchored](../tests/check_python03_anchored.py)
 takes `--lab`, `--inputs`, `--output`; default stride 1 is exhaustive. Inputs are
 four retained `<PAIR>-extended.json` files in the [USB reference directory](/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-03/reference).
-Use the lab environment, practice checkout, USB temporary/output paths. The
+Use the lab environment and practice checkout. Put temporary files and new reports
+in the [SSD task directory](../README.md#development-and-verification). The
 [28-pair availability check](/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-03/evidence/history-availability.json)
 passed, but daytime availability is not scheduled partial-candle qualification.
 

@@ -2,14 +2,12 @@
 
 ## Development worktrees
 
-Create all new development worktrees under
-`/mnt/nnfx-usb/development/worktrees/<repository>/<task>`.
-Keep each worktree's development databases, artifacts and working data separate
-on the USB drive.
-
-Before creating a worktree or its development data, verify that `/mnt/nnfx-usb`
-is mounted. Stop if the drive is unavailable; do not fall back to internal storage.
-Reuse a suitable existing checkout and preserve existing work and data.
+Create new worktrees under `/mnt/nnfx-ssd/data/development/worktrees/nnfx-practice-lab/<task>`.
+Before creating a worktree or its data, verify that `findmnt -rn -M /mnt/nnfx-ssd -o UUID`
+returns `04e74089-e8ef-48cb-8370-dd3074592c2c` and the destination is writable.
+Stop if either check fails. Keep each task's databases, artifacts and working data
+in its own SSD directory as shown in the [development setup](README.md#development-and-verification).
+Reuse a suitable SSD checkout and preserve existing work and data.
 
 ## Purpose and boundaries
 

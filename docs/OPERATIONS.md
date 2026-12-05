@@ -40,8 +40,7 @@ It sees committed WAL records. Trusted-LAN/firewall and tailnet restrictions rem
 [README access](../README.md#dashboard-access) owns client addresses.
 [Completed cleanup](VERIFICATION.md#host-cleanup) records the retired preview/M09/M10
 units and closed port 8880. Preserve their source, captures and unit copies.
-The proposed production snapshot/HTTPS 8444 was never installed. New development
-data requires USB.
+The proposed production snapshot/HTTPS 8444 was never installed. Use the [development setup](../README.md#development-and-verification) for new task data.
 
 ## Maintenance and evidence collection
 
@@ -78,7 +77,7 @@ no broker/control action. It exports records, source variants, raw captures and
 all date claims, including claims without run rows; collection never grants execution authority.
 
 Its CLI requires administrator access and accepts a new `--output` directory.
-Choose a unique path under the mounted USB task evidence directory, including its
+Choose a new directory under `$NNFX_TASK_DATA/evidence` for the report and its
 temporary copy; output is private and becomes checkout-owner-readable. **The CLI
 currently collects `practice-a` only**; it has no controller selector. Use current
 reviewed source, not the frozen migration bundle's older collector. Never reset
@@ -92,7 +91,7 @@ populated deployment; it compares actual notebook/sidecar bytes and metadata
 without opening or repairing them. It creates separately named synthetic units,
 notebooks under `/var/lib/nnfx-practice/var/verification/<fixture-prefix>` and worker
 copies under `/opt/nnfx-practice/verification/<fixture-prefix>`. Actual credential
-and notebook paths are denied to fixtures. Use `--output` for a new USB report.
+and notebook paths are denied to fixtures. Set `--output` to a new report in the task evidence directory.
 Native host fixture paths are part of this probe, not ordinary development storage.
 
 The probe covers real writer dispatch, no overlap/restart/catch-up, independent
@@ -106,8 +105,7 @@ startup, unattended window or traded dashboard agreement.
 [check_m10_prerequisites.py](../tests/check_m10_prerequisites.py) is read-only host
 inspection, not a fixture or execution pass. It fixes its output to the source
 checkout's `var/verification/m10`; `--output` cannot redirect outside that directory.
-Run it from a reviewed USB checkout if needed. Do not repeat its old internal-
-storage command. The older user-systemd probe cannot replace actual system-manager
+Run it from the reviewed SSD worktree. The older user-systemd probe cannot replace actual system-manager
 verification.
 
 The retired [observer](../tests/check_m09_observation.py) and unarmed M10 deployment
@@ -125,7 +123,7 @@ JSON on stdin. No shell/Python/source script, generic service operation, timer,
 dependency install or caller-selected path/executable/environment is granted.
 
 [prepare_dashboard_update.py](../deploy/prepare_dashboard_update.py) prepares the
-reviewed data payload with `--output` on USB. The installed helper copies data into
+reviewed data payload with `--output` in the SSD task directory. The installed helper copies data into
 a protected release; only restricted `nnfx-view` executes submitted dashboard code.
 Its fixed allowlist is `nnfx_practice/dashboard.py` plus the nine HTML/CSS names in
 [dashboard_deploy.py](../deploy/dashboard_deploy.py). Strategy, broker/controller,

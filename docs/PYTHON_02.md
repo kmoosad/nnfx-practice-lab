@@ -75,4 +75,4 @@ Installation/bootstrap are complete; do not rerun them. The
 [28 November setup observation](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
 records Q0 and the first-run evidence limit; status owns the next expiry.
 Retained data: `/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-02/`.
-New evidence/private data follows the mounted USB task rule in working guidance.
+For new evidence and private data, use the [development setup](../README.md#development-and-verification).

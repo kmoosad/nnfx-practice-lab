@@ -47,18 +47,21 @@ Use Python 3.12+, SQLite 3.37+, New York tzdata and the dependencies in
 [pyproject.toml](pyproject.toml). Native shared-WAL operation also needs
 `SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`. Commands below are established from existing
 scripts/configuration; these examples are source-checked, not execution evidence.
-Use a unique USB task directory and never overwrite evidence. Commands 2–6 use the
+Use a unique SSD task directory and preserve prior evidence. Commands 2–6 use the
 checkout as working directory; 7–8 use the isolated configuration root.
 No command below deploys or trades.
 
-1. **Workspace/environment (setup).** Stop if the USB mount is unavailable or
-   read-only. Reuse a suitable checkout environment; creating one needs `uv`
-   and package access.
+1. **Workspace/environment (setup).** Use the task name of your existing
+   [SSD worktree](AGENTS.md#development-worktrees). Creating a new Python
+   environment needs `uv` and package access.
 
    ```sh
-   cd /home/codexdev/projects/nnfx-practice-lab
-   mountpoint -q /mnt/nnfx-usb || exit 1
-   export NNFX_TASK_DATA=/mnt/nnfx-usb/development/data/nnfx-practice-lab/your-task
+   task=your-task
+   test "$(findmnt -rn -M /mnt/nnfx-ssd -o UUID)" = 04e74089-e8ef-48cb-8370-dd3074592c2c || exit 1
+   dev_root=/mnt/nnfx-ssd/data/development
+   cd "$dev_root/worktrees/nnfx-practice-lab/$task" || exit 1
+   test -w "$dev_root" || exit 1
+   export NNFX_TASK_DATA="$dev_root/data/nnfx-practice-lab/$task"
    umask 077
    mkdir -p "$NNFX_TASK_DATA"/tmp "$NNFX_TASK_DATA"/evidence "$NNFX_TASK_DATA"/root || exit 1
    export TMPDIR="$NNFX_TASK_DATA/tmp" PYTHONDONTWRITEBYTECODE=1
@@ -84,7 +87,7 @@ No command below deploys or trades.
    "$NNFX_PYTHON" -m unittest tests.test_m02 tests.test_transaction_import tests.test_m05 tests.test_m06 tests.test_m07 -v
    ```
 
-4. **Offline dashboard focus.** Saves synthetic pages/rows on USB; success is `OK`.
+4. **Offline dashboard focus.** Saves synthetic pages/rows in the task evidence directory; success is `OK`.
 
    ```sh
    NNFX_M08_EVIDENCE_DIR="$NNFX_TASK_DATA/evidence/dashboard" \
@@ -102,7 +105,7 @@ No command below deploys or trades.
    ```
 
 6. **Local dashboard (service, no broker).** Requires an isolated registry and
-   compatible fixture notebook under the USB root; missing data shows unavailable.
+   compatible fixture notebook under the isolated task root; missing data shows unavailable.
    GET `/controllers` and `/notebooks` should return 200. Stop with Ctrl-C.
 
    ```sh
