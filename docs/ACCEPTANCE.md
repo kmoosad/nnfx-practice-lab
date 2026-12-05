@@ -1,11 +1,9 @@
 # Acceptance checklist
 
-Required scenarios derive from the [accepted brief](../PROJECT_BRIEF.md#acceptance-criteria).
-These scenarios guide ongoing verification and future changes. The owner removed
-M10 under the [operating decision](../PROJECT_BRIEF.md#delivery-sequence); this is
-no longer an outstanding milestone checklist. Use [verification references](VERIFICATION.md) for dated
-results and [README commands](../README.md#development-and-verification) to reproduce
-focused checks. A linked test is coverage, not proof of live execution.
+Use A01–A16 to check changes against the [accepted brief](../PROJECT_BRIEF.md#acceptance-criteria).
+Each scenario links its offline tests. Use the [README commands](../README.md#development-and-verification)
+to run them, the [evidence rules](#account-and-execution-evidence) to assess coverage
+and the [verification index](VERIFICATION.md) for dated results.
 
 ## Controlled verification
 
@@ -156,12 +154,14 @@ Tests: [ledger/import](../tests/test_m02.py), [dashboard](../tests/test_m08.py).
 Show running/completed/failed/unfinished stages and refreshes, missing snapshots,
 missed launches and DST offsets. Counts include only final outcomes; show newer
 journal activity separately from snapshot totals. Check journal table/combined
-filters, dates, full records/fills, empty/error cases, and on-demand history against
-the [presentation contract](ARCHITECTURE.md#notebook-dashboard).
+filters, dates, full records/fills, empty/error cases and on-demand history. Check reviewed
+pairs versus new openings, reasons for skipped entries and signal attribution to actual
+closing fills against the [presentation contract](ARCHITECTURE.md#notebook-dashboard).
 GET views work without credentials; mutation requests cannot write/start trading.
 Registry allowlisting, escaping, read-only permissions, consistent transactions and
 committed WAL visibility apply during and after writers.
-Tests: [dashboard](../tests/test_m08.py), [native fixtures](../tests/test_m09_system.py).
+Tests: [dashboard](../tests/test_m08.py), [host probe fixtures](../tests/test_m09_system.py).
+Actual system-manager checks use the [native host probe](OPERATIONS.md#host-checks-and-unattended-evidence).
 
 ### A16 independent bindings
 
@@ -185,7 +185,8 @@ supplied division/platform, clear or explained existing activity, all 28 instrum
 precision/size/margin inputs, prices/conversions and scheduled partial-candle
 availability. `hedgingEnabled` alone does not prove same-direction two-leg support.
 MT4/client-extension and division-specific protected-size/FIFO restrictions need
-account review; a Trade 2 unit reduction remains unapproved as a fallback.
+account review. A reduction of one unit increment for Trade 2 is an unapproved proposal.
+Reconsider it only if observed account restrictions require it.
 
 For A05 retain includeHomeConversions responses and positive finite quote
 accountLoss for every required currency. Live matching-quote is required only if

@@ -2,8 +2,6 @@
 
 Owner selected [research result 18771091-9f76-4daf-bee9-a23f28634bae](http://192.168.51.10:8877/exit/results/18771091-9f76-4daf-bee9-a23f28634bae)
 on 27 November 2026 under the existing [practice rules](../PROJECT_BRIEF.md).
-This document owns selection, integration boundaries, comparison and installation evidence;
-[status](STATUS.md#python-03) owns current operation.
 
 | Binding | Selection |
 | --- | --- |
@@ -55,8 +53,8 @@ rows exactly (2,072 per pair). The [final summary](../strategies/eye_age_supertr
 passes 11,256 endpoints/156 partials. [check_python03_anchored](../tests/check_python03_anchored.py)
 takes `--lab`, `--inputs`, `--output`; default stride 1 is exhaustive. Inputs are
 four retained `<PAIR>-extended.json` files in the [USB reference directory](/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-03/reference).
-Use the lab environment and practice checkout. Put temporary files and new reports
-in the [SSD task directory](../README.md#development-and-verification). The
+Use the practice checkout with the [SQLite-era lab inputs](VERIFICATION.md#strategy-comparisons).
+Put new reports and temporary files in the [SSD task directory](../README.md#development-and-verification). The
 [28-pair availability check](/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-03/evidence/history-availability.json)
 passed, but daytime availability is not scheduled partial-candle qualification.
 
@@ -101,6 +99,7 @@ Prepared development notebook integrity was ok with Q0/A0 unset; the earlier
 USB without dependency downloads. The retained root is
 `/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-03/`.
 
-Installation/bootstrap are complete; do not rerun them. The
-[28 November setup observation](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
-records Q0, unset activation and the first-run evidence limit; status owns the next expiry.
+The [28 November setup observation](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
+records Q0 and the first scheduled expiry. Use the [current handoff](STATUS.md#current-handoff)
+for first-run review and the [replay limits](OPERATIONS.md#completed-procedures-are-not-retries)
+for the completed installer and bootstrap.

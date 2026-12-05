@@ -2,8 +2,6 @@
 
 Owner selected [research result a83ffe21-90eb-4674-99e3-7c80d6871a6c](http://192.168.51.10:8877/exit/results/a83ffe21-90eb-4674-99e3-7c80d6871a6c)
 on 27 November 2026 under unchanged [practice rules](../PROJECT_BRIEF.md).
-This document owns selection, integration boundaries, comparison and installation evidence;
-[status](STATUS.md#python-02) owns current operation.
 
 | Binding | Selection |
 | --- | --- |
@@ -35,8 +33,8 @@ Python 01 manifest/files are unchanged.
 
 All archived outputs/ATR match; 512 candles passed 6,244 windows and 144 modified
 partials. The [packaged summary](../strategies/drm_adaptive_bandpass_v1/qualification.json)
-and [comparison tool](../tests/check_python02_reference.py) own reproducible inputs;
-[README command 5](../README.md#development-and-verification) gives the offline command.
+records the inputs and results. The [comparison tool](../tests/check_python02_reference.py)
+uses `--lab`, `--count 512` and `--output` with the [SQLite-era lab inputs](VERIFICATION.md#strategy-comparisons).
 
 ## Installation and setup boundary
 
@@ -71,8 +69,9 @@ preliminary broader run is not an all-passing suite; its cross-account fixture
 rejection was corrected before the focused pass. Development notebook integrity
 was ok, Q0/A0 unset; those prepared records are not production initialization.
 
-Installation/bootstrap are complete; do not rerun them. The
-[28 November setup observation](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
-records Q0 and the first-run evidence limit; status owns the next expiry.
-Retained data: `/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-02/`.
-For new evidence and private data, use the [development setup](../README.md#development-and-verification).
+The [28 November setup observation](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
+records Q0 and the first scheduled expiry. Use the [current handoff](STATUS.md#current-handoff)
+for first-run review and the [replay limits](OPERATIONS.md#completed-procedures-are-not-retries)
+for the completed installer and bootstrap.
+Retained data are under [the Python 02 USB directory](/mnt/nnfx-usb/development/data/nnfx-practice-lab/python-02).
+Use the [development setup](../README.md#development-and-verification) for new data.

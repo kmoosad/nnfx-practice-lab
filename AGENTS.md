@@ -2,102 +2,67 @@
 
 ## Development worktrees
 
-Create new worktrees under `/mnt/nnfx-ssd/data/development/worktrees/nnfx-practice-lab/<task>`.
-Before creating a worktree or its data, verify that `findmnt -rn -M /mnt/nnfx-ssd -o UUID`
+Reuse a suitable checkout and preserve existing work. Create new worktrees under
+`/mnt/nnfx-ssd/data/development/worktrees/nnfx-practice-lab/<task>`.
+Before creating a worktree or task data, confirm that `findmnt -rn -M /mnt/nnfx-ssd -o UUID`
 returns `04e74089-e8ef-48cb-8370-dd3074592c2c` and the destination is writable.
-Stop if either check fails. Keep each task's databases, artifacts and working data
-in its own SSD directory as shown in the [development setup](README.md#development-and-verification).
-Reuse a suitable SSD checkout and preserve existing work and data.
-
-## Purpose and boundaries
-
-Build the practice trading application in [PROJECT_BRIEF.md](PROJECT_BRIEF.md).
-Prefer the smallest solution meeting an accepted requirement: simple architecture,
-reusable independent account/controller/notebook bindings, correct trading and
-understandable records. Do not add automatic strategy selection or reproduce the
-indicator lab's research framework. Simplicity must not hide uncertainty,
-duplicate trades or missing protection.
-
-Practice accounts are the scope. The dashboard is observational: it cannot place
-orders, modify strategies or start trading runs. Keep credentials in private
-configuration, outside version control, logs and notebooks; examples contain no
-real credentials. Match broker checks to the intended account.
+Stop if either check fails. Keep task databases, artifacts and working data separate
+on that SSD. For historical USB evidence, verify that `/mnt/nnfx-usb` is mounted and
+use the recorded paths. [Development setup](README.md#development-and-verification)
 
 ## Read for the task
 
-Start with the short [status](docs/STATUS.md), then only the relevant route below.
-The [README component map](README.md#code-and-test-map) links requirements, code
-and tests; its [development guidance](README.md#development-and-verification)
-provides commands. Follow cross-boundary links only as needed.
+For a feature or fix, start with the affected row in the [README code-and-test map](README.md#code-and-test-map).
+It links the contract, implementation and focused tests. Use this table for other tasks.
 
-| Task | Read |
+| Task | Authoritative document |
 | --- | --- |
-| Trading behaviour or scope | [Brief](PROJECT_BRIEF.md#trading-sequence), then the affected [design contract](docs/DETAILED_DESIGN.md) |
-| Persistence or reconciliation | [Design state and import rules](docs/DETAILED_DESIGN.md#state-rules) |
-| Dashboard | [Presentation contract](docs/ARCHITECTURE.md#notebook-dashboard) |
-| Deployment, scheduling or maintenance | [Operations](docs/OPERATIONS.md) |
-| Strategy integration | [Calculation contract](docs/ARCHITECTURE.md#candle-and-signal-inputs), selected manifest and experiment setup |
-| Acceptance or retained evidence | Relevant [acceptance scenario](docs/ACCEPTANCE.md); [verification references](docs/VERIFICATION.md) only when needed |
-| Delivery dependencies or feature planning | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) |
-
-## Document ownership
-
-| Document | Authoritative purpose |
-| --- | --- |
-| `PROJECT_BRIEF.md` | Accepted scope, trading and operating rules |
-| `AGENTS.md` | Durable working instructions and reading routes |
-| `README.md` | Orientation, component/test map and development commands |
-| `docs/STATUS.md` | Current delivery state, blockers and one current handoff |
-| `docs/ARCHITECTURE.md` | Runtime/workflow, candle/signal contracts and dashboard presentation |
-| `docs/DETAILED_DESIGN.md` | Persistence, sizing, broker, reconciliation and accounting contracts |
-| `docs/IMPLEMENTATION_PLAN.md` | Delivery dependencies/offline receipts, lifecycle, operating checklist and feature template |
-| `docs/ACCEPTANCE.md` | A01–A16 scenarios, controlled variations and required evidence |
-| `docs/OPERATIONS.md` | Host procedures, deployment authority and practice upgrades |
-| `docs/VERIFICATION.md` | Evidence index, dated host/account findings and their limits |
-| `docs/PYTHON_02.md`, `docs/PYTHON_03.md` | Experiment selection, comparison evidence, immutable bindings and integration constraints |
-
-When behaviour changes, update its authoritative document and replace the
-superseded statement. Link to that home instead of repeating its rules.
+| Find deployed state, open work or the current handoff | [Status](docs/STATUS.md) |
+| Decide product scope, strategy selection or trading behaviour | [Project brief](PROJECT_BRIEF.md) |
+| Change workflow, candle/signal inputs or dashboard presentation | [Architecture](docs/ARCHITECTURE.md) |
+| Change persistence, sizing, order handling, reconciliation or accounting | [Detailed design](docs/DETAILED_DESIGN.md) |
+| Plan an increment, check delivery dependencies or review the operating checklist | [Implementation plan](docs/IMPLEMENTATION_PLAN.md) |
+| Verify a scenario or locate a prior observation | [Acceptance criteria and variations](docs/ACCEPTANCE.md) · [dated evidence](docs/VERIFICATION.md) |
+| Maintain the host, schedules or deployment | [Operations and authority](docs/OPERATIONS.md) |
+| Integrate or review a selected experiment | [Python 01 selection](docs/VERIFICATION.md#strategy-comparisons) · [Python 02](docs/PYTHON_02.md) · [Python 03](docs/PYTHON_03.md) |
 
 ## Authority and proportionate work
 
-Follow the accepted [delivery decision](PROJECT_BRIEF.md#delivery-sequence) and
-[operating checklist](docs/IMPLEMENTATION_PLAN.md#operating-checklist).
-Use existing approvals and authority without requesting them again. Routine work
-uses bounded feature/fix requests; milestone-per-chat reviews apply only to new
-milestones explicitly requested by the owner.
-User instructions take precedence over project guidance.
-For routine fixes use brief planning and focused checks; deepen review when
-trading behaviour, persistence, broker interactions or component contracts change.
-Clarify material unresolved behaviour before implementing it. Code alone does
-not change an accepted requirement or establish deployment or acceptance.
+User instructions take precedence. Use existing approvals within their scope. Plan routine
+fixes briefly and run focused checks. Trace affected consumers and deepen verification for
+changes to trading, persistence, broker interactions or cross-component contracts. Resolve
+material open decisions before implementation. A change to an accepted rule needs a
+decision. Deployment and account support need corresponding evidence. Only an explicitly
+requested new milestone uses the [milestone review procedure](docs/IMPLEMENTATION_PLAN.md#handover-and-evidence-discipline).
 
-Use the selected lab implementations and exact signal/ATR semantics. Inspect
-original rules and code when integration needs them; do not substitute a library
-ATR or treat persistent state as a fresh signal. The brief owns its differences
-from the lab: partial candle, balance, entry direction, margin and risk rules. The sibling
-`nnfx-indicator-lab` is a reference; changing it requires separate task scope.
-Runtime reuse is through the packaged strategy, never its checkout or database.
+Use the simplest design that supports independent practice account/controller/notebook
+bindings. Keep credentials in private configuration, outside Git, logs, notebooks and
+examples. Match broker checks to the intended account. The dashboard only observes.
 
-Use actual OANDA fills, status and transactions for notebook facts. Requested
-closes or stop changes are not confirmation. Retain broker IDs, signal operands,
-sizing and failed/uncertain outcomes for reconciliation and operator investigation.
-Offline simulations cannot establish broker support. Preserve required
-account-specific checks and distinguish offline, host, read-only account and
-actual execution evidence.
+Use the manually selected lab implementation, signal rules and ATR. Preserve the brief's
+partial candle, entry direction, sizing balance, margin and risk rules. Inspect original
+calculations when needed. Reuse lab code through the packaged strategy and its dependencies. The research
+framework stays in the sibling application. Changes there require separate scope. [Trading rules](PROJECT_BRIEF.md#trading-sequence)
+
+Use confirmed broker status, fills and transactions for notebook facts. Retain broker IDs,
+signal operands, sizing and failed or uncertain outcomes. Keep affected pairs blocked under
+the [failure rules](PROJECT_BRIEF.md#simple-failure-handling). Apply the
+[acceptance evidence classes](docs/ACCEPTANCE.md#account-and-execution-evidence) to each claim.
 
 ## Documentation maintenance
 
-Project-specific budgets (physical lines / UTF-8 bytes, including blank lines):
-AGENTS 300 / 16 KiB, README 200 / 16 KiB, STATUS 150 / 16 KiB, other maintained
-prose 250 / 16 KiB each; 1 KiB = 1,024 bytes. Prefer shorter guidance. Remove
-superseded duplication before considering a new document; report essential
-exceptions explicitly. Raw evidence, third-party and legal files are separate.
+When behaviour changes, replace the superseded statement in its authoritative document.
+Update the README map when a requirement owner, implementation or test moves. Record only
+decisions and findings that affect future work. Add durable instructions for consequential
+constraints or recurring problems.
 
-Keep the README map to 10 rows/400 words and its command guide to 8 entries/400
-words of explanation. Update affected mappings when ownership or paths change.
-Keep one STATUS handoff and the plan's feature template to 15 lines/200 words each.
-Record only findings that affect future work; replace state instead of appending
-progress narratives. Check links, anchors, sizes, consistency and approval status
-for prose changes. Do not run application tests solely for prose. Runtime changes
-need meaningful focused verification, with evidence and limits linked from status.
+Project budgets count physical lines and UTF-8 bytes, including blank lines. Maximum lines
+are 300 for AGENTS, 200 for README, 150 for STATUS and 250 for other maintained prose.
+Each has a 16 KiB ceiling (1 KiB = 1,024 bytes). Raw evidence, third-party documents and
+legal notices are outside these limits. Remove duplication first and report essential exceptions.
+
+Keep the README map within 10 rows and 400 words, and its command guide within eight entries
+and 400 words of explanation. The single STATUS handoff and the plan's feature template each
+fit within 15 lines and 200 words. For prose-only changes, check sizes, links, anchors,
+ownership and approval boundaries without running the application suite. For behaviour
+changes, retain focused verification and link its limits from status.

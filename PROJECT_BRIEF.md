@@ -237,14 +237,13 @@ software acceptance requirement.
 
 ## Delivery sequence
 
-Maintain project guidance in an `AGENTS.md` of at most 300 lines and the necessary supporting documents.
-Architecture, design and planning approvals remain in force. M01–M09 are delivery history; routine work now
-uses bounded feature and fix requests. The [plan](docs/IMPLEMENTATION_PLAN.md#operating-checklist) owns the two
-active operating activities; [status](docs/STATUS.md) owns their dated observations and handoff.
+Architecture, design and planning approvals remain in force. M01–M09 are
+[delivery history](docs/IMPLEMENTATION_PLAN.md#delivery-history). On 28 November the owner
+retired M10's completion review and requested one practice mode. Continue authorised
+operation, preserve trading history and use bounded feature or fix requests with focused
+checks. The [operating checklist](docs/IMPLEMENTATION_PLAN.md#operating-checklist)
+retains the two active activities.
 
-On 28 November the owner retired M10's completion review and requested one practice mode. Continue existing
-authorised operation and preserve trading history; address issues through routine maintenance and focused checks.
-
-Deployment and account-provisioning decisions belong to their reviewed stage; current procedures are in
-[operations](docs/OPERATIONS.md). The strategy combination is selected manually before the practice experiment
-starts. The [overview](README.md) links supporting documents; [status](docs/STATUS.md) records delivery progress.
+Deployment and account provisioning require their reviewed authority. See
+[host operations](docs/OPERATIONS.md) for procedures and [working guidance](AGENTS.md#documentation-maintenance)
+for the project documentation limits.

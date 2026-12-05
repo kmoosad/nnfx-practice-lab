@@ -1,76 +1,40 @@
 # Project status
 
-Updated 2 December 2026 (Melbourne). Observations below are dated records,
-not a fresh availability or broker check. For feature work, use the
-[README map and commands](../README.md#code-and-test-map).
-
-## Current position
-
-The checkout implements one practice trading mode, installed for all three
-experiments on 28 November at 21:50 and independently verified afterward.
-Ordinary execution, activation and unused timers are removed; reports retain the
-original Q0 and all history. [Installation evidence](VERIFICATION.md#single-practice-mode-installation)
-records file/data preservation, native host and dashboard checks, offline test
-limits and the protected failed attempt. No broker requests or test trades were
-used for installation verification.
-
-The [accepted operating decision](../PROJECT_BRIEF.md#delivery-sequence) removed M10.
-M01–M09 remain [delivery history with prior approvals](VERIFICATION.md#approved-decisions-and-offline-milestones),
-with no milestone review queued. Dashboard releases and access have
-[dated verification](VERIFICATION.md#dashboard-releases-and-access).
-
-The [2 December production dashboard release](VERIFICATION.md#2-december-dashboard-release)
-distinguishes existing trade reviews from new openings and explains occupied or
-blocked pairs. Journals show verified exit signals, a 19-column trade table and
-each notebook’s trading total including open trades. All three live account
-summaries and balance breakdowns matched their saved figures.
-
-## Python 01
-
-`practice-a` / `notebook-a`: manually selected `t3_bandpass_v1`, 386 candles.
-[Account/candle preflight and Q0](VERIFICATION.md#python-01-account-and-host-evidence)
-remain separate from subsequent trading.
-
-At the 28 November 09:38–09:39 observation, run `m10-auto-bfeea7da7de9-20261127`
-had completed at **08:50:21 Melbourne / 27 November 21:50:21 UTC**: 4/4 open-trade
-pairs, 28/28 entry pairs, zero failed pair checks, successful final refresh and
-service exit 0. This did not review every execution requirement.
-
-The failed GBP-CAD trade is closed and its issue resolved. The
-[recovery record](VERIFICATION.md#gbp-cad-incident-and-recovery) preserves fills,
-funding and failure history; its account figures are historical. Do not complete
-the unsent second leg or replay [completed procedures](OPERATIONS.md#completed-procedures-are-not-retries).
-
-## Python 02
-
-`practice-b` / `notebook-b`: DRM/adaptive BandPass, 512 candles.
-[Selection and installation](PYTHON_02.md) retain its independent AUD account and
-preservation of Python 01.
-
-## Python 03
-
-`practice-c` / `notebook-c`: Eye Trend Zones/Age Adaptive Supertrend, 5,000 raw
-candles and immutable research origin. [Integration and installation](PYTHON_03.md)
-retain its history decision and preservation of both earlier experiments.
-
-## Python 02 and Python 03 scheduled setup verification
-
-[Observed 28 November 09:38–09:39](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification):
-both setup services succeeded with Q0 recorded; neither had traded or triggered
-its practice timer. All three timers' next trigger was **1 December 08:50 Melbourne /
-30 November 21:50 UTC**, unchanged by the later single-mode installation.
-Qualification-named timers are compatibility identifiers for that single mode.
-
-## Cleanup
-
-[Verified 28 November 16:40](VERIFICATION.md#host-cleanup): obsolete preview/M09/M10
-units and generated build files removed; evidence and runtime data preserved.
+Handoff reviewed 5 December 2026 (Melbourne) using retained records. The latest
+dashboard release evidence below is from 2 December.
 
 ## Current handoff
 
-Work: the [two operating activities](IMPLEMENTATION_PLAN.md#operating-checklist).
-Blockers: none recorded. Installation verification is linked above.
-Next: continue the agreed dashboard checks; review Python 02/03 after their first
-scheduled run on 1 December at 08:50 Melbourne.
-Preserve Q0, claims, failures and evidence. Do not replay upgrades/bootstrap or
-trigger a manual run to verify scheduling.
+- Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
+- Compare Python 02 and 03's first scheduled trading runs (due 1 December at 08:50 Melbourne)
+  with their setup records. The 2 December journal check verified figures for both notebooks.
+  Their first-run outcomes still need a run-level review. The collection command covers
+  `practice-a` only. Use saved controller history and retain gaps without triggering a run.
+  [Collection limits](OPERATIONS.md#read-only-collection)
+- No blocker to routine dashboard review is recorded. Preserve Q0, claims and failures.
+
+## Checkout and deployment
+
+The checkout implements one practice mode for all three experiments. On 28 November at
+21:50 Melbourne, installation preserved schedules, notebook history and original opening
+balances (Q0). Native host fixtures and dashboard checks passed without a broker request
+or test trade. The owner retired M10's completion review. Earlier approvals and unobserved
+acceptance scenarios retain their recorded status. [Installation evidence](VERIFICATION.md#single-practice-mode-installation)
+· [Delivery decision](../PROJECT_BRIEF.md#delivery-sequence) · [Host cleanup](VERIFICATION.md#host-cleanup)
+
+On 2 December the dashboard-only release distinguished reviewed pairs from new openings
+and explained blocked entries. Its 19-column journal showed verified exit reasons and
+trading P/L including open trades. All three summaries and balance breakdowns matched their
+saved figures. [Release and page checks](VERIFICATION.md#2-december-dashboard-release)
+
+## Experiments
+
+| Notebook / controller | Selected strategy and retained observations |
+| --- | --- |
+| Python 01 · `notebook-a` / `practice-a` | [T3/Bandpass, 386 candles](VERIFICATION.md#strategy-comparisons). The [28 November run](VERIFICATION.md#python-01-account-and-host-evidence) finished both stages. The [GBP-CAD issue](VERIFICATION.md#gbp-cad-incident-and-recovery) was resolved with leg 1 closed and leg 2 unsent. |
+| Python 02 · `notebook-b` / `practice-b` | [DRM/adaptive BandPass, 512 candles](PYTHON_02.md). |
+| Python 03 · `notebook-c` / `practice-c` | [Eye Trend Zones/Age Adaptive Supertrend, 5,000 raw candles with fixed research origin](PYTHON_03.md). |
+
+Python 02 and 03 each recorded Q0 on 28 November before their first trading timer expiry.
+On 2 December both journals showed 0.0000 AUD trading P/L. [Setup observations](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)
+· [Completed procedures and replay guards](OPERATIONS.md#completed-procedures-are-not-retries)

@@ -1,9 +1,7 @@
 # Architecture and presentation
 
-The owner-approved architecture implements the [brief](../PROJECT_BRIEF.md);
-design and plan reviews completed 16 November 2026. This document owns runtime,
-workflow numbering, calculations and presentation. [Status](STATUS.md) records
-deployment and account observations; architecture alone proves neither.
+The owner approved this architecture under the [project brief](../PROJECT_BRIEF.md).
+Design and plan reviews completed 16 November 2026.
 
 ## Runtime and deployment
 
@@ -103,16 +101,15 @@ them from the indicator suffix starting at the mandatory origin. Require at leas
 C1, Exit and sizing ATR use the same suffix. Missing origin fails; no persistent
 candle/state store is introduced. Other strategies retain rolling initialization.
 
-[Lab ATR standard](../../nnfx-indicator-lab/docs/standards/ASSESSMENT.md#true-range-and-atr)
-and [signal helpers](../../nnfx-indicator-lab/nnfx/signals.py) are source references;
+[Lab ATR standard](/home/codexdev/projects/nnfx-indicator-lab/docs/standards/ASSESSMENT.md#true-range-and-atr)
+and [signal helpers](/home/codexdev/projects/nnfx-indicator-lab/nnfx/signals.py) are source references;
 selected manifests pin the exact versions used at runtime.
 
 ## Notebook dashboard
 
 The brief owns [journal fields and pip rules](../PROJECT_BRIEF.md#notebook-and-observational-dashboard);
 [design accounting](DETAILED_DESIGN.md#monetary-records) owns totals, Q0 and cutoffs.
-Follow the [indicator lab dashboard](http://192.168.51.10:8877/) presentation reference
-with server-rendered navigation, labels, tables and native disclosures.
+Use server-rendered navigation, labels, tables and native disclosures.
 
 | GET view | Contract |
 | --- | --- |
@@ -243,5 +240,4 @@ remains restricted to the reviewed dashboard allowlist.
 
 Use the [design's sizing/order contracts](DETAILED_DESIGN.md#sizing-and-two-leg-entry)
 and [account/execution evidence requirements](ACCEPTANCE.md#account-and-execution-evidence).
-Documented requests alone do not prove account support. [Verification](VERIFICATION.md)
-retains dated preflight/strategy results; [status](STATUS.md) owns operation.
+[Verification](VERIFICATION.md) retains dated preflight and strategy results.

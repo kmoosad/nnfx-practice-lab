@@ -1,143 +1,127 @@
 # NNFX Practice Lab
 
-Forward-test a manually selected NNFX C1/Exit combination on independent OANDA
-practice accounts. A Python controller records actual broker results in SQLite;
-the Flask/Jinja dashboard observes those records.
+Forward-test a manually selected NNFX C1/Exit combination on independent OANDA practice
+accounts. Each controller records actual broker results in its SQLite notebook. The
+Flask/Jinja dashboard reads those notebooks.
 
-[Current status](docs/STATUS.md) records the verified installation and dated trading
-observations. Start there, then use the component map for the affected contract,
-code, tests and commands.
-
-## Navigation
-
-| Document | Purpose |
-| --- | --- |
-| [Brief](PROJECT_BRIEF.md) | Accepted product and trading rules |
-| [Working guidance](AGENTS.md) | Safeguards, ownership and task reading routes |
-| [Architecture](docs/ARCHITECTURE.md) | Runtime/workflow, candles/signals and dashboard presentation |
-| [Detailed design](docs/DETAILED_DESIGN.md) | State, sizing, broker and accounting contracts |
-| [Acceptance](docs/ACCEPTANCE.md) | Required scenarios and relevant tests |
-| [Plan](docs/IMPLEMENTATION_PLAN.md) | Delivery dependencies/offline receipts, operating checklist and feature brief |
-| [Operations](docs/OPERATIONS.md) | Host maintenance, setup and protected upgrades |
-| [Verification references](docs/VERIFICATION.md) | Retained evidence outside routine reading |
-| [Python 02](docs/PYTHON_02.md) / [Python 03](docs/PYTHON_03.md) | Selected experiments and integration constraints |
+Use the map for feature work, the [current handoff](docs/STATUS.md#current-handoff) for
+operating work and the [feature brief](docs/IMPLEMENTATION_PLAN.md#feature-brief-template)
+for a new increment. [Working guidance](AGENTS.md#read-for-the-task) lists document owners.
 
 ## Code-and-test map
 
-Use the requirement link for the contract and the test link for controlled cases.
-★ marks three representative implementation/test pairs. These paths describe
-coverage, not observed deployment or complete acceptance.
+Bold links pair representative implementations with their tests. Run the applicable
+[development check](#development-and-verification). The [acceptance checklist](docs/ACCEPTANCE.md)
+links individual scenarios to coverage.
 
 | Feature area | Authoritative requirement | Implementation entry point | Tests |
 | --- | --- | --- | --- |
-| Bindings and storage | [Configuration/records](docs/DETAILED_DESIGN.md#configuration-and-records) | [config](nnfx_practice/config.py), [notebook](nnfx_practice/notebook.py) | [M01](tests/test_m01.py) |
+| Bindings and storage | [Configuration/records](docs/DETAILED_DESIGN.md#configuration-and-records) | [config](nnfx_practice/config.py), [notebook](nnfx_practice/notebook.py) | [binding checks](tests/test_m01.py) |
 | Candles and strategies | [Calculation contract](docs/ARCHITECTURE.md#candle-and-signal-inputs) | [candles](nnfx_practice/candles.py), [strategy](nnfx_practice/strategy.py) | [selected strategy](tests/test_m03_selected.py), [anchored history](tests/test_python03.py) |
-| Broker reconciliation ★ | [Import policy](docs/DETAILED_DESIGN.md#reconciliation-procedure) | [reconciliation ★](nnfx_practice/reconciliation.py), [transaction comparison](nnfx_practice/transaction_records.py) | [M02 ★](tests/test_m02.py), [transaction variants](tests/test_transaction_import.py) |
-| Open-trade management | [Management rules](PROJECT_BRIEF.md#manage-open-trades) | [manage_open](nnfx_practice/manage_open.py) | [M05](tests/test_m05.py) |
-| Sizing and entry | [Sizing/protection](docs/DETAILED_DESIGN.md#sizing-and-two-leg-entry) | [sizing](nnfx_practice/sizing.py), [entry](nnfx_practice/entry.py) | [M06](tests/test_m06.py) |
-| Master and disposition ★ | [State rules](docs/DETAILED_DESIGN.md#state-rules) | [master ★](nnfx_practice/master.py), [disposition](nnfx_practice/disposition.py) | [M07 ★](tests/test_m07.py) |
+| Broker reconciliation | [Snapshot import](docs/DETAILED_DESIGN.md#reconciliation-procedure) · [repeated transactions](docs/DETAILED_DESIGN.md#repeated-transaction-policy) | [reconciliation](nnfx_practice/reconciliation.py), **[transaction comparison](nnfx_practice/transaction_records.py)** | [snapshot reconciliation](tests/test_m02.py), **[transaction variants](tests/test_transaction_import.py)** |
+| Open-trade management | [Management rules](PROJECT_BRIEF.md#manage-open-trades) | [manage_open](nnfx_practice/manage_open.py) | [management checks](tests/test_m05.py) |
+| Sizing and entry | [Sizing/protection](docs/DETAILED_DESIGN.md#sizing-and-two-leg-entry) | [sizing](nnfx_practice/sizing.py), [entry](nnfx_practice/entry.py) | [entry checks](tests/test_m06.py) |
+| Master and disposition | [State rules](docs/DETAILED_DESIGN.md#state-rules) | [master](nnfx_practice/master.py), [disposition](nnfx_practice/disposition.py) | [run and disposition](tests/test_m07.py) |
 | Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
-| Ledger and dashboard ★ | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), [dashboard ★](nnfx_practice/dashboard.py) | [M08 ★](tests/test_m08.py), [M02](tests/test_m02.py) |
-| Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py) | [M09](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py) |
-| Independent experiments | [Python 02](docs/PYTHON_02.md) / [Python 03](docs/PYTHON_03.md) | [Python 02 installer](deploy/add_python02.py), [Python 03 installer](deploy/add_python03.py) | [Python 02](tests/test_python02.py), [Python 03](tests/test_python03.py) |
+| Ledger and dashboard | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), **[dashboard](nnfx_practice/dashboard.py)** | **[dashboard views](tests/test_m08.py)**, [ledger checks](tests/test_m02.py) |
+| Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py) | [host fixtures](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py) |
+| Independent experiments | [Python 02](docs/PYTHON_02.md) / [Python 03](docs/PYTHON_03.md) | [Python 02 installer](deploy/add_python02.py), [Python 03 installer](deploy/add_python03.py) | [Python 02 installation](tests/test_python02_deployment.py), [Python 03 installation](tests/test_python03_deployment.py) |
 
 ## Development and verification
 
-Use Python 3.12+, SQLite 3.37+, New York tzdata and the dependencies in
-[pyproject.toml](pyproject.toml). Native shared-WAL operation also needs
-`SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`. Commands below are established from existing
-scripts/configuration; these examples are source-checked, not execution evidence.
-Use a unique SSD task directory and preserve prior evidence. Commands 2–6 use the
-checkout as working directory; 7–8 use the isolated configuration root.
-No command below deploys or trades.
+Use Python 3.12+, SQLite 3.37+, New York tzdata and the
+[project dependencies](pyproject.toml). Native shared-WAL checks require
+`SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE`. These examples were checked against source only.
+Run entries 2–6 from the worktree in the setup shell. Entries 7–8 use its isolated
+configuration root. Repeat setup when a new evidence directory is needed.
 
-1. **Workspace/environment (setup).** Use the task name of your existing
-   [SSD worktree](AGENTS.md#development-worktrees). Creating a new Python
-   environment needs `uv` and package access.
+1. **Set up the task workspace.** Substitute your existing SSD worktree name.
+   Use a suitable checkout interpreter or create the task environment shown below.
+   A new environment requires `uv` and access to the dependencies.
 
    ```sh
    task=your-task
+   dev=/mnt/nnfx-ssd/data/development
    test "$(findmnt -rn -M /mnt/nnfx-ssd -o UUID)" = 04e74089-e8ef-48cb-8370-dd3074592c2c || exit 1
-   dev_root=/mnt/nnfx-ssd/data/development
-   cd "$dev_root/worktrees/nnfx-practice-lab/$task" || exit 1
-   test -w "$dev_root" || exit 1
-   export NNFX_TASK_DATA="$dev_root/data/nnfx-practice-lab/$task"
+   cd "$dev/worktrees/nnfx-practice-lab/$task" || exit 1
+   parent="$dev/data/nnfx-practice-lab"
+   export NNFX_TASK_DATA="$parent/$task"
+   test -w "$parent" || exit 1
+   test ! -e "$NNFX_TASK_DATA" || test -w "$NNFX_TASK_DATA" || exit 1
    umask 077
-   mkdir -p "$NNFX_TASK_DATA"/tmp "$NNFX_TASK_DATA"/evidence "$NNFX_TASK_DATA"/root || exit 1
-   export TMPDIR="$NNFX_TASK_DATA/tmp" PYTHONDONTWRITEBYTECODE=1
-   export UV_CACHE_DIR="$NNFX_TASK_DATA/cache/uv" PYTHONPATH="$PWD"
-   export NNFX_PYTHON="$PWD/.venv/bin/python"
-   # Run this block only when the checkout environment is unsuitable:
+   mkdir -p "$NNFX_TASK_DATA/tmp" "$NNFX_TASK_DATA/evidence" "$NNFX_TASK_DATA/root" || exit 1
+   evidence=$(mktemp -d "$NNFX_TASK_DATA/evidence/check.XXXXXX") || exit 1
+   export TMPDIR="$NNFX_TASK_DATA/tmp" UV_CACHE_DIR="$NNFX_TASK_DATA/cache/uv"
+   export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$PWD" NNFX_PYTHON="$PWD/.venv/bin/python"
+   # For a new environment with Python 3.12+:
    # python3 -m venv --without-pip "$NNFX_TASK_DATA/venv"
-   # uv pip install --python "$NNFX_TASK_DATA/venv/bin/python" \
-   #   'Flask>=3.1,<4' 'waitress>=3,<4'
    # export NNFX_PYTHON="$NNFX_TASK_DATA/venv/bin/python"
+   # uv pip install --python "$NNFX_PYTHON" -r pyproject.toml
    ```
 
-2. **Offline suite.** Temporary notebooks use `TMPDIR`; success ends with `OK`.
+2. **Offline suite.** Run discovery against temporary notebooks.
+   All offline unittest commands below finish with `OK` on success.
 
    ```sh
    "$NNFX_PYTHON" -m unittest discover -v
    ```
 
-3. **Offline trading/reconciliation focus.** Real components with scripted broker
-   replies; success is `OK`, not account execution evidence.
+3. **Offline trading and reconciliation.** Exercise imports, management, sizing,
+   entry and run ordering with scripted broker replies.
 
    ```sh
-   "$NNFX_PYTHON" -m unittest tests.test_m02 tests.test_transaction_import tests.test_m05 tests.test_m06 tests.test_m07 -v
+   "$NNFX_PYTHON" -m unittest tests.test_m02 tests.test_transaction_import \
+     tests.test_m05 tests.test_m06 tests.test_m07 -v
    ```
 
-4. **Offline dashboard focus.** Saves synthetic pages/rows in the task evidence directory; success is `OK`.
+4. **Offline dashboard.** Exercise controller and journal views and retain synthetic pages and rows.
 
    ```sh
-   NNFX_M08_EVIDENCE_DIR="$NNFX_TASK_DATA/evidence/dashboard" \
-     "$NNFX_PYTHON" -m unittest tests.test_m08 -v
+   NNFX_M08_EVIDENCE_DIR="$evidence/dashboard" "$NNFX_PYTHON" -m unittest tests.test_m08 -v
    ```
 
-5. **Offline Python 02 reference comparison.** Requires the retained sibling lab
-   data and its environment; expected JSON `status: passed`. Other strategy
-   comparison entry points and inputs are linked in [verification](docs/VERIFICATION.md#strategy-comparisons).
+5. **Offline strategy bindings and signals.** Exercise the three packaged strategies
+   with controlled inputs. For historical numerical comparisons and prerequisites,
+   see [strategy comparison evidence](docs/VERIFICATION.md#strategy-comparisons).
 
    ```sh
-   /home/codexdev/projects/nnfx-indicator-lab/.venv/bin/python \
-     -m tests.check_python02_reference --lab /home/codexdev/projects/nnfx-indicator-lab \
-     --count 512 --output "$NNFX_TASK_DATA/evidence/reference-512.json"
+   "$NNFX_PYTHON" -m unittest tests.test_m03_selected tests.test_python02 tests.test_python03 -v
    ```
 
-6. **Local dashboard (service, no broker).** Requires an isolated registry and
-   compatible fixture notebook under the isolated task root; missing data shows unavailable.
-   GET `/controllers` and `/notebooks` should return 200. Stop with Ctrl-C.
+6. **Local dashboard service.** Provide an isolated registry and compatible fixture
+   notebook under the task root. View `/controllers` and `/notebooks` on localhost
+   port 8881. Expect HTTP 200 and check the fixture data. Stop with Ctrl-C.
 
    ```sh
    "$NNFX_PYTHON" -m nnfx_practice.dashboard --root "$NNFX_TASK_DATA/root" --port 8881
    ```
 
-7. **Read-only account preflight (network/private credentials).** With existing
-   intended-account authority and reviewed profile values, expect `status: passed`,
-   exit 0; incomplete/configuration failures exit 1/2.
+7. **Practice account preflight (read-only network access).** Set `controller` to the
+   authorized ID. Set `platform`, `division` and non-secret `profile_ref` from its reviewed
+   profile. The root needs its registry and an owner-only mode-0600 `.env`. The examples show field formats.
+   [Registry](config.example.toml) · [Private settings](.env.example)
 
    ```sh
-   cd "$NNFX_TASK_DATA/root"
-   "$NNFX_PYTHON" -m nnfx_practice.preflight practice-a \
-     --division "OANDA division from account profile" \
-     --profile-reference "non-secret reviewed profile reference" --platform native-v20 \
-     > "$NNFX_TASK_DATA/evidence/account.json"
+   cd "$NNFX_TASK_DATA/root" || exit 1
+   "$NNFX_PYTHON" -m nnfx_practice.preflight "${controller:?}" --platform "${platform:?}" \
+     --division "${division:?}" --profile-reference "${profile_ref:?}" \
+     > "$evidence/account.json"
    ```
 
-8. **Read-only candle preflight (network).** Requires the qualified manifest/count
-   and weekday 16:50 New York launch. Expect 28 valid windows and exit 0.
+8. **Practice candle preflight (read-only network access).** Use the controller from entry 7.
+   Its root also needs the selected `strategies/<version>/manifest.json` and qualified count.
+   Launch at 16:50 New York time on a weekday. Expect 28 valid windows. Both preflights
+   report `status: passed` and exit 0 on success, 1 for incomplete checks or 2 for configuration errors.
 
    ```sh
-   "$NNFX_PYTHON" -m nnfx_practice.preflight practice-a --candles \
-     > "$NNFX_TASK_DATA/evidence/candles.json"
+   cd "$NNFX_TASK_DATA/root" || exit 1
+   "$NNFX_PYTHON" -m nnfx_practice.preflight "${controller:?}" --candles > "$evidence/candles.json"
    ```
 
-Use [config.example.toml](config.example.toml) and [.env.example](.env.example) for
-field formats, not runnable strategy defaults. The isolated root needs its own
-`config.toml`, selected `strategies/<version>/manifest.json` and, only for broker
-reads, an owner-only mode-0600 `.env`. Never copy live notebooks casually; see
-[backup and maintenance](docs/OPERATIONS.md#maintenance-and-evidence-collection).
-Host probes require separate systemd/admin access and are described in operations.
+[Host checks](docs/OPERATIONS.md#host-checks-and-unattended-evidence) require separate systemd
+and administrator access. [Actual execution evidence](docs/ACCEPTANCE.md#account-and-execution-evidence)
+requires intended-account orders, fills and transactions. Follow the
+[backup procedure](docs/OPERATIONS.md#maintenance-and-evidence-collection) for live notebooks.
 
 ## Dashboard access
 

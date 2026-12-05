@@ -1,10 +1,9 @@
 # Retained verification references
 
-Dated evidence; [status](STATUS.md) owns operation, [acceptance](ACCEPTANCE.md) scenarios.
-Dates are Melbourne unless marked UTC. Local/private evidence may need USB/admin
-access and grants no execution authority. Preserve raw reports, failed attempts,
-frozen releases and backups; [completed procedures](OPERATIONS.md#completed-procedures-are-not-retries)
-are not retries. Earlier digests/narrative remain at `a89e452:docs/STATUS.md`.
+Dates use Melbourne time unless marked UTC. Open the [operating copy of this index](/home/codexdev/projects/nnfx-practice-lab/docs/VERIFICATION.md)
+for its local `var/` links. Some receipts need the USB mount or administrator access.
+Preserve failures, frozen releases and backups. Earlier digests are in `a89e452:docs/STATUS.md`.
+[Completed procedures and replay limits](OPERATIONS.md#completed-procedures-are-not-retries)
 
 ## Approved decisions and offline milestones
 
@@ -17,17 +16,14 @@ M09 deployment approval: [19 November record](../var/verification/m09-approval/a
 is conditional on prerequisites and does not authorize ordinary activation.
 20 November recurring-qualification instruction superseded daily arming.
 
-Historical offline counts, original dependencies and report links are consolidated
-in the [delivery history](IMPLEMENTATION_PLAN.md#delivery-history). Those results
-apply to their recorded revisions and do not establish account execution.
+The [delivery history](IMPLEMENTATION_PLAN.md#delivery-history) retains dependencies, offline counts and receipts.
 
 ## Strategy comparisons
 
 Python 01 selected 18 November: result `a3d408b1-b645-4b38-b3cd-a423e5c8d4a9`, lab
 commit `40e27cfabb4130702716ec1e41db7fbbf6e0f404`, STD-Adaptive T3 C1 (`goLong/goShort`)
 and L2 Ehlers Bandpass Exit (`longEntry` closes shorts, `shortEntry` closes longs).
-[Manifest](../strategies/t3_bandpass_v1/manifest.json) owns exact settings; its canonical
-hash is retained in the account/candle reports below.
+The [manifest](../strategies/t3_bandpass_v1/manifest.json) pins settings. Account and candle reports retain its hash.
 All outputs/ATR matched 8,288 archived bars. Shortest tested qualifying window: 386
 (6,748 endpoints, 144 modified partials matched); every count 15–385 failed an event
 check. Saved conversion keeps confirmOnClose=true and evaluates barOK=true on supplied
@@ -35,13 +31,13 @@ partial input; capture records it as partial.
 [Summary](../strategies/t3_bandpass_v1/qualification.json),
 [exhaustive sweep](../var/m03/qualified-sweep.json), [reference log](../var/m03/reference.log)
 and [wheel log](../var/m03/wheel.log): 62 standard/12 explicit reference checks passed.
-[Selected comparison](../tests/check_m03_selected_reference.py) needs the sibling lab's
-environment/database at the expected relative path; [generic probes](../tests/check_m03_lab_reference.py)
-also need the lab on PYTHONPATH.
-
-[Python 02](PYTHON_02.md#calculation-verification) and
-[Python 03](PYTHON_03.md#calculation-verification) own comparison results,
-failed alternatives and reproduction inputs.
+The selected reference tools for Python 01–03 pass a SQLite connection to the lab's
+dataset loader. Since lab commit `07559c6` that loader expects PostgreSQL. Reproduction
+needs matching SQLite-era lab source, environment, database and artifacts, or a verified
+tool update. The [Python 01 tool](../tests/check_m03_selected_reference.py) expects a sibling
+lab checkout. [Generic probes](../tests/check_m03_lab_reference.py) need the lab on PYTHONPATH.
+[Python 02](PYTHON_02.md#calculation-verification) and [Python 03](PYTHON_03.md#calculation-verification)
+retain inputs, results and failed alternatives.
 
 ## Python 01 account and host evidence
 
@@ -87,6 +83,12 @@ no broker request/A0: [deployment verification](../var/verification/m10-deployed
 Only qualification scheduling remained enabled; the dated trigger stopped.
 Retain [preparation/arming records](../var/verification/m10-arming).
 
+The 28 November 09:38–09:39 observation recorded run `m10-auto-bfeea7da7de9-20261127`
+complete at 08:50:21 (27 November 21:50:21 UTC), successful final refresh and service
+exit 0. It reviewed 4/4 open-trade pairs and 28/28 entry pairs with zero failed checks.
+The [saved run page](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/python01-production-sdXVoE/published/run-1.html)
+retains both stages. Full execution acceptance was outside this observation.
+
 ## Python 02 and Python 03 scheduled setup verification
 
 **Observed 28 November 09:38–09:39 Melbourne / 27 November 22:38–22:39 UTC.**
@@ -103,16 +105,13 @@ Notebook Q0 records: `a71bc581a216485283d4b47bad7554ab` and
 21:50:11.044964 and 21:50:21.302247 UTC. Port 8879 notebook GETs: 200, those balances,
 no trade records/mutation requests/issues, ordinary activation unset. Services/Q0/enabled
 timers confirmed guarded initialization.
-Protected candle reports/setup receipts were **not reopened**; journal unreadable
-to this login. Original notes cite no standalone observation export.
+The observer could not read the journal and did not reopen protected candle reports
+or setup receipts. The notes cite no separate export.
 
-Python 02/03 qualification timers were enabled/active/waiting; all three shared the
-next expiry: **Tuesday 1 December 08:50 Melbourne / 30 November 21:50 UTC**.
-All three ordinary timers were disabled/inactive without expiry. Python 02/03 had
-no trading-service start or previous qualification-timer trigger. Setup checks
-candles/initializes Q0 without trading, explaining “No runs recorded”. This check
-reran no setup, triggered no trading, changed no files/schedules and sent no broker
-requests.
+Python 02/03 had no trading-service start or prior trigger. Their qualification timers
+were enabled, active and waiting. All three practice timers showed **1 December 08:50
+Melbourne / 30 November 21:50 UTC**. All ordinary timers were disabled and inactive with
+no expiry. The observer made no broker request, replay or file/schedule change.
 
 ## GBP-CAD incident and recovery
 
@@ -126,10 +125,10 @@ retain facts. Owner agreed field-aware comparison; 520-test broader fix merged
 as `5664c32`; 49-file package verification in the [same directory](../var/verification/transaction-import-broader-20261121).
 Retain the [505-test precursor](../var/verification/transaction-import-20261121).
 
-Collector's initial hash failure lacked per-file diagnostics; the difference remains
-unknown. Reading copied DB/WAL avoids changing original SHM read marks. Four focused
-checks passed; corrected collection preserved all three source files and left
-frozen migration artifacts unchanged.
+The collector's first hash failure lacked per-file diagnostics. Four focused checks passed
+after it began reading a DB/WAL copy. The original difference remains unexplained.
+Corrected collection preserved all three source
+files and frozen migration artifacts. [Collection procedure](OPERATIONS.md#read-only-collection)
 
 Later account reads returned HTTP 520, then public unauthenticated 401; authenticated
 21 November read returned 503 “System under maintenance”. This confirms maintenance
@@ -140,9 +139,9 @@ and [close-helper attempts](../var/verification/operator-close-2251) retain fail
 identity repair, 24 offline helper checks and market-closed skips without mutations.
 The combined publication suite passed 544; publication was not runtime deployment.
 
-23 November 11:04:13 administrator close sent one durably claimed request: order
-2256/fill 2257/cancellation 2258. Post-close trade GET returned 404; matching fill
-and fresh account independently proved closure, not 404 alone.
+23 November 11:04:13 administrator close sent one durably claimed request
+(order 2256/fill 2257/cancellation 2258). The trade GET returned 404. Matching fill
+and fresh account independently proved closure.
 [Close verification](../var/verification/operator-close-2251/postclose-20261123T000525Z/verification.json)
 confirms all 42,665 units at 1.87819, -9.7 pips, AUD -43.8956; financing separate.
 Preserve the claim.
@@ -168,10 +167,10 @@ never roll schema 3 back to old writers.
 ## Dashboard releases and access
 
 20 November layouts/history/notebook views: [deployment](../var/verification/dashboard-deployed-20261120/verification.json),
-41 focused/14 deployment checks, live 320/716/1280 px review. Earlier rollback and
-corrected unordered-service-settings comparison remain in the [frozen bundle](../var/prepared/dashboard-a7d756b).
-Scoped deployment/wording: 68 focused offline and 12 live browser checks;
-[installed permission/release verification](../var/verification/dashboard-delegation-deployed-20261120/verification.json)
+41 focused/14 deployment checks, live 320/716/1280 px review. Rollback and the
+corrected unordered-settings comparison are in the [frozen bundle](../var/prepared/dashboard-a7d756b).
+Scoped deployment/wording passed 68 offline and 12 live browser checks.
+[Release verification](../var/verification/dashboard-delegation-deployed-20261120/verification.json)
 confirmed only the no-argument helper grant and successful unchanged-content use.
 [Tailscale completion](../var/verification/tailscale-dashboards-20261120/completion.json)
 retains HTTPS 443/8443 and owner-reported access; after MagicDNS failure, local checks
@@ -186,9 +185,6 @@ preserving controls/restrictions without broker/notebook writes.
 [Cleanup record](/mnt/nnfx-usb/development/archives/nnfx-practice-lab/deploy-journal-20261126/cleanup-record.json)
 verified 191 artifacts before archiving/removing the worktree. Row count is dated.
 
-Experiment installation evidence: [Python 02](PYTHON_02.md#recorded-installation-evidence)
-and [Python 03](PYTHON_03.md#recorded-installation-evidence).
-
 ### 2 December dashboard release
 
 At 22:00 Melbourne (11:00 UTC), the dashboard-only helper installed the six changed
@@ -196,22 +192,22 @@ presentation files from main commit `882ed30`. All ten allowlisted files matched
 the commit. Release `dashboard-deploy-3980ffbcac3e6265bff388e1` passed the helper’s
 service, health and preservation checks. [Deployment receipt](/var/lib/nnfx-dashboard-deploy/20261202T110044270127.json)
 
-The live controller and history pages loaded. All three journal summaries and
-expandable balance breakdowns matched the pre-deployment snapshots and published
-ledger postings. Python 01 showed +897.2462 AUD including open trades, with two
-Exit signal closes, two reverse C1 closes and one close with an unconfirmed trigger.
-Python 02 and 03 each showed 0.0000 AUD trading P/L. The release also passed 32
-offline deployment and dashboard checks. [Live page checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/production-release-NOsHce/live-dashboard-checks.json)
+Controller and history pages loaded. All three journal summaries and balance
+breakdowns matched pre-deployment snapshots and published ledger postings. Python 01
+showed +897.2462 AUD including open trades, with two Exit signal closes, two reverse C1
+closes and one close with an unconfirmed trigger.
+Python 02 and 03 each showed 0.0000 AUD trading P/L at the 2 December 08:50 saved update,
+with zero postings verified. The saved controller-history check covered Python 01.
+The release also passed 32 offline deployment and dashboard checks. [Live page checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/dashboard-run-trade-counts-cJ3Yv6/production-release-NOsHce/live-dashboard-checks.json)
 
 ## Host cleanup
 
 28 November 16:40 [completion verification](/mnt/nnfx-usb/development/data/nnfx-practice-lab/host-cleanup-20261128-ft4lhowm/completion-verification.json)
-confirmed preview/obsolete M09/M10 units removed, port 8880 closed and 139 generated
-build/packaging/bytecode files removed. Live identities, schedules and unit files
-matched original snapshots; no reload pending; all five dashboard pages returned 200.
-Administrator fingerprints preserved runtime data and all evidence, including the
-collection unreadable to this login. Preview source/captures, retired unit copies
-and the original failed receipt remain preserved.
+confirmed removal of preview/obsolete M09/M10 units and 139 generated build, packaging
+and bytecode files. Port 8880 closed. Identities, schedules and unit files matched their
+snapshots, no reload was pending and five dashboard pages returned 200. Administrator
+fingerprints covered runtime data and all evidence, including the restricted collection.
+Preview source/captures, retired unit copies and the original failed receipt were retained.
 
 ## Single practice mode installation
 
@@ -222,9 +218,9 @@ strategy, sizing, order, reconciliation and active schedule files. Native fixtur
 passed with clean removal; five dashboard pages returned 200; restrictions and
 narrow deployer permissions were unchanged. No broker requests or controller runs.
 
-The administrator receipt preserved notebook/sidecar/claim/raw-capture fingerprints,
-credentials and registry; protected originals remain at
-`/etc/nnfx-practice/upgrades/single-mode-d82d9d8e1279`, unreadable to this login.
+The receipt preserved notebook/sidecar/claim/raw-capture fingerprints, credentials
+and registry. Protected originals at
+`/etc/nnfx-practice/upgrades/single-mode-d82d9d8e1279` require administrator access.
 Independent saved-page comparisons matched all three Q0s, opening balances, account
 totals and trade/ledger/request records. Dashboard restarted; reload cleared
 Python 01's inactive invocation cache, preserving run history. All three timers

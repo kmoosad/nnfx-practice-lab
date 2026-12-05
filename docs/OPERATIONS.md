@@ -1,10 +1,7 @@
 # Host operations and authority
 
-This document owns host procedures and protected-review fields.
-[Status](STATUS.md) records dated observations;
-[verification](VERIFICATION.md) links receipts. Procedures are not evidence that an
-action ran or new authorization to trade. Development commands are in the
-[README](../README.md#development-and-verification).
+Use the [README](../README.md#development-and-verification) for development checks.
+The [evidence index](VERIFICATION.md) records which host procedures ran and with what authority.
 
 ## Installed layout and scheduling
 
@@ -66,6 +63,8 @@ using account-scoped GET authority and records one evidenced disposition, withou
 orders or initialization of a missing notebook. [Design](DETAILED_DESIGN.md#failure-and-disposition)
 owns what proof may resolve an issue. Dashboard controls cannot perform maintenance.
 
+### Read-only collection
+
 For backups use SQLite's backup facilities under an appropriate exclusion boundary;
 never copy a DB alone while its WAL contains commits. The administrator
 [qualification collector](../tests/collect_m10_automatic.py) instead holds the
@@ -76,12 +75,10 @@ an inspectable failure export. It reads no original notebook with SQLite and sen
 no broker/control action. It exports records, source variants, raw captures and
 all date claims, including claims without run rows; collection never grants execution authority.
 
-Its CLI requires administrator access and accepts a new `--output` directory.
-Choose a new directory under `$NNFX_TASK_DATA/evidence` for the report and its
-temporary copy; output is private and becomes checkout-owner-readable. **The CLI
-currently collects `practice-a` only**; it has no controller selector. Use current
-reviewed source, not the frozen migration bundle's older collector. Never reset
-Q0 or delete claims.
+**The collector CLI supports only `practice-a`.** It has no controller selector.
+Use current reviewed source with administrator access. Pass a new directory under
+`$NNFX_TASK_DATA/evidence` to `--output` for its private report and temporary copy.
+The resulting report is readable by the checkout owner. Preserve Q0 and every claim.
 
 ## Host checks and unattended evidence
 
