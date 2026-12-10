@@ -114,10 +114,36 @@ class AutomaticChecks(AutomaticCase):
         with self.assertRaises(ConfigurationError):
             q.dispatch_slot(plan, 'run', datetime.fromisoformat('2026-03-09T21:50:00+00:00'))
 
-    def test_same_kernel_reboot_keeps_schedule_but_changed_kernel_stops(self):
-        with patch.object(q, 'host_identity', return_value=('new-boot', 'fixture-kernel')):
+    def test_same_kernel_reboot_keeps_schedule_without_warning(self):
+        with patch.object(q, 'host_identity', return_value=('new-boot', 'fixture-kernel')), \
+                self.assertNoLogs(q.__name__, level='WARNING'):
             self.permit()
-        with patch.object(q, 'host_identity', return_value=('new-boot', 'new-kernel')), self.assertRaises(ConfigurationError):
+
+    def test_changed_kernel_warns_and_completes_scheduled_run(self):
+        self.initialize()
+        self.plan['mode'] = 'practice'
+        self.save()
+        with patch.object(q, 'host_identity', return_value=('new-boot', 'new-kernel')), \
+                self.assertLogs(q.__name__, level='WARNING') as logs:
+            permit = self.scheduled()
+        self.assertEqual(len(logs.records), 1)
+        self.assertEqual(logs.records[0].getMessage(),
+                         "Kernel mismatch for controller-a: reviewed='fixture-kernel', running='new-kernel'")
+        self.schedule.assert_called_once_with('controller-a', running=True)
+        run = self.db.execute('SELECT status FROM runs WHERE run_id = ?', (permit.run_id,)).fetchone()
+        self.assertEqual(run['status'], 'completed')
+
+    def test_changed_kernel_still_requires_reviewed_units(self):
+        self.units['nnfx-practice@.service'] = 'c' * 64
+        with patch.object(q, 'host_identity', return_value=('new-boot', 'new-kernel')), \
+                self.assertLogs(q.__name__, level='WARNING'), \
+                self.assertRaisesRegex(ConfigurationError, 'controller unit differs'):
+            self.permit()
+
+    def test_missing_reviewed_kernel_rejects_plan(self):
+        del self.plan['kernel']
+        self.save()
+        with self.assertRaisesRegex(ConfigurationError, 'reviewed kernel'):
             self.permit()
 
     def test_dual_timer_fixture_evidence_required(self):

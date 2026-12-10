@@ -1,6 +1,6 @@
 # Project status
 
-Handoff reviewed 5 December 2026 (Melbourne) using retained records. The latest
+Handoff reviewed 10 December 2026 (Melbourne). The latest
 dashboard release evidence below is from 2 December.
 
 ## Current handoff
@@ -11,7 +11,10 @@ dashboard release evidence below is from 2 December.
   Their first-run outcomes still need a run-level review. The collection command covers
   `practice-a` only. Use saved controller history and retain gaps without triggering a run.
   [Collection limits](OPERATIONS.md#read-only-collection)
-- No blocker to routine dashboard review is recorded. Preserve Q0, claims and failures.
+- All three services exited with code 2 at 08:50 Melbourne on 10 December, after the
+  host kernel changed. The service error text was unavailable. The branch makes a
+  scheduled kernel mismatch a journal warning. [47 offline checks passed](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-kernel-check/evidence/focused.log).
+  Deployment and confirmation from a scheduled run are pending. Preserve Q0, claims and failures.
 
 ## Checkout and deployment
 

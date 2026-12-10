@@ -26,9 +26,10 @@ a promise of exact Python start time. System services/timers use multi-user/time
 targets without interactive login. A paused timer never replays missed launches.
 
 The [lifecycle contract](IMPLEMENTATION_PLAN.md#practice-lifecycle)
-owns account checks and date claims. A same-kernel reboot can resume
-version-2 practice schedules; changed kernel/code/configuration needs relevant matching
-evidence. Keep earlier observations scoped to their actual versions.
+owns account checks and date claims. On version-2 practice schedules, a kernel change
+writes a warning with the controller, reviewed kernel and running kernel to the service
+journal. Dispatch continues through the usual checks. Changed code or configuration
+requires matching evidence. Legacy dated plans require their reviewed boot and kernel.
 
 The Waitress dashboard uses port 8879 and `/opt/nnfx-dashboard/current`; preserve
 research listeners 8877/8878. Runtime has read-only files, no credentials,

@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 import json
+import logging
 import os
 from pathlib import Path
 import platform
@@ -450,10 +451,17 @@ def load_permit(root, controller, operation, *, now=None):
     if plan['version'] == 2 and len(plan['run_id']) > 54:
         _fail('automatic run prefix is too long')
     if (plan.get('host') != PRACTICE_HOST or plan.get('code_sha256') != code_identity()
-            or plan.get('config_sha256') != sha256((Path(root) / 'config.toml').read_bytes()).hexdigest()
-            or plan.get('kernel') != host_identity()[1]
-            or (plan['version'] == 1 and plan.get('boot_id') != host_identity()[0])):
-        _fail('account host, code, registry, boot or kernel differs from reviewed plan')
+            or plan.get('config_sha256') != sha256((Path(root) / 'config.toml').read_bytes()).hexdigest()):
+        _fail('account host, code or registry differs from reviewed plan')
+    reviewed_kernel = plan.get('kernel')
+    if not isinstance(reviewed_kernel, str) or not reviewed_kernel.strip():
+        _fail('reviewed kernel is missing or invalid')
+    boot_id, running_kernel = host_identity()
+    if plan['version'] == 1 and (plan.get('boot_id') != boot_id or reviewed_kernel != running_kernel):
+        _fail('boot or kernel differs from reviewed dated plan')
+    if reviewed_kernel != running_kernel:
+        logging.getLogger(__name__).warning('Kernel mismatch for %s: reviewed=%r, running=%r',
+                                            controller, reviewed_kernel, running_kernel)
     now = datetime.now(UTC) if now is None else now
     slot = dispatch_slot(plan, operation, now)
     documents = _evidence(plan)
