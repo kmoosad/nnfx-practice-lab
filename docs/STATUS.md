@@ -18,6 +18,10 @@ dashboard release evidence below is from 2 December.
 
 ## Checkout and deployment
 
+The [on-demand SQLite backup](OPERATIONS.md#on-demand-usb-backup) recovered two fixture notebooks,
+including WAL-only commits and session evidence. The [focused checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/practice-backup/backup-tests.log)
+used isolated data. An operating backup to the practice USB destination remains unverified.
+
 The checkout implements one practice mode for all three experiments. On 28 November at
 21:50 Melbourne, installation preserved schedules, notebook history and original opening
 balances (Q0). Native host fixtures and dashboard checks passed without a broker request

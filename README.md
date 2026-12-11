@@ -24,7 +24,7 @@ links individual scenarios to coverage.
 | Master and disposition | [State rules](docs/DETAILED_DESIGN.md#state-rules) | [master](nnfx_practice/master.py), [disposition](nnfx_practice/disposition.py) | [run and disposition](tests/test_m07.py) |
 | Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
 | Ledger and dashboard | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), **[dashboard](nnfx_practice/dashboard.py)** | **[dashboard views](tests/test_m08.py)**, [ledger checks](tests/test_m02.py) |
-| Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py) | [host fixtures](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py) |
+| Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py), [backup](deploy/nnfx-backup) | [host fixtures](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py), [backup and restore](tests/test_practice_backup.py) |
 | Independent experiments | [Python 02](docs/PYTHON_02.md) / [Python 03](docs/PYTHON_03.md) | [Python 02 installer](deploy/add_python02.py), [Python 03 installer](deploy/add_python03.py) | [Python 02 installation](tests/test_python02_deployment.py), [Python 03 installation](tests/test_python03_deployment.py) |
 
 ## Development and verification
@@ -120,8 +120,13 @@ configuration root. Repeat setup when a new evidence directory is needed.
 
 [Host checks](docs/OPERATIONS.md#host-checks-and-unattended-evidence) require separate systemd
 and administrator access. [Actual execution evidence](docs/ACCEPTANCE.md#account-and-execution-evidence)
-requires intended-account orders, fills and transactions. Follow the
-[backup procedure](docs/OPERATIONS.md#maintenance-and-evidence-collection) for live notebooks.
+requires intended-account orders, fills and transactions.
+
+## On-demand backup
+
+Run `./deploy/nnfx-backup` from the reviewed release after the controllers finish. It captures
+all registered SQLite notebooks and their recovery files, then verifies the compressed archive
+on the practice USB destination. [Setup, archive contents and manual restore](docs/OPERATIONS.md#on-demand-usb-backup)
 
 ## Dashboard access
 

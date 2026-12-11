@@ -64,11 +64,45 @@ using account-scoped GET authority and records one evidenced disposition, withou
 orders or initialization of a missing notebook. [Design](DETAILED_DESIGN.md#failure-and-disposition)
 owns what proof may resolve an issue. Dashboard controls cannot perform maintenance.
 
+### On-demand USB backup
+
+Run `./deploy/nnfx-backup` from a reviewed release after the day's controllers finish.
+On the installed host, an administrator can run it from a root-owned copy. The executing
+account needs read access to the notebooks, their existing locks, session captures and
+protected plans/evidence. Keep deployments and manual maintenance idle during capture.
+The command checks service activity and pending jobs and defers during the weekday
+16:35–17:10 New York maintenance exclusion. It holds all notebook locks while taking
+private copies, then uses SQLite backup and integrity checks on those copies.
+
+Use GNU tar, zstd, findmnt and Python 3.12+. Allow space under `/var/tmp` for the copied
+databases and WALs, snapshots, recovery files and compressed archive. For initial setup,
+verify that `findmnt -rn -M /mnt/nnfx-usb -o UUID` reports
+`0f0f923f-0fae-465f-a7cc-393b755aae3d`. On that writable ext4 mount provision
+`/mnt/nnfx-usb/backups/practice-recovery` owned by the executing account, mode `0700`.
+For another deployment, `./deploy/nnfx-backup --help` lists data, settings, application and
+destination options. The launcher also accepts `NNFX_BACKUP_ROOT` and `NNFX_BACKUP_UUID`.
+
+The command prints the completed local archive path, copies it to a USB `.partial` file
+and reads it back to compare size and SHA-256. It publishes `nnfx-practice-backup-<UTC>.tar.zst`
+without overwriting an earlier backup. A transfer failure retains the printed local copy.
+
+**Manual restore rehearsal.** Check the saved file with `zstd -t "$archive"`. Extract with
+`tar --zstd -xf "$archive" -C "$directory"` into an empty, private directory. Under `data/`
+are the registry, strategy manifests, standalone notebooks, date claims and raw captures.
+Run `python3 -m sqlite3 "$file" 'PRAGMA integrity_check'` on each extracted notebook and
+confirm its controller, Q0 and latest runs. `code/` contains the installed controller source
+and package metadata. `source.json` records its code identity. The plans in `settings/qualification/`
+give the original paths and SHA-256 values for the documents saved as `evidence/<sha256>.json`.
+
+For a host rebuild, provision credentials separately and restore service accounts, ownership,
+permissions, dashboard release and system units through the installed-layout procedure.
+Keep controllers offline until the protected plans, notebook bindings, subsequent claims
+and broker activity since capture have been reconciled. Resuming practice execution requires
+the applicable account and schedule authority.
+
 ### Read-only collection
 
-For backups use SQLite's backup facilities under an appropriate exclusion boundary;
-never copy a DB alone while its WAL contains commits. The administrator
-[qualification collector](../tests/collect_m10_automatic.py) instead holds the
+The administrator [qualification collector](../tests/collect_m10_automatic.py) holds the
 controller lock, copies DB/WAL to a private temporary directory and reads that copy.
 Even SQLite mode=ro can update writable original SHM read marks. The collector
 records before/after hashes, distinguishes SHM from DB/WAL changes and preserves
