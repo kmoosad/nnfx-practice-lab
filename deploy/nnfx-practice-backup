@@ -1,0 +1,11 @@
+#!/bin/sh
+# Install under /usr/local/sbin as root for the argument-free sudoers grant.
+set -eu
+if [ "$#" -ne 0 ]; then
+    echo 'The practice backup takes no arguments.' >&2
+    exit 2
+fi
+umask 077
+cd /
+exec /usr/bin/env -i HOME=/root PATH=/usr/bin:/bin LC_ALL=C \
+    /opt/nnfx-practice-backup/deploy/nnfx-backup </dev/null

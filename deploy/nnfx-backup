@@ -1,4 +1,9 @@
 #!/bin/sh
 set -eu
+helper=/usr/local/sbin/nnfx-practice-backup
+if [ "$#" -eq 0 ] && [ -z "${NNFX_BACKUP_ROOT+x}${NNFX_BACKUP_UUID+x}" ] &&
+   [ -x "$helper" ] && [ "$(/usr/bin/id -un)" = codexdev ]; then
+    exec /usr/bin/sudo -n -- "$helper"
+fi
 cd "$(dirname "$0")/.."
 exec /usr/bin/python3 -EsB -m deploy.practice_backup "$@"

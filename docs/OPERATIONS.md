@@ -66,10 +66,11 @@ owns what proof may resolve an issue. Dashboard controls cannot perform maintena
 
 ### On-demand USB backup
 
-Run `./deploy/nnfx-backup` from a reviewed release after the day's controllers finish.
-On the installed host, an administrator can run it from a root-owned copy. The executing
-account needs read access to the notebooks, their existing locks, session captures and
-protected plans/evidence. Keep deployments and manual maintenance idle during capture.
+After the day's controllers finish, run `./deploy/nnfx-backup` from the checkout. With the
+operator grant installed, `codexdev` uses sudo to run the [helper](../deploy/nnfx-practice-backup)
+as root. Its grant permits only `/usr/local/sbin/nnfx-practice-backup ""`.
+It runs the protected release in `/opt/nnfx-practice-backup` with a clean environment.
+Keep deployments and manual maintenance idle during capture.
 The command checks service activity and pending jobs and defers during the weekday
 16:35–17:10 New York maintenance exclusion. It holds all notebook locks while taking
 private copies, then uses SQLite backup and integrity checks on those copies.
@@ -80,7 +81,7 @@ verify that `findmnt -rn -M /mnt/nnfx-usb -o UUID` reports
 `0f0f923f-0fae-465f-a7cc-393b755aae3d`. On that writable ext4 mount provision
 `/mnt/nnfx-usb/backups/practice-recovery` owned by the executing account, mode `0700`.
 For another deployment, `./deploy/nnfx-backup --help` lists data, settings, application and
-destination options. The launcher also accepts `NNFX_BACKUP_ROOT` and `NNFX_BACKUP_UUID`.
+destination options. Explicit arguments or either override (`NNFX_BACKUP_ROOT`, `NNFX_BACKUP_UUID`) run as the caller.
 
 The command prints the completed local archive path, copies it to a USB `.partial` file
 and reads it back to compare size and SHA-256. It publishes `nnfx-practice-backup-<UTC>.tar.zst`
@@ -149,7 +150,7 @@ limits; do not replay them against the populated single-mode deployment.
 
 Owner authorized the narrow command on 20 November 2026; its installation was
 verified. This grants neither general administrator nor trading permission.
-The only sudo command for `codexdev` is root-owned
+The dashboard sudo rule for `codexdev` grants the root-owned command
 `/usr/local/sbin/nnfx-dashboard-deploy` **without arguments**, accepting bounded
 JSON on stdin. No shell/Python/source script, generic service operation, timer,
 dependency install or caller-selected path/executable/environment is granted.
