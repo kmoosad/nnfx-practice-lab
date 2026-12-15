@@ -4,7 +4,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from datetime import date, datetime
 from io import StringIO
 import json
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 from urllib.parse import urlencode
 
 from nnfx_practice.broker import HTTPReply, PRACTICE_HOST, PracticeBroker
@@ -64,6 +64,41 @@ def candle_call(name):
 
 
 class PreflightChecks(NotebookCase):
+    def test_shared_access_uses_one_token_and_gets_only_each_own_summary(self):
+        other = "fixture-account-b"
+        for status, observed, expected_exit in ((200, other, 0), (200, ACCOUNT, 1), (403, other, 1)):
+            with self.subTest(status=status, observed=observed):
+                first, second = Mock(status=200), Mock(status=status)
+                first.read.return_value = json.dumps(account_body()).encode()
+                body = account_body("EUR")
+                body["account"]["id"] = observed
+                second.read.return_value = json.dumps(body).encode()
+                first.getheader.return_value = second.getheader.return_value = TOKEN
+                with (patch("nnfx_practice.preflight.Path.cwd", return_value=self.root),
+                      patch("nnfx_practice.broker.HTTPSConnection") as connection,
+                      redirect_stdout(StringIO()) as stdout):
+                    conn = connection.return_value
+                    conn.getresponse.side_effect = (first, second)
+                    self.assertEqual(main(["--access"]), expected_exit)
+                    self.assertEqual(conn.request.call_args_list, [
+                        call("GET", f"/v3/accounts/{account}/summary", headers={"Authorization": f"Bearer {TOKEN}"})
+                        for account in (ACCOUNT, other)])
+                result = json.loads(stdout.getvalue())
+                self.assertEqual([r["http_status"] for r in result["accounts"]], [200, status])
+                self.assertEqual(result["accounts"][1]["status"], "failed" if expected_exit else "passed")
+                for private in (ACCOUNT, other, TOKEN, "balance", "1000.00"):
+                    self.assertNotIn(private, stdout.getvalue())
+
+    def test_access_validates_whole_registry_before_contacting_broker(self):
+        self.write_private(account_b=ACCOUNT)
+        with (patch("nnfx_practice.preflight.Path.cwd", return_value=self.root),
+              patch("nnfx_practice.preflight.PracticeBroker") as broker, redirect_stderr(StringIO())):
+            for args in (["--access"], ["--access", "controller-a"], ["--access", "--candles"], []):
+                with self.assertRaises(SystemExit) as error:
+                    main(args)
+                self.assertEqual(error.exception.code, 2)
+            broker.assert_not_called()
+
     def broker(self, *steps, binding=None):
         transport = ScriptedTransport(*steps)
         self.addCleanup(transport.assert_consumed)

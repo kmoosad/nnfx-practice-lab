@@ -10,6 +10,7 @@ from pathlib import Path
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from nnfx_practice.config import load_binding
 from nnfx_practice.notebook import open_notebook, start_run, transaction, utc_text
@@ -98,6 +99,14 @@ class ScriptedTransport:
 
 class NotebookCase(unittest.TestCase):
     def setUp(self):
+        # Historical tests use local aliases and exercise a second copy of Python 01.
+        from nnfx_practice.strategy import LEGACY_BINDINGS
+        self.enterContext(patch("nnfx_practice.strategy.LEGACY_BINDINGS", LEGACY_BINDINGS | {
+            ("controller-a", "notebook-a", "t3_bandpass_v1"),
+            ("controller-b", "notebook-b", "t3_bandpass_v1"),
+            ("controller-b", "notebook-b", "drm_adaptive_bandpass_v1"),
+            ("controller-c", "notebook-c", "eye_age_supertrend_v1"),
+        }))
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.clock = ManualClock()
         self.manifest_path = self.root / "strategies" / "fixture-v1" / "manifest.json"
@@ -126,12 +135,11 @@ connection_key = "PRACTICE_B"
 
     def write_private(self, *, account_a=ACCOUNT, account_b="fixture-account-b", token=TOKEN,
                       currency="USD", count=50):
-        text = f'''PRACTICE_A_ACCOUNT_ID={account_a}
-PRACTICE_A_TOKEN={token}
+        text = f'''PRACTICE_TOKEN={token}
+PRACTICE_A_ACCOUNT_ID={account_a}
 PRACTICE_A_HOME_CURRENCY={currency}
 PRACTICE_A_LOOKBACK_CANDLES={count}
 PRACTICE_B_ACCOUNT_ID={account_b}
-PRACTICE_B_TOKEN=fixture-token-b-private
 PRACTICE_B_HOME_CURRENCY=EUR
 PRACTICE_B_LOOKBACK_CANDLES=50
 '''

@@ -17,7 +17,7 @@
   <dl class="signal-overview">
     {% for name, rule in v.manifest.get('signal_rules', {}).items() %}
       <div>
-        <dt>{{ 'Entry confirmation (C1)' if name == 'c1' else 'Exit signal' if name == 'exit' else name|upper }}</dt>
+        <dt>{{ 'Entry confirmation (C1)' if name == 'c1' else 'Entry filter (C2)' if name == 'c2' else 'Exit signal' if name == 'exit' else name|upper }}</dt>
         <dd>{% if rule is mapping %}{{ v.manifest.get('research_provenance', {}).get('roles', {}).get(name, {}).get('title', 'Indicator name unavailable') }}{% else %}{{ rule }}{% endif %}</dd>
       </div>
     {% else %}<div><dt>Signal rules</dt><dd>Unavailable</dd></div>{% endfor %}

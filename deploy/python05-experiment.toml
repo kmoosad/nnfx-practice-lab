@@ -1,0 +1,6 @@
+[[experiments]]
+controller_id = "practice-e"
+notebook_id = "notebook-e"
+notebook_name = "Python 5 - Vector Trend"
+strategy_version = "vector_eye_bandpass_v1"
+connection_key = "PRACTICE_E"

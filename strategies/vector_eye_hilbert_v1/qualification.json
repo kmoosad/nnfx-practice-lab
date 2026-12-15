@@ -1,0 +1,124 @@
+{
+  "history_initialization": {
+    "calendar": "new_york_weekdays",
+    "mode": "anchored",
+    "start": "2013-01-01T22:00:00+00:00"
+  },
+  "pairs": [
+    {
+      "archive_dates_with_changing_outcomes": 3,
+      "broker_partial": {
+        "outcomes": {
+          "c1": "none",
+          "exit": "none"
+        },
+        "requested_at": "2026-11-27T11:27:12.377077Z"
+      },
+      "completed_candles": 2072,
+      "decisions": {
+        "allowed": 38,
+        "c2_opposite": 16
+      },
+      "extended_input_sha256": "02cdfb08f4f21ae9f6161e0aac74bb8515d833d14ce239640e7c6d871f83c56a",
+      "pair": "EUR/USD",
+      "provisional_observations": {
+        "c1_long": 1,
+        "c1_none": 10,
+        "c1_short": 2,
+        "entry_allowed": 2,
+        "entry_c2_opposite": 1,
+        "exit_long": 1,
+        "exit_none": 11,
+        "exit_short": 1
+      },
+      "synthetic_partial_snapshots": 12
+    },
+    {
+      "archive_dates_with_changing_outcomes": 4,
+      "broker_partial": {
+        "outcomes": {
+          "c1": "none",
+          "exit": "none"
+        },
+        "requested_at": "2026-11-27T11:27:13.664342Z"
+      },
+      "completed_candles": 2072,
+      "decisions": {
+        "allowed": 47,
+        "c2_opposite": 11,
+        "no_next_evaluation_candle": 1
+      },
+      "extended_input_sha256": "def4f7b19a9e268ff69beec334d3d2890754465f99b4dc27f178b78b045b872b",
+      "pair": "EUR/GBP",
+      "provisional_observations": {
+        "c1_long": 1,
+        "c1_none": 14,
+        "c1_short": 1,
+        "entry_allowed": 2,
+        "exit_long": 2,
+        "exit_none": 13,
+        "exit_short": 1
+      },
+      "synthetic_partial_snapshots": 15
+    },
+    {
+      "archive_dates_with_changing_outcomes": 4,
+      "broker_partial": {
+        "outcomes": {
+          "c1": "none",
+          "exit": "none"
+        },
+        "requested_at": "2026-11-27T11:27:14.985209Z"
+      },
+      "completed_candles": 2072,
+      "decisions": {
+        "allowed": 45,
+        "c2_opposite": 14
+      },
+      "extended_input_sha256": "2bde78b7d212d8047dee07870cb98b58534791fd975c753ec828c4854b0973d7",
+      "pair": "AUD/NZD",
+      "provisional_observations": {
+        "c1_long": 2,
+        "c1_none": 14,
+        "entry_allowed": 1,
+        "entry_c2_opposite": 1,
+        "exit_long": 1,
+        "exit_none": 14,
+        "exit_short": 1
+      },
+      "synthetic_partial_snapshots": 15
+    },
+    {
+      "archive_dates_with_changing_outcomes": 4,
+      "broker_partial": {
+        "outcomes": {
+          "c1": "none",
+          "exit": "none"
+        },
+        "requested_at": "2026-11-27T11:27:16.668477Z"
+      },
+      "completed_candles": 2072,
+      "decisions": {
+        "allowed": 42,
+        "c2_opposite": 14
+      },
+      "extended_input_sha256": "7dfa1e3cf549888e58830a7227f1a64b9d19f8e4bbc11f37c55cd16a5ecbb129",
+      "pair": "CHF/JPY",
+      "provisional_observations": {
+        "c1_long": 1,
+        "c1_none": 14,
+        "c1_short": 1,
+        "entry_allowed": 2,
+        "exit_long": 2,
+        "exit_none": 13,
+        "exit_short": 1
+      },
+      "synthetic_partial_snapshots": 15
+    }
+  ],
+  "qualified_total_candle_count": 5000,
+  "result_id": "044aee7c-49e1-4d44-962d-8aa6165e7a00",
+  "source": "frozen research, retained broker partial candles and synthetic partial snapshots",
+  "status": "passed",
+  "total_pips": 8745.735714285722
+}

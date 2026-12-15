@@ -25,10 +25,12 @@ Tests: [candles](../tests/test_m03.py), [host/calendar](../tests/test_m09.py).
 ### A02 fresh events
 
 Test crossings/transitions, continuing states, equality, missing operands and
-invalid simultaneous directions. Only a fresh valid C1 event creates entry.
+invalid simultaneous directions. A new strategy also needs C2 agreement on the C1 candle.
+Check both directions, opposite/neutral/unavailable C2, failed calculations and no later
+entry from an expired event. A rejected replacement still permits the required close.
 Hold Stage 2 candles/strategy fixed while changing Stage 1 decisions/former direction:
 C1/ATR and entry direction must remain identical. Retain operands, rules and trace.
-Tests: [selected events](../tests/test_m03_selected.py), [master](../tests/test_m07.py).
+Tests: [selected events](../tests/test_m03_selected.py), [C2 decisions](../tests/test_c2.py), [master](../tests/test_m07.py).
 
 ### A03 history and ATR
 
@@ -40,7 +42,8 @@ Anchored history must preserve its immutable origin, ignore pre-origin padding,
 accumulate the weekday suffix and fail if origin is absent; retain actual counts.
 Invalid ATR blocks entry, not a valid exit; later ATR cannot move frozen levels.
 Tests: [capture](../tests/test_m03.py), [selected strategy](../tests/test_m03_selected.py),
-[Python 02](../tests/test_python02.py), [Python 03](../tests/test_python03.py).
+[Python 02](../tests/test_python02.py), [Python 03](../tests/test_python03.py), [Python 04](../tests/test_python04_deployment.py),
+[Python 05](../tests/test_python05.py).
 Exact-reference tools and tested datasets: [comparisons](VERIFICATION.md#strategy-comparisons).
 
 ### A04 balance boundaries
@@ -81,7 +84,7 @@ before the next capture. Tests: [management](../tests/test_m05.py).
 ### A08 entry after C1 close
 
 After a C1 close, test independent Stage 2 long/short/no event, including former
-direction. Flat/clear follows only fresh C1. Survivor/unconfirmed close skips
+direction. A flat pair needs a fresh C1 and any bound C2 confirmation. A surviving leg or unconfirmed close skips
 before candles. Record actual close separately from entry decision.
 Tests: [master](../tests/test_m07.py).
 
@@ -166,13 +169,17 @@ Actual system-manager checks use the [native host probe](OPERATIONS.md#host-chec
 ### A16 independent bindings
 
 Two accounts/controllers/notebooks isolate requests, records, locks and reports.
+Rotate one shared token and confirm every binding uses it without changing identity.
+Reject missing, duplicate or account-specific tokens. [Read-only access checks](../tests/test_m04.py)
+must detect a wrong account or currency even on HTTP 200 and omit private response bodies.
 Reject duplicates, unsafe paths, account/currency mismatch and mutation of strategy,
 rules/count/history before orders. Original strategy manages its original trades;
 a change needs a new combination. Keep Q0/A0/bindings immutable across repeats.
 Exclude controller launches throughout maintenance reads/writes; restore each
 prior timer state after notebook release, including failure/initially paused cases.
 Tests: [bindings](../tests/test_m01.py), [master](../tests/test_m07.py),
-[Python 02](../tests/test_python02.py), [Python 03](../tests/test_python03.py).
+[Python 02](../tests/test_python02.py), [Python 03](../tests/test_python03.py), [Python 04](../tests/test_python04_deployment.py),
+[Python 05](../tests/test_python05.py).
 
 ## Account and execution evidence
 
@@ -182,8 +189,11 @@ fills and transactions). Simulated failures/research fills are never live eviden
 
 Read-only preflight verifies intended identity/currency/balance, owner/profile
 supplied division/platform, clear or explained existing activity, all 28 instruments,
-precision/size/margin inputs, prices/conversions and scheduled partial-candle
-availability. `hedgingEnabled` alone does not prove same-direction two-leg support.
+precision/size/margin inputs, prices/conversions and partial-candle availability.
+For the [Python 04 and 05 opening](PYTHON_04.md#initialization-before-the-first-dispatch),
+record actual pre-dispatch capture times for the same session. Establish scheduled
+availability separately from fresh captures at trading time. `hedgingEnabled` alone
+does not prove same-direction two-leg support.
 MT4/client-extension and division-specific protected-size/FIFO restrictions need
 account review. A reduction of one unit increment for Trade 2 is an unapproved proposal.
 Reconsider it only if observed account restrictions require it.

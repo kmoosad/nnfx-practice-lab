@@ -18,6 +18,27 @@ Verification: <focused checks, required evidence class and success signal>
 Unresolved decisions: <material questions, or none>
 ```
 
+## C2 strategy selection and qualification
+
+[Python 04](PYTHON_04.md) records the first selection and approval to act on provisional
+C1 and Exit events. Apply the [practice entry rule](../PROJECT_BRIEF.md#manage-new-trades)
+to the C1 and C2 observations from the same partial daily candle.
+
+For each future package, bind the result, baseline, plan, C2 verification and exact direction
+definition with their artifact hashes. Register the package and its data in the wheel. Expose
+`calculate_c2(candles, *, pair, parameters)` over the qualified history. Check the baseline events,
+ATR, C2 operand, direction and entry outcomes against the lab, including the partial-candle timing.
+[Package validation](../nnfx_practice/c2.py) · [Strategy registry](../nnfx_practice/strategy.py)
+
+Review installation separately. Existing permits bind the shared code and registry. Qualify an
+isolated deployment, the intended account’s instrument precision and its 28-pair candle
+coverage before initializing the new controller and notebook. The owner approved
+[initialization before the first dispatch](PYTHON_04.md#initialization-before-the-first-dispatch)
+for Python 04 and 05. These accounts may verify the current session before 16:50 New York.
+Trading still requires fresh stage-specific captures during the scheduled run.
+[Host authority](OPERATIONS.md#installed-layout-and-scheduling) ·
+[Evidence classes](ACCEPTANCE.md#account-and-execution-evidence)
+
 ## Operating checklist
 
 1. Review the dashboard Tuesday–Saturday at 09:30 Melbourne and address errors promptly,

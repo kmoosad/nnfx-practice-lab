@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 
 from .broker import PRACTICE_HOST, BrokerError, PracticeBroker, broker_id, instrument, money
 from .candles import capture_daily_candles
-from .config import Binding, ConfigurationError, PERMITTED_PAIRS, load_account_binding, load_binding
+from .config import (Binding, ConfigurationError, PERMITTED_PAIRS, load_account_binding,
+                     load_account_bindings, load_binding)
 from .evidence import canonical_json, redact
 
 
@@ -245,23 +246,50 @@ def check_candles(broker):
     return redact(report, broker.private_values)
 
 
+def check_access(bindings):
+    """Read each bound account summary without recording balances or response bodies."""
+    checks = []
+    for binding in bindings:
+        with PracticeBroker(binding) as broker:
+            row = _report(broker, "access", broker.now())
+            try:
+                response = broker.summary()
+            except BrokerError as error:
+                evidence = error.evidence or {}
+                row.update(status="failed", reason=str(error), http_status=evidence.get("http_status"),
+                           request_id=evidence.get("request_id"))
+            else:
+                row.update(status="passed", http_status=response.status, request_id=response.request_id)
+            checks.append(redact(row, broker.private_values))
+    passed = checks and all(check["status"] == "passed" for check in checks)
+    return {"status": "passed" if passed else "incomplete", "accounts": checks}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("controller")
+    parser.add_argument("controller", nargs="?")
+    parser.add_argument("--access", action="store_true", help="check read-only access to every registered account")
     parser.add_argument("--candles", action="store_true", help="run the qualified weekday 16:50 candle pass")
     parser.add_argument("--division", help="OANDA division from the intended account profile")
     parser.add_argument("--profile-reference", help="non-secret reference to the reviewed account profile")
     parser.add_argument("--platform", choices=("native-v20", "mt4-associated"))
     args = parser.parse_args(argv)
     try:
-        load = load_binding if args.candles else load_account_binding
-        binding = load(Path.cwd(), args.controller)
+        if args.access:
+            if any((args.controller, args.candles, args.division, args.profile_reference, args.platform)):
+                parser.error("--access runs alone against all registered controllers")
+            report = check_access(load_account_bindings(Path.cwd()))
+        else:
+            if not args.controller:
+                parser.error("provide a controller or --access")
+            load = load_binding if args.candles else load_account_binding
+            binding = load(Path.cwd(), args.controller)
+            with PracticeBroker(binding) as broker:
+                report = (check_candles(broker) if args.candles else
+                          check_account(broker, division=args.division, profile_reference=args.profile_reference,
+                                        platform=args.platform))
     except ConfigurationError as failure:
         parser.exit(2, f"{failure}\n")
-    with PracticeBroker(binding) as broker:
-        report = (check_candles(broker) if args.candles else
-                  check_account(broker, division=args.division, profile_reference=args.profile_reference,
-                                platform=args.platform))
     print(json.dumps(report, indent=2, allow_nan=False))
     return 0 if report["status"] == "passed" else 1
 

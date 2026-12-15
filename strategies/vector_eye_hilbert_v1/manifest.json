@@ -1,0 +1,388 @@
+{
+  "conversion_hashes": {
+    "c1": "1c3aed36afb703d9eca6ccfae8bec58cd03bfbe7e1f35ad9e22d70123228b8c1",
+    "c2": "b4e65f6bfc5cc99f7d2132f8cc481d585e983ecd85849a1ae65390b36fef7c4a",
+    "exit": "a20357461685471cdac07e91f2ce07301041101d5761a8260e393b46c36418e1"
+  },
+  "dependency_hashes": {
+    "nnfx_practice/c2.py": "b0642ca6378e8313907f4712aa63e923387df1f00425c6529e1401bd963f588e",
+    "nnfx_practice/c2_direction.py": "d9765189bf79728bdbe3df099218b6e4d9db64ca778b38cae8bd51a2330de161",
+    "nnfx_practice/candles.py": "b46a9c9c87b716c93a11b79f1a200a7de1ae697517301e625170b9b98b691a84",
+    "strategies/eye_age_supertrend_v1/__init__.py": "f7d9f44371b87d2c4e044c542388810cb87f01957f531b6dd60e055b1ba748a2",
+    "strategies/eye_age_supertrend_v1/atr.py": "05a441fdf4f463a06d95cc58719bfc137197240fc0a9799c8004f0da9f2dd076",
+    "strategies/eye_age_supertrend_v1/c1.py": "ac70efa05fc141261d07e9149b793e01e0c57245f426b861c461f38a9396d3cd",
+    "strategies/eye_age_supertrend_v1/c1_pine_compat.py": "b20a0fb76211c99abcd49ab1557d452afde740a9a8e051a86245553fe556555b",
+    "strategies/eye_age_supertrend_v1/comparisons.py": "cddda5f1adfb2d4e7ca454cf8ab82de2baee1037875418bc98aac7e05c3b7fae",
+    "strategies/eye_age_supertrend_v1/exit_pine_compat.py": "40e2b2794f58bdcf52a3565308c8713016e5f100acaf2472ff1061e32c115e30",
+    "strategies/eye_age_supertrend_v1/interface.py": "918a7dd052e1ceb7d294f9619b201c91642abf68354a9359d478ef32dfbb8dd0",
+    "strategies/eye_age_supertrend_v1/signals.py": "41c34bbcdb96136be99b464a3f88b1f8bdc391adb21aeb1c49b67ce97addf6d1"
+  },
+  "history_initialization": {
+    "calendar": "new_york_weekdays",
+    "mode": "anchored",
+    "start": "2013-01-01T22:00:00+00:00"
+  },
+  "implementation_hashes": {
+    "__init__.py": "46b2bb1db99efb1c4bc2286380b6c7004f3410e10ab447d97de56f4e14d49b43",
+    "c1.py": "7821e1c456e590a7206c1d35afb968cbdb46727da8eaa9dee88e490e8b61e6c8",
+    "context.py": "2846107a662a859e6e9e425b7d49b3f7afa53d3d7375b1668595b41489d11274",
+    "exit.py": "0158e02d53aca2e621b0b5febec6103f63c5233979197da9e63303797e232fce"
+  },
+  "instrument_display_precisions": {
+    "AUD-CAD": 5,
+    "AUD-CHF": 5,
+    "AUD-JPY": 3,
+    "AUD-NZD": 5,
+    "AUD-USD": 5,
+    "CAD-CHF": 5,
+    "CAD-JPY": 3,
+    "CHF-JPY": 3,
+    "EUR-AUD": 5,
+    "EUR-CAD": 5,
+    "EUR-CHF": 5,
+    "EUR-GBP": 5,
+    "EUR-JPY": 3,
+    "EUR-NZD": 5,
+    "EUR-USD": 5,
+    "GBP-AUD": 5,
+    "GBP-CAD": 5,
+    "GBP-CHF": 5,
+    "GBP-JPY": 3,
+    "GBP-NZD": 5,
+    "GBP-USD": 5,
+    "NZD-CAD": 5,
+    "NZD-CHF": 5,
+    "NZD-JPY": 3,
+    "NZD-USD": 5,
+    "USD-CAD": 5,
+    "USD-CHF": 5,
+    "USD-JPY": 3
+  },
+  "lab_numeric_semantics": {
+    "minimum_tick": "10 raised to the negative broker display precision for the instrument.",
+    "sizing_atr": "Lab ATR(14) simple mean of true ranges.",
+    "snapshot": "Use each stage's provisional daily OHLC at the 16:50 New York run for the saved confirmed-input C1 and Exit formulas. C2 uses the same entry capture as C1."
+  },
+  "output_bindings": {
+    "c1": {
+      "long": {
+        "output_id": "9f0b6fb3-1c35-487b-9104-b5184b779d9b",
+        "python_name": "buySignal",
+        "value_kind": "boolean"
+      },
+      "short": {
+        "output_id": "bf2b46da-50a1-41e0-ac34-709aba96334e",
+        "python_name": "sellSignal",
+        "value_kind": "boolean"
+      }
+    },
+    "c2": [
+      {
+        "domain": null,
+        "key": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+        "kind": "integer",
+        "local_name": null,
+        "origin": "retained",
+        "output_id": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+        "python_name": "tDir",
+        "source_identity": "tDir",
+        "source_location": {
+          "end_line": 105,
+          "excerpt": "[tl, tDir] = ta.supertrend(factor, atrLen)",
+          "start_line": 105
+        }
+      }
+    ],
+    "exit": {
+      "long": {
+        "output_id": "c02680e1-d376-42b2-b228-0b0736becf37",
+        "python_name": "shortExit",
+        "value_kind": "boolean"
+      },
+      "short": {
+        "output_id": "3e450ded-cadf-4034-b2ba-d4675d20257e",
+        "python_name": "longExit",
+        "value_kind": "boolean"
+      }
+    }
+  },
+  "parameters": {
+    "c1": {
+      "alpha": 0.12,
+      "atrLength": 14,
+      "bandMultiplier": 2.7,
+      "minimumATR": 0.8,
+      "noiseLength": 20,
+      "reversalStrength": 0.5,
+      "src": "close"
+    },
+    "c2": {
+      "atrLen": 25,
+      "detailAlerts": true,
+      "factor": 2.5,
+      "impulse": 1.0,
+      "rsiDnLv": 20,
+      "rsiLenL": 14,
+      "rsiLook": 10,
+      "rsiUpLv": 80,
+      "showFlip": true,
+      "showStar": true,
+      "showZones": true,
+      "swingLen": 8
+    },
+    "exit": {
+      "ChannelModeInput": "Adaptive (Hilbert)",
+      "PriceInput": "hl2",
+      "allowReversalInput": false,
+      "atrLenInput": 14,
+      "confirmOnCloseInput": true,
+      "cooldownBarsInput": 0,
+      "enableShortInput": true,
+      "entryKInput": 1.0,
+      "entryValInput": 15,
+      "exitKInput": 1.0,
+      "exitValInput": 15,
+      "maxLenInput": 50,
+      "minLenInput": 3,
+      "slMultInput": 2.0,
+      "tpMultInput": 3.0,
+      "triggerInput": "High / Low",
+      "useChannelExitInput": true,
+      "useExclusivityInput": true,
+      "useMidExitInput": false,
+      "useRiskExitInput": true
+    }
+  },
+  "qualification_evidence": [
+    "strategies/vector_eye_hilbert_v1/qualification.json",
+    "tests/check_vector_eye_hilbert.py"
+  ],
+  "qualification_report_sha256": "d36beeccb8373e684e7d15d1c7a65502504c6aa7531720e3f0a0e6eff1968dd3",
+  "qualified_total_candle_count": 5000,
+  "research_provenance": {
+    "baseline_result": {
+      "id": "e8200a45-7a35-4c1e-8909-0bbad66c762c",
+      "sha256": "2fecfad356cd9fbfe1e389a948a4108934cfdd47817b52de8d9fa0922550f4e2"
+    },
+    "baseline_result_id": "253929be-e4f5-460f-86e6-b2229a7e3a97",
+    "c2_preparation": {
+      "id": "a6b3f68c-a037-4b04-a501-8d2dfa009052",
+      "sha256": "2816e703254b5a7a6b17f1118f06cc52ed70ce7e6b2fa28f9a62aae142c3a070"
+    },
+    "c2_verification": {
+      "id": "2ee3b53f-23e5-46c2-8394-37e524259165",
+      "sha256": "abb2b6220b98eab95d5f27b7f73ee6952a6bbe295edbe06243d1d6615148428c"
+    },
+    "combination_id": "5999afd4-7ffa-4622-a1b8-b586bca4ad9f",
+    "dataset": {
+      "id": "d965d1fe-37c2-424c-8047-454650f1a3b1",
+      "manifest_sha256": "d9807930cd21302d33a69d7476d8504e76a2ea69afa315b99daea64a4160fdfd"
+    },
+    "plan_artifact": {
+      "id": "dde0a465-48fb-4d75-b023-7c198b05ec49",
+      "sha256": "d0f7d4028965a5a9a12881eed5d5d08ec651ede4dfd2e1c8dad44bd8ee13dcee"
+    },
+    "policy_entry_id": null,
+    "policy_set": {
+      "id": "e3e68b2e-540a-4c91-84cf-502825503079",
+      "sha256": "5893386ab23865b7703c1c7b303831c1cf8b3a2cfd9b11bce83a5d6f0cfebfa0",
+      "version": 1
+    },
+    "result_artifact": {
+      "id": "20566a96-9be5-43ec-a367-927cbfe20938",
+      "sha256": "5ae73379f6f0734d63a0513af24699f341ac313b446a9d4118659dedb138a97a"
+    },
+    "roles": {
+      "c1": {
+        "candidate": {
+          "id": "66dbf1e0-0b54-4a71-972a-c9dd205e43cf",
+          "sha256": "20d074b1b713c2321877efbd53b291228a61e368f52e49843edbaaef2b5c0bcf"
+        },
+        "converted_conversion": {
+          "id": "508f3684-e5bb-4cd7-85d2-810b7be06a2b",
+          "sha256": "1c3aed36afb703d9eca6ccfae8bec58cd03bfbe7e1f35ad9e22d70123228b8c1"
+        },
+        "rule_evidence": {
+          "id": "acebde38-e729-40e9-85e6-56af48e1ea6d",
+          "sha256": "f3769d138245a5fa80cd27606166ce3845f0227439ab5303d62871270e32a43d"
+        },
+        "rule_id": "8a598ce1-aeb4-4c6f-bb71-78c03ae3073f",
+        "source": {
+          "id": "8d6236ed-5f69-43b9-8027-322c3a969e52",
+          "sha256": "a284ba510196da1ba68867fca66ae1b3df606224181844e904e5709f92352d54"
+        },
+        "source_version_id": "85260441-c07a-4778-b94a-99868084e346",
+        "title": "Vector Trend"
+      },
+      "c2": {
+        "candidate": {
+          "id": "4d2f5e72-42cd-437b-9a5b-d00f013eccd3",
+          "sha256": "98ea96ff4fe1983e4334c76d9aa258b05bfd5781ea424e415f45dce39a1618ab"
+        },
+        "converted_conversion": {
+          "id": "1b75a5bc-28ef-4a93-8a94-df6867e5ef7d",
+          "sha256": "b4e65f6bfc5cc99f7d2132f8cc481d585e983ecd85849a1ae65390b36fef7c4a"
+        },
+        "rule_evidence": {
+          "id": "5295532e-95b5-4c35-a693-0b960308aadf",
+          "sha256": "a6a99bee31158da07599f55f4c36ba16d0dba58f9b4ff20a664579ed531b3a49"
+        },
+        "rule_id": "b85ba0b4-d35d-4fe1-b5c8-06c5e01a78e0",
+        "source": {
+          "id": "45269a7e-3ad7-4f09-96e1-0799d127543a",
+          "sha256": "4bcfc93c09c34a942e980c49d2e8ec2ac7c138ce95bd0154a87d1c07cda616a2"
+        },
+        "source_version_id": "300065cd-91fe-422f-99c6-28a4e65dc157",
+        "title": "Eye Trend Zones [EyeAlgo]"
+      },
+      "exit": {
+        "candidate": {
+          "id": "a04e7403-ef79-456c-9363-df3e16420a22",
+          "sha256": "1f8aee230181204b3a3cd5a5ba01303a600efc0f4463dd91f71b4d82ae78dfd6"
+        },
+        "converted_conversion": {
+          "id": "9787038f-001a-4f88-92ca-864efed9fc1c",
+          "sha256": "a20357461685471cdac07e91f2ce07301041101d5761a8260e393b46c36418e1"
+        },
+        "rule_evidence": {
+          "id": "7f8efcae-660e-4b68-9105-c294aeec26a9",
+          "sha256": "7720247f56490ead56aedf16fdf3907a3a59738791c64b9c5e052abc042df7cf"
+        },
+        "rule_id": "fcf54e05-3879-4ea5-b9dd-f40beebeb35f",
+        "source": {
+          "id": "e2e4263f-eea8-4a09-a13b-fb7cc9c89cb8",
+          "sha256": "2ba52bb58df08d6fb94a2a65bc4c6495d999e21cc9acb0bb2539323459947a9e"
+        },
+        "source_version_id": "bae01220-4d47-4512-9a49-62b2f05e483a",
+        "title": "[blackcat] L2 Ehlers Hilbert Channel Breakout Trading System"
+      }
+    },
+    "total_pips": 8745.735714285722
+  },
+  "research_result_id": "044aee7c-49e1-4d44-962d-8aa6165e7a00",
+  "signal_rules": {
+    "c1": {
+      "definition": {
+        "form": "paired_directional_events",
+        "long_output_id": "9f0b6fb3-1c35-487b-9104-b5184b779d9b",
+        "short_output_id": "bf2b46da-50a1-41e0-ac34-709aba96334e"
+      },
+      "evidence": {
+        "id": "acebde38-e729-40e9-85e6-56af48e1ea6d",
+        "sha256": "f3769d138245a5fa80cd27606166ce3845f0227439ab5303d62871270e32a43d"
+      },
+      "id": "8a598ce1-aeb4-4c6f-bb71-78c03ae3073f",
+      "proposal_rule_key": "rs1"
+    },
+    "c2": {
+      "definition": {
+        "candidate_id": "4959a268-e2ca-444c-a559-f56456c8e2c8",
+        "document_type": "c2_direction_definition",
+        "exposure": null,
+        "gates": [],
+        "long": [
+          {
+            "comparison": "source_exact",
+            "left": {
+              "operand": "1434265b-47a5-44fe-8260-3bcf381fa06c"
+            },
+            "operator": "lt",
+            "right": {
+              "constant": 0
+            }
+          }
+        ],
+        "mode": "current",
+        "operands": [
+          {
+            "domain": null,
+            "key": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+            "kind": "integer",
+            "local_name": null,
+            "origin": "retained",
+            "output_id": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+            "python_name": "tDir",
+            "source_identity": "tDir",
+            "source_location": {
+              "end_line": 105,
+              "excerpt": "[tl, tDir] = ta.supertrend(factor, atrLen)",
+              "start_line": 105
+            }
+          }
+        ],
+        "preparation_input": {
+          "id": "a6b3f68c-a037-4b04-a501-8d2dfa009052",
+          "sha256": "2816e703254b5a7a6b17f1118f06cc52ed70ce7e6b2fa28f9a62aae142c3a070"
+        },
+        "schema_version": 1,
+        "short": [
+          {
+            "comparison": "source_exact",
+            "left": {
+              "operand": "1434265b-47a5-44fe-8260-3bcf381fa06c"
+            },
+            "operator": "gt",
+            "right": {
+              "constant": 0
+            }
+          }
+        ],
+        "trace": [
+          {
+            "action": "alias",
+            "explanation": "turnUp = barstate.isconfirmed and tDir < 0 and nz(tDir[1]) > 0",
+            "policy_entry_id": null,
+            "source_location": {
+              "end_line": 107,
+              "excerpt": "turnUp = barstate.isconfirmed and tDir < 0 and nz(tDir[1]) > 0",
+              "start_line": 107
+            }
+          },
+          {
+            "action": "alias",
+            "explanation": "turnDn = barstate.isconfirmed and tDir > 0 and nz(tDir[1]) < 0",
+            "policy_entry_id": null,
+            "source_location": {
+              "end_line": 108,
+              "excerpt": "turnDn = barstate.isconfirmed and tDir > 0 and nz(tDir[1]) < 0",
+              "start_line": 108
+            }
+          },
+          {
+            "action": "completed_candle",
+            "explanation": "barstate.isconfirmed is true on completed candles",
+            "policy_entry_id": null,
+            "source_location": null
+          },
+          {
+            "action": "event_to_relationship",
+            "explanation": "{\"long\": [\"tDir < 0\", \"nz(tDir[1]) > 0\"], \"short\": [\"tDir > 0\", \"nz(tDir[1]) < 0\"]}",
+            "policy_entry_id": null,
+            "source_location": null
+          }
+        ]
+      },
+      "description": "Negative tDir confirms long. Positive tDir confirms short.",
+      "evidence": {
+        "id": "114a3945-a252-4651-ae07-83861e6dd09a",
+        "sha256": "9573b9853c70829b52d0d86ed1eef65a6f0c40ebaa28a4f4091bfbfac6df725c"
+      },
+      "id": "3fc4b841-b972-42cf-a9a0-5c79aabb122a"
+    },
+    "exit": {
+      "definition": {
+        "form": "paired_directional_events",
+        "long_output_id": "c02680e1-d376-42b2-b228-0b0736becf37",
+        "short_output_id": "3e450ded-cadf-4034-b2ba-d4675d20257e"
+      },
+      "evidence": {
+        "id": "7f8efcae-660e-4b68-9105-c294aeec26a9",
+        "sha256": "7720247f56490ead56aedf16fdf3907a3a59738791c64b9c5e052abc042df7cf"
+      },
+      "id": "fcf54e05-3879-4ea5-b9dd-f40beebeb35f",
+      "proposal_rule_key": "exit_pair_shortExit_longExit"
+    }
+  },
+  "source_commit": "eb82d3cf99fd85b9df9c00515065cb9df8a924da",
+  "strategy_version": "vector_eye_hilbert_v1"
+}

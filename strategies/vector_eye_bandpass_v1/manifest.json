@@ -1,0 +1,411 @@
+{
+  "conversion_hashes": {
+    "c1": "1c3aed36afb703d9eca6ccfae8bec58cd03bfbe7e1f35ad9e22d70123228b8c1",
+    "c2": "b4e65f6bfc5cc99f7d2132f8cc481d585e983ecd85849a1ae65390b36fef7c4a",
+    "exit": "c640fdaaf28a0578ea661f0b80f380157d4816e9786f7bbb501db62ed1ebe908"
+  },
+  "dependency_hashes": {
+    "nnfx_practice/c2.py": "b0642ca6378e8313907f4712aa63e923387df1f00425c6529e1401bd963f588e",
+    "nnfx_practice/c2_direction.py": "d9765189bf79728bdbe3df099218b6e4d9db64ca778b38cae8bd51a2330de161",
+    "nnfx_practice/candles.py": "b46a9c9c87b716c93a11b79f1a200a7de1ae697517301e625170b9b98b691a84",
+    "strategies/drm_adaptive_bandpass_v1/__init__.py": "ca4b9900ef85040067ae37c4d16e145b7d08a8495d3d62fa6f71b98a2f270179",
+    "strategies/drm_adaptive_bandpass_v1/exit.py": "0695af5892c1200a3ff9d77d20c2253254344ce0276d21b8a0627e968c5d9eb2",
+    "strategies/drm_adaptive_bandpass_v1/interface.py": "918a7dd052e1ceb7d294f9619b201c91642abf68354a9359d478ef32dfbb8dd0",
+    "strategies/drm_adaptive_bandpass_v1/pine_compat.py": "40e2b2794f58bdcf52a3565308c8713016e5f100acaf2472ff1061e32c115e30",
+    "strategies/eye_age_supertrend_v1/__init__.py": "f7d9f44371b87d2c4e044c542388810cb87f01957f531b6dd60e055b1ba748a2",
+    "strategies/eye_age_supertrend_v1/atr.py": "05a441fdf4f463a06d95cc58719bfc137197240fc0a9799c8004f0da9f2dd076",
+    "strategies/eye_age_supertrend_v1/c1.py": "ac70efa05fc141261d07e9149b793e01e0c57245f426b861c461f38a9396d3cd",
+    "strategies/eye_age_supertrend_v1/c1_pine_compat.py": "b20a0fb76211c99abcd49ab1557d452afde740a9a8e051a86245553fe556555b",
+    "strategies/eye_age_supertrend_v1/comparisons.py": "cddda5f1adfb2d4e7ca454cf8ab82de2baee1037875418bc98aac7e05c3b7fae",
+    "strategies/eye_age_supertrend_v1/exit_pine_compat.py": "40e2b2794f58bdcf52a3565308c8713016e5f100acaf2472ff1061e32c115e30",
+    "strategies/eye_age_supertrend_v1/interface.py": "918a7dd052e1ceb7d294f9619b201c91642abf68354a9359d478ef32dfbb8dd0",
+    "strategies/eye_age_supertrend_v1/signals.py": "41c34bbcdb96136be99b464a3f88b1f8bdc391adb21aeb1c49b67ce97addf6d1",
+    "strategies/vector_eye_hilbert_v1/__init__.py": "46b2bb1db99efb1c4bc2286380b6c7004f3410e10ab447d97de56f4e14d49b43",
+    "strategies/vector_eye_hilbert_v1/c1.py": "7821e1c456e590a7206c1d35afb968cbdb46727da8eaa9dee88e490e8b61e6c8",
+    "strategies/vector_eye_hilbert_v1/context.py": "2846107a662a859e6e9e425b7d49b3f7afa53d3d7375b1668595b41489d11274",
+    "strategies/vector_eye_hilbert_v1/manifest.json": "ed217166c0a54e7e95616c277f7419ac0902ed6ddf5c73416e5b3af8ceddfb41"
+  },
+  "history_initialization": {
+    "calendar": "new_york_weekdays",
+    "mode": "anchored",
+    "start": "2013-01-01T22:00:00+00:00"
+  },
+  "implementation_hashes": {
+    "__init__.py": "d0a8c1f0bc2338d8af174096e544a660f88f30176d934e9ae7c6e945860a3c53",
+    "exit.py": "aa15a6ea97e78059caf9ddab5b9579bce293775e2ca8993f53f1ae4844697b92"
+  },
+  "instrument_display_precisions": {
+    "AUD-CAD": 5,
+    "AUD-CHF": 5,
+    "AUD-JPY": 3,
+    "AUD-NZD": 5,
+    "AUD-USD": 5,
+    "CAD-CHF": 5,
+    "CAD-JPY": 3,
+    "CHF-JPY": 3,
+    "EUR-AUD": 5,
+    "EUR-CAD": 5,
+    "EUR-CHF": 5,
+    "EUR-GBP": 5,
+    "EUR-JPY": 3,
+    "EUR-NZD": 5,
+    "EUR-USD": 5,
+    "GBP-AUD": 5,
+    "GBP-CAD": 5,
+    "GBP-CHF": 5,
+    "GBP-JPY": 3,
+    "GBP-NZD": 5,
+    "GBP-USD": 5,
+    "NZD-CAD": 5,
+    "NZD-CHF": 5,
+    "NZD-JPY": 3,
+    "NZD-USD": 5,
+    "USD-CAD": 5,
+    "USD-CHF": 5,
+    "USD-JPY": 3
+  },
+  "lab_numeric_semantics": {
+    "exit": "Selected historical assignment. doLongExit closes shorts and doShortExit closes longs.",
+    "minimum_tick": "10 raised to the negative broker display precision for the instrument.",
+    "sizing_atr": "Lab ATR(14) simple mean of true ranges.",
+    "snapshot": "Use each stage's provisional daily OHLC at the 16:50 New York run for the saved confirmed-input C1 and Exit formulas. C2 uses the same entry capture as C1."
+  },
+  "output_bindings": {
+    "c1": {
+      "long": {
+        "output_id": "9f0b6fb3-1c35-487b-9104-b5184b779d9b",
+        "python_name": "buySignal",
+        "value_kind": "boolean"
+      },
+      "short": {
+        "output_id": "bf2b46da-50a1-41e0-ac34-709aba96334e",
+        "python_name": "sellSignal",
+        "value_kind": "boolean"
+      }
+    },
+    "c2": [
+      {
+        "domain": null,
+        "key": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+        "kind": "integer",
+        "local_name": null,
+        "origin": "retained",
+        "output_id": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+        "python_name": "tDir",
+        "source_identity": "tDir",
+        "source_location": {
+          "end_line": 105,
+          "excerpt": "[tl, tDir] = ta.supertrend(factor, atrLen)",
+          "start_line": 105
+        }
+      }
+    ],
+    "exit": {
+      "long": {
+        "output_id": "970a5830-dff9-4fa5-8c9b-bc252f091c38",
+        "python_name": "doLongExit",
+        "value_kind": "boolean"
+      },
+      "short": {
+        "output_id": "694e8cf1-3963-49c2-84a9-c634d2cbfce2",
+        "python_name": "doShortExit",
+        "value_kind": "boolean"
+      }
+    }
+  },
+  "parameters": {
+    "c1": {
+      "alpha": 0.12,
+      "atrLength": 14,
+      "bandMultiplier": 2.7,
+      "minimumATR": 0.8,
+      "noiseLength": 20,
+      "reversalStrength": 0.5,
+      "src": "close"
+    },
+    "c2": {
+      "atrLen": 25,
+      "detailAlerts": true,
+      "factor": 2.5,
+      "impulse": 1.0,
+      "rsiDnLv": 20,
+      "rsiLenL": 14,
+      "rsiLook": 10,
+      "rsiUpLv": 80,
+      "showFlip": true,
+      "showStar": true,
+      "showZones": true,
+      "swingLen": 8
+    },
+    "exit": {
+      "atrLen": 14,
+      "avgLength": 3,
+      "bandwidth": 0.3,
+      "confirmClose": true,
+      "cooldownBars": 2,
+      "cycleMode": "Adaptive (Hilbert)",
+      "fixedCycle": 48,
+      "hpPeriod": 48.0,
+      "lbL": 5,
+      "lbR": 5,
+      "leadDecay": 0.93,
+      "leadGain": 1.3,
+      "lpPeriod": 10.0,
+      "maxCycle": 48.0,
+      "minCycle": 10.0,
+      "peakDecay": 0.991,
+      "plotBear": true,
+      "plotBull": true,
+      "plotHiddenBear": false,
+      "plotHiddenBull": false,
+      "rangeLower": 5,
+      "rangeUpper": 60,
+      "showStateBG": true,
+      "slMult": 2.0,
+      "tpMult": 3.0,
+      "trailLen": 10,
+      "trailMult": 3.0,
+      "trigFactor": 0.9,
+      "useTPSL": true,
+      "useTrail": false,
+      "useZeroExit": true,
+      "useZeroFilter": false
+    }
+  },
+  "qualification_evidence": [
+    "strategies/vector_eye_bandpass_v1/qualification.json",
+    "tests/check_vector_eye_hilbert.py"
+  ],
+  "qualification_report_sha256": "62e7ae10d7028c2f53099b0dd9fa953191af26472a7ddfd5f8982a28c9301325",
+  "qualified_total_candle_count": 5000,
+  "research_provenance": {
+    "baseline_plan": {
+      "id": "4c202618-14fd-41ba-8a89-5dcdc093cb67",
+      "sha256": "61a74a2480446241e3f7c6507d860892ec3f66dd021a77a0ba3ebd4a7d427288"
+    },
+    "baseline_result": {
+      "id": "62124609-0a06-4b61-be80-4a82a9bfd60a",
+      "sha256": "7dbbad5c9285e44124e3ad4fa1716f244772b9aa5d519359a0daf8f2b3115975"
+    },
+    "baseline_result_id": "e5d9fc9a-e39a-4f6f-a83b-eb328b6ded86",
+    "c2_preparation": {
+      "id": "a6b3f68c-a037-4b04-a501-8d2dfa009052",
+      "sha256": "2816e703254b5a7a6b17f1118f06cc52ed70ce7e6b2fa28f9a62aae142c3a070"
+    },
+    "c2_verification": {
+      "id": "2ee3b53f-23e5-46c2-8394-37e524259165",
+      "sha256": "abb2b6220b98eab95d5f27b7f73ee6952a6bbe295edbe06243d1d6615148428c"
+    },
+    "combination_id": "dde8c894-db0a-4d00-81c4-c3ec2a74bba9",
+    "dataset": {
+      "id": "d965d1fe-37c2-424c-8047-454650f1a3b1",
+      "manifest_sha256": "d9807930cd21302d33a69d7476d8504e76a2ea69afa315b99daea64a4160fdfd"
+    },
+    "plan_artifact": {
+      "id": "a872c69d-93d9-4e9e-bd6e-85287142beb8",
+      "sha256": "2e802ab680292dc26fad8e95a90ee5ee7567775797a7f5a43fab42f477f495e1"
+    },
+    "policy_entry_id": null,
+    "policy_set": {
+      "id": "e3e68b2e-540a-4c91-84cf-502825503079",
+      "sha256": "5893386ab23865b7703c1c7b303831c1cf8b3a2cfd9b11bce83a5d6f0cfebfa0",
+      "version": 1
+    },
+    "result_artifact": {
+      "id": "1a00f9e0-3acc-4aec-8730-f3edd68ea393",
+      "sha256": "1ddbdf74f6e1348ebfe18dae56cfc710d0bafe994a90c8deaf012bc3297e4c4f"
+    },
+    "roles": {
+      "c1": {
+        "candidate": {
+          "id": "66dbf1e0-0b54-4a71-972a-c9dd205e43cf",
+          "sha256": "20d074b1b713c2321877efbd53b291228a61e368f52e49843edbaaef2b5c0bcf"
+        },
+        "converted_conversion": {
+          "id": "508f3684-e5bb-4cd7-85d2-810b7be06a2b",
+          "sha256": "1c3aed36afb703d9eca6ccfae8bec58cd03bfbe7e1f35ad9e22d70123228b8c1"
+        },
+        "rule_evidence": {
+          "id": "acebde38-e729-40e9-85e6-56af48e1ea6d",
+          "sha256": "f3769d138245a5fa80cd27606166ce3845f0227439ab5303d62871270e32a43d"
+        },
+        "rule_id": "8a598ce1-aeb4-4c6f-bb71-78c03ae3073f",
+        "source": {
+          "id": "8d6236ed-5f69-43b9-8027-322c3a969e52",
+          "sha256": "a284ba510196da1ba68867fca66ae1b3df606224181844e904e5709f92352d54"
+        },
+        "source_version_id": "85260441-c07a-4778-b94a-99868084e346",
+        "title": "Vector Trend"
+      },
+      "c2": {
+        "candidate": {
+          "id": "4d2f5e72-42cd-437b-9a5b-d00f013eccd3",
+          "sha256": "98ea96ff4fe1983e4334c76d9aa258b05bfd5781ea424e415f45dce39a1618ab"
+        },
+        "converted_conversion": {
+          "id": "1b75a5bc-28ef-4a93-8a94-df6867e5ef7d",
+          "sha256": "b4e65f6bfc5cc99f7d2132f8cc481d585e983ecd85849a1ae65390b36fef7c4a"
+        },
+        "rule_evidence": {
+          "id": "5295532e-95b5-4c35-a693-0b960308aadf",
+          "sha256": "a6a99bee31158da07599f55f4c36ba16d0dba58f9b4ff20a664579ed531b3a49"
+        },
+        "rule_id": "b85ba0b4-d35d-4fe1-b5c8-06c5e01a78e0",
+        "source": {
+          "id": "45269a7e-3ad7-4f09-96e1-0799d127543a",
+          "sha256": "4bcfc93c09c34a942e980c49d2e8ec2ac7c138ce95bd0154a87d1c07cda616a2"
+        },
+        "source_version_id": "300065cd-91fe-422f-99c6-28a4e65dc157",
+        "title": "Eye Trend Zones [EyeAlgo]"
+      },
+      "exit": {
+        "candidate": {
+          "id": "d5af8971-8af4-4378-84b7-458c9ca0b603",
+          "sha256": "bf72a579d7d46d0195e78aaf09d9612be78f0632b3e1da39a16f47f6cbe86138"
+        },
+        "converted_conversion": {
+          "id": "68cc0637-3098-4916-a5eb-31a5a491ae20",
+          "sha256": "c640fdaaf28a0578ea661f0b80f380157d4816e9786f7bbb501db62ed1ebe908"
+        },
+        "rule_evidence": {
+          "id": "fd23db95-5b78-4bf7-a834-626583448cba",
+          "sha256": "239a00e0b289438974952d42febfd5d180e9f8adc4f4081720c90f51fb99c22b"
+        },
+        "rule_id": "e439e29b-5d80-498d-b503-2d694a730b4c",
+        "source": {
+          "id": "28d8df09-5d05-4c47-8210-f4c3dd736194",
+          "sha256": "072fdd92efaf12026e838c85024140ee380343e3cdd81b29d249ec099b2d34eb"
+        },
+        "source_version_id": "d1cda481-15e4-4691-9b00-4b5a8e84d844",
+        "title": "[blackcat] L2 Ehlers Adaptive BandPass Filter"
+      }
+    },
+    "total_pips": 8686.471428571425
+  },
+  "research_result_id": "7a0bcda2-04dc-403d-9312-9e3aa966209b",
+  "signal_rules": {
+    "c1": {
+      "definition": {
+        "form": "paired_directional_events",
+        "long_output_id": "9f0b6fb3-1c35-487b-9104-b5184b779d9b",
+        "short_output_id": "bf2b46da-50a1-41e0-ac34-709aba96334e"
+      },
+      "evidence": {
+        "id": "acebde38-e729-40e9-85e6-56af48e1ea6d",
+        "sha256": "f3769d138245a5fa80cd27606166ce3845f0227439ab5303d62871270e32a43d"
+      },
+      "id": "8a598ce1-aeb4-4c6f-bb71-78c03ae3073f",
+      "proposal_rule_key": "rs1"
+    },
+    "c2": {
+      "definition": {
+        "candidate_id": "4959a268-e2ca-444c-a559-f56456c8e2c8",
+        "document_type": "c2_direction_definition",
+        "exposure": null,
+        "gates": [],
+        "long": [
+          {
+            "comparison": "source_exact",
+            "left": {
+              "operand": "1434265b-47a5-44fe-8260-3bcf381fa06c"
+            },
+            "operator": "lt",
+            "right": {
+              "constant": 0
+            }
+          }
+        ],
+        "mode": "current",
+        "operands": [
+          {
+            "domain": null,
+            "key": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+            "kind": "integer",
+            "local_name": null,
+            "origin": "retained",
+            "output_id": "1434265b-47a5-44fe-8260-3bcf381fa06c",
+            "python_name": "tDir",
+            "source_identity": "tDir",
+            "source_location": {
+              "end_line": 105,
+              "excerpt": "[tl, tDir] = ta.supertrend(factor, atrLen)",
+              "start_line": 105
+            }
+          }
+        ],
+        "preparation_input": {
+          "id": "a6b3f68c-a037-4b04-a501-8d2dfa009052",
+          "sha256": "2816e703254b5a7a6b17f1118f06cc52ed70ce7e6b2fa28f9a62aae142c3a070"
+        },
+        "schema_version": 1,
+        "short": [
+          {
+            "comparison": "source_exact",
+            "left": {
+              "operand": "1434265b-47a5-44fe-8260-3bcf381fa06c"
+            },
+            "operator": "gt",
+            "right": {
+              "constant": 0
+            }
+          }
+        ],
+        "trace": [
+          {
+            "action": "alias",
+            "explanation": "turnUp = barstate.isconfirmed and tDir < 0 and nz(tDir[1]) > 0",
+            "policy_entry_id": null,
+            "source_location": {
+              "end_line": 107,
+              "excerpt": "turnUp = barstate.isconfirmed and tDir < 0 and nz(tDir[1]) > 0",
+              "start_line": 107
+            }
+          },
+          {
+            "action": "alias",
+            "explanation": "turnDn = barstate.isconfirmed and tDir > 0 and nz(tDir[1]) < 0",
+            "policy_entry_id": null,
+            "source_location": {
+              "end_line": 108,
+              "excerpt": "turnDn = barstate.isconfirmed and tDir > 0 and nz(tDir[1]) < 0",
+              "start_line": 108
+            }
+          },
+          {
+            "action": "completed_candle",
+            "explanation": "barstate.isconfirmed is true on completed candles",
+            "policy_entry_id": null,
+            "source_location": null
+          },
+          {
+            "action": "event_to_relationship",
+            "explanation": "{\"long\": [\"tDir < 0\", \"nz(tDir[1]) > 0\"], \"short\": [\"tDir > 0\", \"nz(tDir[1]) < 0\"]}",
+            "policy_entry_id": null,
+            "source_location": null
+          }
+        ]
+      },
+      "description": "Negative tDir confirms long. Positive tDir confirms short.",
+      "evidence": {
+        "id": "114a3945-a252-4651-ae07-83861e6dd09a",
+        "sha256": "9573b9853c70829b52d0d86ed1eef65a6f0c40ebaa28a4f4091bfbfac6df725c"
+      },
+      "id": "3fc4b841-b972-42cf-a9a0-5c79aabb122a"
+    },
+    "exit": {
+      "definition": {
+        "form": "paired_directional_events",
+        "long_output_id": "970a5830-dff9-4fa5-8c9b-bc252f091c38",
+        "short_output_id": "694e8cf1-3963-49c2-84a9-c634d2cbfce2"
+      },
+      "evidence": {
+        "id": "fd23db95-5b78-4bf7-a834-626583448cba",
+        "sha256": "239a00e0b289438974952d42febfd5d180e9f8adc4f4081720c90f51fb99c22b"
+      },
+      "id": "e439e29b-5d80-498d-b503-2d694a730b4c",
+      "proposal_rule_key": "exit_rule_1"
+    }
+  },
+  "source_commit": "d8c05789ff05473a5c27336119261bdc6c4e5afe",
+  "strategy_version": "vector_eye_bandpass_v1"
+}

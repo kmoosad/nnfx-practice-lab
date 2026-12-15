@@ -5,7 +5,7 @@ and the owner's single practice mode decision 28 November 2026.
 
 ## Purpose and principles
 
-Run a forward test of a manually selected C1 and Exit indicator combination from `nnfx-indicator-lab`, using
+Forward-test manually selected indicator combinations from `nnfx-indicator-lab` using
 current OANDA market data and an OANDA practice account. Record actual execution and account results in a
 digital trading notebook.
 
@@ -22,10 +22,11 @@ reconciled snapshot; legacy identifiers remain compatible without creating a sec
 
 ## Strategy selection
 
-Select the indicator combination manually through work with Codex. Record its source research result, exact
-indicator implementations, parameters and accepted C1 and Exit signal rules against the notebook. A different
-strategy, including a change to Exit rules, requires a new controller with its own practice account and
-notebook. The existing controller continues to manage its trades under its original rules.
+Select a completed C1+C2+Exit research result for each new forward test. Record the result, exact implementations,
+parameters and accepted rules in its notebook. Each strategy needs its own controller, practice account and
+notebook. Python 01–03 retain their original C1 and Exit rules. [Python 04](docs/PYTHON_04.md) and
+[Python 05](docs/PYTHON_05.md) act on provisional C1 and Exit events at 16:50 New York. Each stage uses
+its own partial capture. C2 must agree with C1 on the entry capture. Keep each result's selected Exit mapping.
 
 Use the trading and signal semantics of `nnfx-indicator-lab`, with the execution timing and actual broker-fill
 behaviour specified here. The lab currently assesses four pairs; this project extends the selected combination
@@ -37,7 +38,7 @@ origin through the current partial candle; earlier candles in the requested wind
 indicators. The full origin must remain available in the configured window. For this history mode, omit
 historical candles starting Friday or Saturday at 17:00 New York, matching the research dataset's weekday
 series. Record the excluded count. The current partial candle retains the existing strict session validation,
-and C1, Exit and sizing ATR use the resulting weekday series. If it is missing, report unavailable input
+and all selected indicators and sizing ATR use the resulting weekday series. If it is missing, report unavailable input
 rather than reset or truncate the indicator history. This preserves the selected indicator rules and
 parameters; changing the origin requires a new immutable strategy binding. Calculations use no new
 persistent indicator-state store; keep the existing raw practice captures.
@@ -69,8 +70,8 @@ still-forming daily candle during this run. Record run duration for observation.
 pm New York time.
 
 Fetch one OANDA daily mid-price candle window for each evaluated pair in each stage, using the controller's
-configured lookback. It includes the current partial candle and enough completed bars to initialise C1 and
-Exit, apply their signal rules and calculate ATR. Evaluate crossings and transitions on the current partial
+configured lookback. It includes the current partial candle and enough completed bars to initialise the selected
+indicators, apply their rules and calculate ATR. Evaluate crossings and transitions on the current partial
 candle. Keep the price series in memory for the calculation and record the resulting signals, decisions and
 entry ATR in the notebook.
 
@@ -116,10 +117,10 @@ entry decision and outcome before processing the next pair.
 1. Check the reconciled notebook for the current pair. If it has an open leg or an unresolved broker issue,
    record a skip and move to the next pair without a pair-specific OANDA request. Otherwise fetch a fresh
    partial candle and history using the configured lookback.
-2. Calculate the C1 event and entry ATR using only the candles just fetched and the configured indicator and
-   signal rules. An ongoing bullish or bearish state does not create another entry.
-3. For an eligible long or short event with valid ATR, calculate units and check current available margin for
-   the intended two-trade set. A blocked pair advances to the next pair in the loop.
+2. Calculate C1 and ATR from this capture. New experiments require a fresh C1 event, valid ATR and matching
+   C2 direction on the same 16:50 partial daily candle. Opposite, neutral or unavailable C2 expires that event.
+   Later agreement requires a fresh C1 event. C2 affects entry only.
+3. For an eligible event, calculate units and check current available margin for the two-trade set.
 4. Open the two trades in the signal direction and record their individual broker identities, fills and
    attached protection.
 
@@ -209,18 +210,17 @@ Retain the simple master and two-child-controller structure. Organise the Python
 clearly within the project. The [design](docs/DETAILED_DESIGN.md#configuration-and-records) specifies code and
 separate notebook storage boundaries.
 
-Provide a private `.env` for account connection information, credentials, home currency and one candle
-lookback per controller, maintaining the one-to-one controller/account mapping. Keep credentials out of
-committed files, notebooks and displayed logs. Strategy selection and account configuration remain explicit
-and understandable.
+Use one OANDA practice token for every account in the private `.env`. Keep distinct account IDs
+and a home currency and candle lookback per controller. Maintain the one-to-one controller/account
+mapping. Keep credentials out of committed files, notebooks and displayed logs.
 
 ## Acceptance criteria
 
 1. The scheduled run uses the agreed candle, indicators, ATR, sizing and trade-management rules, including New
    York daylight-saving changes.
 2. Existing trades are managed before new entries. Entries produce the intended two-trade set in the direction
-   of the fresh entry-stage C1 event. An occupied pair or a pair with unresolved orders cannot receive another
-   set.
+   of the fresh entry-stage C1 event, subject to the bound C2 filter. Occupied pairs and pairs with unresolved
+   orders cannot receive another set.
 3. The notebook agrees with OANDA on trade identities, actual fills, status, stop changes, exit reasons, pip
    results and monetary results, including applicable charges.
 4. Order failures and unfinished runs are visible. Uncertain orders, incomplete entries and failed protection

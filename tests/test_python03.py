@@ -45,7 +45,7 @@ class Python03Checks(NotebookCase):
         private = self.root / ".env"
         private.write_text(private.read_text().replace("PRACTICE_B_LOOKBACK_CANDLES=50",
                            f"PRACTICE_B_LOOKBACK_CANDLES={second.LOOKBACK_CANDLES}")
-                           + f"\nPRACTICE_C_ACCOUNT_ID=fixture-account-c\nPRACTICE_C_TOKEN=fixture-token-c\nPRACTICE_C_HOME_CURRENCY=USD\nPRACTICE_C_LOOKBACK_CANDLES={third.LOOKBACK_CANDLES}\n")
+                           + f"\nPRACTICE_C_ACCOUNT_ID=fixture-account-c\nPRACTICE_C_HOME_CURRENCY=USD\nPRACTICE_C_LOOKBACK_CANDLES={third.LOOKBACK_CANDLES}\n")
 
     def test_exact_independent_selection_rejects_cross_binding_and_unknown_versions(self):
         a, b = self.binding(), self.binding("controller-c")

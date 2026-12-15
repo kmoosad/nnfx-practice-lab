@@ -31,8 +31,10 @@ def _legs(db, set_id):
     return db.execute(_LEGS + " WHERE trade_legs.set_id = ? ORDER BY leg_no", (set_id,)).fetchall()
 
 
-def _observe(candles, role, strategy):
+def _observe(candles, role, strategy, *, pair):
     try:
+        if role == "c1" and hasattr(strategy, "observe_c1_for_pair"):
+            return strategy.observe_c1_for_pair(candles, pair=pair)
         return (strategy.observe_c1 if role == "c1" else strategy.observe_exit)(candles)
     except (ArithmeticError, LookupError, TypeError, ValueError):
         # Keep a malformed calculation/output local to its indicator. The other
@@ -249,8 +251,8 @@ def _pair(db, broker, run_id, row, live, strategy):
         outcome, reason = "skipped", capture.metadata["reason"]
     else:
         # These two observations are independent; no ATR is needed for exits.
-        c1 = _observe(capture.candles, "c1", strategy)
-        exit_signal = _observe(capture.candles, "exit", strategy)
+        c1 = _observe(capture.candles, "c1", strategy, pair=pair)
+        exit_signal = _observe(capture.candles, "exit", strategy, pair=pair)
         triggers = exit_reasons(row["direction"], c1=c1.direction, exit_signal=exit_signal.direction)
         survivors = [{"leg_no": leg["leg_no"], "trade_id": leg["broker_trade_id"],
                       "state": leg["broker_state"], "units": leg["current_units"],

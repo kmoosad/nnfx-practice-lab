@@ -5,7 +5,8 @@ import json
 import logging
 import sqlite3
 
-from nnfx_practice.config import ConfigurationError, read_registry
+from nnfx_practice.config import ConfigurationError, load_account_binding, load_account_bindings, read_registry
+from nnfx_practice.qualification import account_identity
 from nnfx_practice.evidence import redact
 from nnfx_practice.notebook import (
     SCHEMA_VERSION, PairUnavailable, finish_pair, open_notebook, open_readonly,
@@ -18,6 +19,31 @@ from .support import (
 
 
 class BindingTests(NotebookCase):
+    def test_one_token_rotates_for_every_account_and_keeps_bindings(self):
+        before = load_account_bindings(self.root)
+        self.assertEqual([b.connection.token for b in before], [TOKEN, TOKEN])
+        self.assertEqual([b.connection.home_currency for b in before], ["USD", "EUR"])
+        self.write_private(token="rotated-synthetic-token")
+        for old in before:
+            controller = old.experiment.controller_id
+            for current in (load_account_binding(self.root, controller), self.binding(controller)):
+                self.assertEqual(current.connection.token, "rotated-synthetic-token")
+                self.assertEqual(account_identity(old), account_identity(current))
+                self.assertNotIn(current.connection.token, repr(current))
+
+    def test_reject_missing_duplicate_malformed_or_account_specific_tokens(self):
+        path = self.root / ".env"
+        fields = path.read_text().split("\n", 1)[1]
+        for invalid in ("", "PRACTICE_TOKEN=", "PRACTICE_TOKEN=contains space",
+                        "PRACTICE_TOKEN=one\nPRACTICE_TOKEN=two", "PRACTICE_A_TOKEN=stale",
+                        "PRACTICE_TOKEN=new\nPRACTICE_B_TOKEN=override"):
+            with self.subTest(invalid=invalid):
+                path.write_text(invalid + "\n" + fields)
+                with self.assertRaises(ConfigurationError):
+                    self.binding()
+                with self.assertRaises(ConfigurationError):
+                    load_account_bindings(self.root)
+
     def test_a16_reject_duplicate_registry_bindings(self):
         for changes in ({"controller_b": "controller-a"}, {"notebook_b": "notebook-a"}):
             with self.subTest(changes=changes):

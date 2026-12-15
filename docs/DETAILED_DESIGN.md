@@ -7,9 +7,10 @@ workflow/presentation; [status](STATUS.md) records operation and account evidenc
 ## Configuration and records
 
 Public `config.toml` binds controller/notebook IDs, name, strategy version and
-connection key. Owner-only `.env` supplies prefixed ACCOUNT_ID, TOKEN,
-HOME_CURRENCY and LOOKBACK_CANDLES. Pin requests to api-fxpractice.oanda.com and
-the bound account, even with shared tokens. Exclude credentials/headers from evidence.
+connection key. Owner-only `.env` supplies one `PRACTICE_TOKEN` for the entire registry.
+Reject account-specific tokens. Prefix ACCOUNT_ID, HOME_CURRENCY and LOOKBACK_CANDLES
+per controller. Pin requests to api-fxpractice.oanda.com and the bound account.
+Exclude credentials and headers from evidence.
 
 Freeze research/source, conversion/dependency hashes, parameters, output/rule IDs,
 numeric semantics, qualified count/history and evidence references in the manifest.
@@ -22,7 +23,10 @@ rule/parameter/count/origin changes require a new binding. No defaults.
 One `var/notebooks/<notebook-id>.sqlite3` per account uses foreign keys, WAL, short
 transactions and synchronous=FULL. IDs/decimal prices/units/money are text; UTC
 preserves broker precision. JSON holds bounded evidence; relationships use columns.
-No network inside a write transaction.
+Stage 2 stores each evaluated C2 filter in `pair_decisions.triggers_json.c2` with rule ID,
+candle start, operands, direction, availability, remembered state, gate and outcome,
+or a calculation diagnostic. A missing entry filter record precedes filter evaluation
+or belongs to a historical strategy. Broker calls run outside write transactions.
 
 | Record | Durable meaning |
 | --- | --- |

@@ -1,30 +1,36 @@
 # Project status
 
-Handoff reviewed 10 December 2026 (Melbourne). The latest
-dashboard release evidence below is from 2 December.
+Handoff reviewed 16 December 2026 (Melbourne).
 
 ## Current handoff
 
+- [Python 04 and 05 recorded Q0](PYTHON_04.md#initialization-before-the-first-dispatch)
+  at 00:04 Melbourne on 16 December. Both setup timers are disabled. All five weekday timers
+  are enabled for 08:50. Verify the first runs of 04 and 05. Never replay installation or setup.
+- [Protected token updated](SHARED_TOKEN.md#protected-token-on-15-december-2026) after Python 01–03
+  received HTTP 401 on 15 December. Review the next scheduled runs after 08:50 Melbourne on 16 December.
 - Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
-- Compare Python 02 and 03's first scheduled trading runs (due 1 December at 08:50 Melbourne)
-  with their setup records. The 2 December journal check verified figures for both notebooks.
-  Their first-run outcomes still need a run-level review. The collection command covers
-  `practice-a` only. Use saved controller history and retain gaps without triggering a run.
-  [Collection limits](OPERATIONS.md#read-only-collection)
-- All three services exited with code 2 at 08:50 Melbourne on 10 December, after the
-  host kernel changed. The service error text was unavailable. The branch makes a
-  scheduled kernel mismatch a journal warning. [47 offline checks passed](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-kernel-check/evidence/focused.log).
-  Deployment and confirmation from a scheduled run are pending. Preserve Q0, claims and failures.
+- Compare Python 02 and 03's first scheduled runs (due 1 December at 08:50 Melbourne) with setup
+  using saved history. The 2 December journal check verified figures only. Preserve gaps without
+  triggering a run. [Collection covers practice-a only](OPERATIONS.md#read-only-collection).
+- Following the 10 December failures, the installed kernel mismatch check now warns.
+  [47 offline checks passed](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/controller-kernel-check/evidence/focused.log).
+  Preserve Q0, claims and failures. A journal check for the warning is pending.
 
 ## Checkout and deployment
 
+On 15 December the [five-controller release](PYTHON_04.md#combined-installation) installed both
+C2 strategies and the dashboard. All three existing schedules matched their prior times.
+The two new controllers had separate one-time setup timers. The three-controller code
+deployer needs a scope review before further use.
+
 The [on-demand SQLite backup](OPERATIONS.md#on-demand-usb-backup) recovered two fixture notebooks,
-including WAL-only commits and session evidence. The [focused checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/practice-backup/backup-tests.log)
+including WAL-only commits and session evidence. The [focused checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/practice-backup/backup-tests.log)
 used isolated data. The optional [operator command](OPERATIONS.md#on-demand-usb-backup) has
-[offline checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/practice-backup/operator-checks.log).
+[offline checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/practice-backup/operator-checks.log).
 Installing the grant and confirming an operating USB backup are pending.
 
-The checkout implements one practice mode for all three experiments. On 28 November at
+The original three experiments share one practice mode. On 28 November at
 21:50 Melbourne, installation preserved schedules, notebook history and original opening
 balances (Q0). Native host fixtures and dashboard checks passed without a broker request
 or test trade. The owner retired M10's completion review. Earlier approvals and unobserved
@@ -43,6 +49,8 @@ saved figures. [Release and page checks](VERIFICATION.md#2-december-dashboard-re
 | Python 01 · `notebook-a` / `practice-a` | [T3/Bandpass, 386 candles](VERIFICATION.md#strategy-comparisons). The [28 November run](VERIFICATION.md#python-01-account-and-host-evidence) finished both stages. The [GBP-CAD issue](VERIFICATION.md#gbp-cad-incident-and-recovery) was resolved with leg 1 closed and leg 2 unsent. |
 | Python 02 · `notebook-b` / `practice-b` | [DRM/adaptive BandPass, 512 candles](PYTHON_02.md). |
 | Python 03 · `notebook-c` / `practice-c` | [Eye Trend Zones/Age Adaptive Supertrend, 5,000 raw candles with fixed research origin](PYTHON_03.md). |
+| Python 04 · `notebook-d` / `practice-d` | [Vector Trend / Eye Trend Zones / Hilbert Channel](PYTHON_04.md). [Offline evidence and account limits](PYTHON_04.md#verification). |
+| Python 05 · `notebook-e` / `practice-e` | [Vector Trend / Eye Trend Zones / historical Adaptive BandPass](PYTHON_05.md). [Setup and schedule](PYTHON_05.md#installation). |
 
 Python 02 and 03 each recorded Q0 on 28 November before their first trading timer expiry.
 On 2 December both journals showed 0.0000 AUD trading P/L. [Setup observations](VERIFICATION.md#python-02-and-python-03-scheduled-setup-verification)

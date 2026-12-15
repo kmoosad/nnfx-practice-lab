@@ -1,0 +1,6 @@
+[[experiments]]
+controller_id = "practice-d"
+notebook_id = "notebook-d"
+notebook_name = "Python 4 - Vector Trend"
+strategy_version = "vector_eye_hilbert_v1"
+connection_key = "PRACTICE_D"

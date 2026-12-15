@@ -142,8 +142,11 @@ def read_private_settings(path: Path) -> dict[str, str]:
 
 
 def _account_connection(settings, prefix, account):
+    # The token belongs to the practice login. Never fall back to a stale account key.
+    if any(key.endswith("_TOKEN") and key != "PRACTICE_TOKEN" for key in settings):
+        raise ConfigurationError("Use only the shared PRACTICE_TOKEN in the private settings")
     try:
-        token = settings[f"{prefix}_TOKEN"]
+        token = settings["PRACTICE_TOKEN"]
         currency = settings[f"{prefix}_HOME_CURRENCY"]
         if not token or not token.isascii() or not token.isprintable() or " " in token:
             raise ValueError
@@ -207,10 +210,8 @@ def _load_manifest(root: Path, version: str, token: str) -> StrategyManifest:
     return StrategyManifest(body, sha256(body.encode()).hexdigest(), count)
 
 
-def _account_configuration(root, controller_id):
+def _account_settings(root):
     registry = read_registry(root)
-    if controller_id not in registry:
-        raise ConfigurationError("Controller is missing from the experiment registry")
     settings = read_private_settings(root / ".env")
     accounts = {
         key: settings.get(f"{experiment.connection_key}_ACCOUNT_ID", "")
@@ -220,7 +221,20 @@ def _account_configuration(root, controller_id):
         raise ConfigurationError("Missing or invalid private account ID")
     if len(set(accounts.values())) != len(accounts):
         raise ConfigurationError("Duplicate account binding")
+    return registry, settings, accounts
 
+
+def load_account_bindings(root: Path) -> list[AccountBinding]:
+    """Read one snapshot for a registry-wide access check before issuing any requests."""
+    registry, settings, accounts = _account_settings(root)
+    return [AccountBinding(exp, _account_connection(settings, exp.connection_key, accounts[key]))
+            for key, exp in registry.items()]
+
+
+def _account_configuration(root, controller_id):
+    registry, settings, accounts = _account_settings(root)
+    if controller_id not in registry:
+        raise ConfigurationError("Controller is missing from the experiment registry")
     experiment = registry[controller_id]
     connection = _account_connection(settings, experiment.connection_key, accounts[controller_id])
     return AccountBinding(experiment, connection), settings

@@ -6,7 +6,8 @@
 {% set source = v.manifest.get('research_provenance', {}).get('roles', {}).get(name, {}) %}
 {% set outputs = v.manifest.get('output_bindings', {}).get(name, {}) %}
 {{ source.get('title', name|upper) }} · Rule {{ rule.get('id', 'Unavailable') }}
-<small>{{ rule.get('definition', {}).get('form', 'Unavailable') }} · Long {{ outputs.get('long', {}).get('python_name', 'Unavailable') }} · Short {{ outputs.get('short', {}).get('python_name', 'Unavailable') }}</small>
+{% if name == 'c2' %}<small>{{ rule.get('description', 'Entry requires C2 to agree with the fresh C1 direction on the same candle.') }}</small>
+{% else %}<small>{{ rule.get('definition', {}).get('form', 'Unavailable') }} · Long {{ outputs.get('long', {}).get('python_name', 'Unavailable') }} · Short {{ outputs.get('short', {}).get('python_name', 'Unavailable') }}</small>{% endif %}
 {% if name == 'exit' %}<small>Long Exit event closes shorts; short Exit event closes longs.</small>{% endif %}
 <details><summary>Stored rule definition</summary><pre>{{ rule.get('definition', {})|tojson(indent=2) }}</pre></details>
 {% else %}{{ rule }}{% endif %}</dd></div>{% else %}<div><dt>Signal rules</dt><dd>Unavailable</dd></div>{% endfor %}</dl>

@@ -66,7 +66,11 @@
     'Pair is occupied or blocked': 'Skipped before checking for an entry signal.',
     'Pair became occupied or blocked during pre-entry history import': 'Skipped the new order after updating the account history.'
   }.get(reason) -%}
-  {%- if stage == 'manage_new' and step -%}
+  {%- set c2 = {'c2_opposite': 'C2 pointed opposite to the entry signal.',
+                 'c2_neutral': 'C2 was neutral on the entry candle.',
+                 'c2_unavailable': 'C2 was unavailable on the entry candle.'}.get(reason) -%}
+  {%- if stage == 'manage_new' and c2 -%}{{ c2 }}
+  {%- elif stage == 'manage_new' and step -%}
     {{ step }} This can happen when a trade on the pair is still open or awaiting confirmation, or when the pair has an unresolved issue.
   {%- else -%}
     {{ reason or 'Reason unavailable' }}

@@ -18,10 +18,11 @@ import stat
 import subprocess
 from zoneinfo import ZoneInfo
 
-from .broker import PRACTICE_HOST, PracticeBroker, broker_id, money
+from .broker import PRACTICE_HOST, PracticeBroker, broker_id, instrument, money
 from .config import ConfigurationError, PERMITTED_PAIRS, load_binding
 from .evidence import canonical_json
 from .lifecycle import EXECUTION_REQUIREMENTS, initialize_qualification, validate_strategy
+from .preflight import _one_row
 from .strategy import manifest_for_hash
 
 
@@ -253,6 +254,19 @@ def automatic_authority(plan):
         _fail('automatic qualification authority differs from this binding and scope')
 
 
+def _check_indicator_precisions(account, expected):
+    """Match the selected conversion's minimum ticks to the intended practice account."""
+    try:
+        body = account['instruments']['evidence']['body']
+        for pair, precision in expected.items():
+            row = _one_row(body, 'instruments', 'name', instrument(pair))
+            actual = row.get('displayPrecision')
+            if type(actual) is not int or actual != precision:
+                raise ValueError
+    except (AttributeError, KeyError, TypeError, ValueError):
+        _fail('instrument display precision differs from the selected strategy')
+
+
 def validate_evidence(plan, documents):
     """Check recorded observations, not just nonempty evidence references."""
     digest = plan['account_binding_sha256']
@@ -264,6 +278,8 @@ def validate_evidence(plan, documents):
                 ('phase', phase), ('account_binding_sha256', digest),
                 ('controller_id', plan['controller_id']), ('notebook_id', plan['notebook_id']))):
             _fail('intended-account preflight is not a recorded pass: ' + name)
+    if 'instrument_display_precisions' in manifest:
+        _check_indicator_precisions(documents['account_preflight'], manifest['instrument_display_precisions'])
     candles = documents['candle_preflight']
     if (candles.get('manifest_sha256') != plan['manifest_sha256']
             or candles.get('lookback_candles') != manifest['qualified_total_candle_count']
@@ -438,6 +454,8 @@ def load_permit(root, controller, operation, *, now=None):
     path = PLAN_DIRECTORY / (controller + '.json')
     raw = sealed_bytes(path)
     plan = _document(raw)
+    if operation == 'run' and plan.get('initialization_only') is True:
+        _fail('the opening-balance permit cannot dispatch a trading run')
     if (type(plan.get('version')) is not int or plan['version'] not in (1, 2)
             or type(plan.get('enabled')) is not bool
             or (operation != 'inspect' and plan['enabled'] is not True)

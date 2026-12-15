@@ -12,6 +12,7 @@ import json
 from uuid import uuid4
 
 from .broker import BrokerError, broker_id, instrument, money
+from .c2 import confirm_entry
 from .candles import capture_pair_candles
 from .config import PERMITTED_PAIRS
 from .evidence import encode_evidence, redact
@@ -352,24 +353,36 @@ class _Candidate:
         if capture.candles is None:
             return self.finish("skipped", capture.metadata["reason"])
         strategy = self.strategy
-        c1 = _observe(capture.candles, "c1", strategy)
+        c1 = _observe(capture.candles, "c1", strategy, pair=self.pair)
         try:
             atr = strategy.sizing_atr(capture.candles)
         except (ArithmeticError, LookupError, TypeError, ValueError):
             atr = strategy.AtrObservation(None, "atr_calculation_failed")
         signal = entry_signal(c1.direction, atr.value)
+        c2 = None
+        if signal and not (c1.error or atr.error):
+            manifest = json.loads(self.broker.binding.manifest.body)
+            if "c2" in manifest["signal_rules"]:
+                c2 = confirm_entry(strategy, manifest, capture.candles, self.pair, c1.direction)
+        enter = signal is not None and (c2 is None or c2["decision"] == "allowed")
         with transaction(self.db):
             self.db.execute("UPDATE stages SET current_step = '4.3' WHERE run_id = ? AND stage = ?",
                             (self.run_id, STAGE))
             self.db.execute("""
-                UPDATE pair_decisions SET c1_json = ?, atr = ?, atr_valid = ?, requested_action = ?
+                UPDATE pair_decisions SET c1_json = ?, atr = ?, atr_valid = ?, triggers_json = ?, requested_action = ?
                 WHERE run_id = ? AND stage = ? AND pair = ?
             """, (encode_evidence(asdict(c1), self.broker.private_values), str(atr.value) if atr.value is not None else None,
-                  int(entry_signal("long", atr.value) is not None), "enter" if signal else "skip", self.run_id, STAGE, self.pair))
+                  int(entry_signal("long", atr.value) is not None),
+                  encode_evidence({"c2": c2}, self.broker.private_values) if c2 is not None else None,
+                  "enter" if enter else "skip", self.run_id, STAGE, self.pair))
         if c1.error or atr.error:
             return self.finish("failed", c1.error or atr.error)
         if signal is None:
             return self.finish("skipped", "No fresh C1 event with valid entry ATR")
+        if c2 is not None and c2["decision"] != "allowed":
+            if "error" in c2:
+                return self.finish("failed", c2["error"])
+            return self.finish("skipped", c2["decision"])
         self.direction, atr_text = signal
         with transaction(self.db):
             self.db.execute("UPDATE stages SET current_step = '4.4' WHERE run_id = ? AND stage = ?",

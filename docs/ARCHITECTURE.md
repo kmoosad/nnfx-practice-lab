@@ -33,7 +33,7 @@ flowchart TD
     R --> O[3.2–3.6 Surviving pairs: capture, signals, close, confirm]
     O --> B[4.1 One realised sizing balance]
     B -->|available| E[4.2 Notebook eligibility for next pair]
-    E -->|eligible| C[4.3 Fresh capture: C1 and ATR]
+    E -->|eligible| C[4.3 Fresh capture: C1, ATR and bound C2 filter]
     C --> N[4.4 Size, margin check and protected entry]
     N --> P{4.5 More pairs?}
     E -->|blocked| P
@@ -53,16 +53,16 @@ entry for every capture nor final broker work after a fatal failure.
 
 The [design](DETAILED_DESIGN.md#configuration-and-records) owns registry fields,
 private configuration, immutable bindings and SQLite storage. New strategies follow
-the [separate-account rule](../PROJECT_BRIEF.md#strategy-selection), even when a token
-accesses several subaccounts. Use New York dates/offsets for display and sessions;
+the [separate-account rule](../PROJECT_BRIEF.md#strategy-selection) with a single shared
+practice token. Use New York dates/offsets for display and sessions.
 Decimal arithmetic surrounds the lab's unchanged numerical calculations.
 
 Package only the manually selected lab conversions, pure helpers and exact
 transitive dependencies with manifests/provenance. Runtime never imports the
 sibling checkout or operating database. Offline identical-input comparison may
 read them. [Calculation contracts](#candle-and-signal-inputs) own
-ATR/event/history details; [Python 02](PYTHON_02.md) and [Python 03](PYTHON_03.md)
-own experiment-specific integration decisions.
+ATR, event and history details. [Python 02](PYTHON_02.md), [Python 03](PYTHON_03.md),
+[Python 04](PYTHON_04.md) and [Python 05](PYTHON_05.md) own experiment-specific integration decisions.
 
 ## Candle and signal inputs
 
@@ -98,8 +98,15 @@ Only this mode accepts completed Friday/Saturday-start bars in raw history; remo
 them from the indicator suffix starting at the mandatory origin. Require at least
 15 retained bars; the final partial never receives that exception. Record
 `indicator_history_start`, `indicator_candle_count`, `excluded_non_session_candles`.
-C1, Exit and sizing ATR use the same suffix. Missing origin fails; no persistent
+All selected indicators and sizing ATR use the same suffix. Missing origin fails; no persistent
 candle/state store is introduced. Other strategies retain rolling initialization.
+
+For a new strategy, evaluate its frozen C2 direction over the entire qualified history
+through the Stage 2 partial candle for each candidate. Replay includes bars without events.
+Use the definition's precision, operand types, current gates and any approved remembered
+direction. Discard the replay after the decision. A calculation error fails that pair.
+The C2 calculation is independent of open-trade management.
+[Selected package contract](IMPLEMENTATION_PLAN.md#c2-strategy-selection-and-qualification)
 
 [Lab ATR standard](/home/codexdev/projects/nnfx-indicator-lab/docs/standards/ASSESSMENT.md#true-range-and-atr)
 and [signal helpers](/home/codexdev/projects/nnfx-indicator-lab/nnfx/signals.py) are source references;

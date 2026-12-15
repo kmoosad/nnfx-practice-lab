@@ -1,6 +1,6 @@
 # NNFX Practice Lab
 
-Forward-test a manually selected NNFX C1/Exit combination on independent OANDA practice
+Forward-test manually selected NNFX strategies on independent OANDA practice
 accounts. Each controller records actual broker results in its SQLite notebook. The
 Flask/Jinja dashboard reads those notebooks.
 
@@ -16,8 +16,8 @@ links individual scenarios to coverage.
 
 | Feature area | Authoritative requirement | Implementation entry point | Tests |
 | --- | --- | --- | --- |
-| Bindings and storage | [Configuration/records](docs/DETAILED_DESIGN.md#configuration-and-records) | [config](nnfx_practice/config.py), [notebook](nnfx_practice/notebook.py) | [binding checks](tests/test_m01.py) |
-| Candles and strategies | [Calculation contract](docs/ARCHITECTURE.md#candle-and-signal-inputs) | [candles](nnfx_practice/candles.py), [strategy](nnfx_practice/strategy.py) | [selected strategy](tests/test_m03_selected.py), [anchored history](tests/test_python03.py) |
+| Bindings and storage | [Configuration/records](docs/DETAILED_DESIGN.md#configuration-and-records) | [config](nnfx_practice/config.py), [access](nnfx_practice/preflight.py), [notebook](nnfx_practice/notebook.py) | [bindings](tests/test_m01.py), [access](tests/test_m04.py) |
+| Candles and strategies | [Calculation contract](docs/ARCHITECTURE.md#candle-and-signal-inputs) | [candles](nnfx_practice/candles.py), [strategy](nnfx_practice/strategy.py) | [selected strategy](tests/test_m03_selected.py), [anchored history](tests/test_python03.py), [C2 entries](tests/test_c2.py), [Vector/Eye replays](tests/check_vector_eye_hilbert.py) |
 | Broker reconciliation | [Snapshot import](docs/DETAILED_DESIGN.md#reconciliation-procedure) · [repeated transactions](docs/DETAILED_DESIGN.md#repeated-transaction-policy) | [reconciliation](nnfx_practice/reconciliation.py), **[transaction comparison](nnfx_practice/transaction_records.py)** | [snapshot reconciliation](tests/test_m02.py), **[transaction variants](tests/test_transaction_import.py)** |
 | Open-trade management | [Management rules](PROJECT_BRIEF.md#manage-open-trades) | [manage_open](nnfx_practice/manage_open.py) | [management checks](tests/test_m05.py) |
 | Sizing and entry | [Sizing/protection](docs/DETAILED_DESIGN.md#sizing-and-two-leg-entry) | [sizing](nnfx_practice/sizing.py), [entry](nnfx_practice/entry.py) | [entry checks](tests/test_m06.py) |
@@ -25,7 +25,7 @@ links individual scenarios to coverage.
 | Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
 | Ledger and dashboard | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), **[dashboard](nnfx_practice/dashboard.py)** | **[dashboard views](tests/test_m08.py)**, [ledger checks](tests/test_m02.py) |
 | Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py), [backup](deploy/nnfx-backup) | [host fixtures](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py), [backup and restore](tests/test_practice_backup.py) |
-| Independent experiments | [Python 02](docs/PYTHON_02.md) / [Python 03](docs/PYTHON_03.md) | [Python 02 installer](deploy/add_python02.py), [Python 03 installer](deploy/add_python03.py) | [Python 02 installation](tests/test_python02_deployment.py), [Python 03 installation](tests/test_python03_deployment.py) |
+| Independent experiments | [Python 02](docs/PYTHON_02.md) / [03](docs/PYTHON_03.md) / [04](docs/PYTHON_04.md) / [05](docs/PYTHON_05.md) | Installers [02](deploy/add_python02.py), [03](deploy/add_python03.py), [04](deploy/add_python04.py), [05](deploy/add_python05.py) · [04/05 initialization](deploy/initialize_python04_05.py) | Setup [02](tests/test_python02_deployment.py), [03](tests/test_python03_deployment.py), [04](tests/test_python04_deployment.py), [05](tests/test_python05.py) |
 
 ## Development and verification
 
@@ -80,12 +80,13 @@ configuration root. Repeat setup when a new evidence directory is needed.
    NNFX_M08_EVIDENCE_DIR="$evidence/dashboard" "$NNFX_PYTHON" -m unittest tests.test_m08 -v
    ```
 
-5. **Offline strategy bindings and signals.** Exercise the three packaged strategies
-   with controlled inputs. For historical numerical comparisons and prerequisites,
+5. **Offline strategy bindings and signals.** Exercise the three historical strategies
+   and the C2 entry filter on controlled inputs. For historical numerical comparisons and prerequisites,
    see [strategy comparison evidence](docs/VERIFICATION.md#strategy-comparisons).
 
    ```sh
-   "$NNFX_PYTHON" -m unittest tests.test_m03_selected tests.test_python02 tests.test_python03 -v
+   "$NNFX_PYTHON" -m unittest tests.test_m03_selected tests.test_python02 tests.test_python03 tests.test_c2 \
+     tests.test_vector_eye_hilbert tests.test_python04_deployment tests.test_python05 -v
    ```
 
 6. **Local dashboard service.** Provide an isolated registry and compatible fixture
@@ -96,13 +97,15 @@ configuration root. Repeat setup when a new evidence directory is needed.
    "$NNFX_PYTHON" -m nnfx_practice.dashboard --root "$NNFX_TASK_DATA/root" --port 8881
    ```
 
-7. **Practice account preflight (read-only network access).** Set `controller` to the
-   authorized ID. Set `platform`, `division` and non-secret `profile_ref` from its reviewed
-   profile. The root needs its registry and an owner-only mode-0600 `.env`. The examples show field formats.
+7. **Read-only practice access and account preflight.** Put one `PRACTICE_TOKEN` in the
+   root's mode-0600 `.env`. Remove all per-account tokens. `--access` checks every registered
+   account summary, including ID and currency. For full preflight set `controller`, `platform`,
+   `division` and non-secret `profile_ref` from the authorized profile.
    [Registry](config.example.toml) · [Private settings](.env.example)
 
    ```sh
    cd "$NNFX_TASK_DATA/root" || exit 1
+   "$NNFX_PYTHON" -m nnfx_practice.preflight --access > "$evidence/access.json"
    "$NNFX_PYTHON" -m nnfx_practice.preflight "${controller:?}" --platform "${platform:?}" \
      --division "${division:?}" --profile-reference "${profile_ref:?}" \
      > "$evidence/account.json"
