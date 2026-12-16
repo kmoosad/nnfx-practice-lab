@@ -19,10 +19,13 @@ Handoff reviewed 16 December 2026 (Melbourne).
 
 ## Checkout and deployment
 
-“Previous run history” now starts collapsed and keeps the error or unfinished count visible.
-All [49 offline dashboard tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/collapse-run-history/evidence/dashboard.log)
+On 16 December the [dashboard deployment](/var/lib/nnfx-dashboard-deploy/20261216T122820015584.json)
+installed only the controller template from `be417f6`. All five “Previous run history” lists
+now start collapsed. [Live checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/collapse-run-history/evidence/deployment/after.json)
+confirmed unchanged history and warning counts, seven healthy pages and unchanged controller
+and timer states. All [77 offline checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/collapse-run-history/evidence/deployment/checks.log)
 passed. [Chromium checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/collapse-run-history/evidence/browser.log)
-covered taps and clicks on fixture pages at phone and desktop widths. This change is undeployed.
+covered taps and clicks on fixture pages at phone and desktop widths.
 
 On 15 December the [five-controller release](PYTHON_04.md#combined-installation) installed both
 C2 strategies and the dashboard. All three existing schedules matched their prior times.
