@@ -17,7 +17,7 @@
       {{ run_card(v.latest_run, latest=true) }}
       {% set earlier = v.runs[1:] %}
       {% set attention = earlier|selectattr('needs_attention')|list %}
-      <details class="run-history"{% if attention %} open{% endif %}>
+      <details class="run-history">
         <summary>Previous run history ({{ earlier|length }}){% if attention %} · {{ attention|length }} with errors or unfinished records{% endif %}</summary>
         {% if earlier %}
           <p class="muted">Open a run to load its details in a new window or tab.</p>

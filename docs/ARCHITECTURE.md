@@ -151,12 +151,12 @@ pair issue can prevent entry. The combined reason alone does not identify which
 condition applied.
 
 Place “Previous run history” immediately after latest “Run and reconciliation
-details”, before account-data details. Exclude the latest run, show the prior-run
-count and an empty message where applicable. Older rows contain dates, status,
-duration, invocation mode and error/unfinished indicators. Expand the history
-list by default when it contains problems. Each link opens a separate tab/window
-according to browser preference. Do not embed or prefetch historical stages,
-decision reasons or reconciliation records in the controller request.
+details”, before account-data details. Start collapsed. Show the prior-run count
+in the heading and, when nonzero, the number with errors or unfinished records.
+On expansion, show an empty message or list earlier runs with dates, status,
+duration, invocation mode and error/unfinished indicators. Each link opens a
+separate tab/window according to browser preference. Do not embed or prefetch
+historical stages, decision reasons or reconciliation records in the controller request.
 
 Latest and historical details retain full IDs, exact timestamps/durations,
 current/last steps and pairs, reconciliation and resolved issues in native
