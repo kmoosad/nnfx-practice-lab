@@ -1,7 +1,7 @@
 # Practice controller failures on 25 December 2026
 
 Python 01, 04 and 05 received HTTP 401 during account reconciliation. Python 02 and 03
-completed at the same launch. The branch spaces out new connections across controllers.
+completed at the same launch. The deployed fix spaces out new connections across controllers.
 The cause of the three 401 responses remains unconfirmed.
 
 ## Scheduled runs
@@ -82,8 +82,30 @@ passed after staging the [legacy helper](PYTHON_04.md#verification) required by 
 HTTP errors on GETs now identify the endpoint and include a numeric RequestID when available.
 A 401 still stops account work.
 
-The investigation left the deployment, settings, timers and operating notebooks unchanged.
-No controller was replayed.
-A shared-code release requires [review for all five controllers](OPERATIONS.md#completed-procedures-are-not-retries).
-Check subsequent scheduled reconciliation, both stages, fresh snapshots and the four
-Python 01 fills using the [account evidence criteria](ACCEPTANCE.md#account-and-execution-evidence).
+## Deployment
+
+On 25 December, the original helper rejected the expanded registry before any write.
+The [upgraded helper](CONTROLLER_DEPLOYMENT.md) retained its no-argument sudo rule.
+The [launcher and module checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/verified.json)
+matched the approved installer and both files from `99d30af`. The
+[unchanged-file preflight](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/preflight.log)
+passed for all five controllers before the update.
+
+From 22:30:26 to 22:31:31 Melbourne, the helper installed `broker.py` and `qualification.py`.
+It [reported successful native checks and deployment](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/deploy.log).
+The operator could not read the protected [receipt](/etc/nnfx-practice/upgrades/controller-35a5ae9e1aac4c1eb8ad7b12cb19c4d6/receipt.json)
+directly. The [post-deployment preflight](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/verified-preflight.log)
+confirmed all five plans, services and schedules. Both installed copies matched all 83
+expected files. The wheel record and dashboard deployer's trading file hashes matched.
+
+The [before](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/before.json)
+and [after](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/after.json)
+checks covered seven local dashboard pages. The dashboard process, run history, starting
+records, request counts, transaction boundaries and trade counts were unchanged.
+Systemd cleared previous invocation IDs and timestamps for the two inactive services.
+All five schedules retained their [next launch](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/deployment-i1ZrztQB/summary.json)
+at 08:50 Melbourne on 26 December. No controller was replayed.
+
+The deployment did not test broker responses. Check the next scheduled reconciliation,
+both stages, fresh snapshots and the four Python 01 fills using the
+[account evidence criteria](ACCEPTANCE.md#account-and-execution-evidence).

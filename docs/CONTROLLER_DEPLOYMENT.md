@@ -19,7 +19,8 @@ controllers, pass a registry or specify a service name.
 
 ## Upgrade the supervisor
 
-An administrator must upgrade the original three-controller helper once. The
+The original three-controller helper was [upgraded on 25 December](PRACTICE_RUNS_2026-12-25.md#deployment).
+Future supervisor upgrades require an administrator. The
 [installer](../deploy/install_controller_deployer.py) requires the existing launcher,
 protected state and exact sudo rule. It refuses a pending recovery. Build a fresh archive
 in the [SSD verification shell](../README.md#development-and-verification) after review.

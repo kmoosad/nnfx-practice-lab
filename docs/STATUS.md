@@ -8,9 +8,9 @@ Handoff reviewed 25 December 2026 (Melbourne).
   [25 December at 08:50 Melbourne](PRACTICE_RUNS_2026-12-25.md). Python 02 and 03 completed.
   Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
   Preserve the failed runs and claims.
-- [Connection pacing and diagnostics](PRACTICE_RUNS_2026-12-25.md#branch-verification) passed offline
-  checks only. Upgrade the [controller helper](#controller-deployment-review) before deploying
-  `99d30af`. Never replay setup or dispatch.
+- [Connection pacing and diagnostics](PRACTICE_RUNS_2026-12-25.md#deployment) from `99d30af`
+  are installed. Check the 26 December 08:50 Melbourne runs for any new HTTP errors.
+  Never replay setup or dispatch.
 - Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
 - Compare Python 02 and 03's first scheduled runs (due 1 December at 08:50 Melbourne) with setup
   using saved history. The 2 December journal check verified figures only. Preserve gaps without
@@ -21,14 +21,14 @@ Handoff reviewed 25 December 2026 (Melbourne).
 
 ## Controller deployment review
 
-On 25 December, the installed three-controller helper refused the expanded registry.
-The [registry-based upgrade](CONTROLLER_DEPLOYMENT.md#upgrade-the-supervisor) awaits
-administrator installation. [697 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/full-1.log)
+The old helper refused the expanded registry. The [registry-based helper](CONTROLLER_DEPLOYMENT.md)
+from `0430890` was installed and [verified on 25 December](PRACTICE_RUNS_2026-12-25.md#deployment).
+[697 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/full-1.log)
 passed. The [release rehearsal](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/target-rehearsal.log)
 used both installed package copies with simulated controls, bindings, plans and notebooks.
-[Read-only checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/host-observations.json)
-covered all five loaded services and schedules. The [archive and request checksums](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/SHA256SUMS)
-identify separate artifacts. Native controls, deployment and the next scheduled results remain unverified.
+The [archive and request checksums](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/SHA256SUMS)
+identify separate artifacts. The upgraded helper deployed the two approved controller modules only.
+All five plans passed preflight again. The next scheduled reconciliation remains unobserved.
 
 ## Checkout and deployment
 
