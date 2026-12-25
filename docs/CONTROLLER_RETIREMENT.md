@@ -7,18 +7,17 @@ account changes are authorised by this document. The current
 
 ## Owner decisions
 
-1. You decide when the experiment is finished. Outside operating hours, with the
-   controller idle, choose **Disable permanently** on Controllers. Anyone with existing
-   demo dashboard access can do this. No login, role, busy check, time gate or scheduled retry.
-2. Disable stops the schedule and makes **no OANDA calls**. There are no further entries,
-   automatic exits, stop moves, order changes or scheduled reconciliations. You close
-   remaining trades at OANDA. Existing broker-held orders can still fill.
-3. Run the [Codex prompt](#codex-prompt) once you have finished. It reconciles and, if
-   clear, archives and releases the account in one operation. If blocked, it reports what
-   remains and keeps the account reserved. Run it again after resolving the blocker.
-   There is no resume or second approval step.
-4. Both dashboard pages keep the complete history under **Archived**. Highlight the
-   final reconciled result after closure and record the disable time separately.
+1. You decide when to finish. Outside operating hours, with the controller idle,
+   choose **Disable permanently** on Controller. Anyone with demo dashboard access
+   can do this. No login, busy check or timing gate.
+2. Disable stops scheduling with zero OANDA calls. No automatic entries, exits, stop
+   changes or checks follow. Close trades at OANDA yourself. Broker orders can still fill.
+3. The [Codex prompt](#codex-prompt) reconciles, archives and releases in one step when
+   clear. Otherwise it reports blockers and keeps the account reserved. Repeat manually
+   after resolution. No resume, scheduled retry or second approval.
+4. Keep disabled experiments on **Controller** and **Notebooks** until finalisation
+   succeeds. Then move them to **Archive**, a third top-level menu item. One row per
+   experiment links to its trading journal and run history.
 5. You adjust the balance at OANDA after archiving. Future reuse follows reviewed setup
    with a new controller, new notebook and the existing opening balance calculation.
 
@@ -42,15 +41,12 @@ claims, and notebook ID for journals. The broker account number can recur in old
 | Archived | Read-only history | Released by this controller |
 | Incomplete or contradictory evidence | Inspect and recover | Hold |
 
-Store irreversible transitions in the existing protected per-controller plan. Save
-the original plan, binding digest, disable receipt ID and time, timer outcome and final
-receipt. Existing enabled plans without retirement data keep their current meaning.
+The protected plan records the original plan, binding digest, disable receipt ID and
+time, timer outcome and final receipt. Existing enabled plans stay active.
 `enabled=false` alone cannot distinguish retirement from setup or deployment.
-Publish a read-only summary for the viewer after each transition. Derive it from
-the protected plan, the sole authority. A missing retirement receipt cannot release
-an account. Read status on each page load, outside the registry cache. Rebuild the
-summary from the protected plan on recovery. A missing or inconsistent summary
-displays “Status unknown” and never implies that retirement succeeded.
+Only the protected plan authorises release. Publish a read-only summary on transition
+and recovery. Read it outside the registry cache on every request. Report missing
+or inconsistent status as unknown. Never release an account on a missing receipt.
 
 [Private settings](../nnfx_practice/config.py) currently reject duplicate account IDs
 across all experiments. Check the actual private account ID across all unarchived
@@ -67,15 +63,14 @@ active controller card, offer a single action with no typed confirmation.
 
 - Show **Disable permanently**. A confirm/cancel dialog names the notebook and controller
   and explains that open trades become your responsibility. Display the last saved update
-  time. Record the action and time without claiming to know who confirmed it.
+  time. Retain the decision time without attributing it to a person.
 - Submit one POST for the existing registry ID. Keep all GETs observational. Use standard
   [cross-site request protection](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
   for the form. There is no new account or run validation on click.
 - Show **Pending** until the host confirms. If the outcome is unknown, say so. On success
   show **Disabled · awaiting reconciliation** on both main lists with the disable time and
-  copyable prompt, prefilled with controller, notebook and disable receipt IDs. Keep
-  actual warnings visible. Stop expecting scheduled updates.
-  Even an apparently flat account needs the prompt.
+  **Copy Codex prompt**. Keep selectable text available if copying fails. Retain
+  warnings, omit scheduled refresh reminders and require finalisation even when flat.
 
 ### Narrow host action
 
@@ -85,21 +80,17 @@ per provisioned controller. Creating its fixed marker wakes a matching administr
 one-shot helper. The instance determines the target. Consume the marker once without
 reading contents or accepting a command, arbitrary path or service name. No new listener.
 
-The dashboard still cannot access credentials, write notebooks or plans, invoke systemctl,
-contact OANDA, start trading or release an account. Its new authority is limited to
-requesting permanent disable. Existing dashboard code deployers would gain this same
-ability. Include that change in the host review. Anyone with access could end another
-person's experiment, intentionally or by mistake.
+The viewer cannot read credentials, write plans or notebooks, use systemctl, contact
+OANDA, start runs or release accounts. Review the new disable power for dashboard
+deployers too. Any viewer could end an experiment deliberately or by mistake.
 
-Use the existing deployment and notebook locks in that order. Idle operation is the
-owner's precondition. Add no run detection, waiting or interruption. A lock failure
-leaves the action unconfirmed. Publish pending status before revoking authority so
-a crash cannot leave a stale success message. Under exclusion, atomically persist
-`enabled=false` with retirement intent, then
+Acquire deployment then notebook locks without waiting. Never interrupt a run.
+On lock failure leave the action unconfirmed. Publish pending status, atomically
+persist `enabled=false` and retirement intent, then
 [stop and disable](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
-the selected controller's recurring timer. Record success only after confirming it is inactive and
-disabled. Repeated requests preserve the first disable time. A partial failure after
-revocation keeps execution blocked and requires forward recovery from the receipt.
+the exact timer. Verify inactive and disabled before reporting success. Preserve the
+first disable time on repeats. After revocation keep execution blocked on failure
+and recover from the receipt.
 
 [Dispatch](../nnfx_practice/qualification.py) currently claims the date before
 [the master](../nnfx_practice/master.py) takes its lock. Acquire that lock once before
@@ -152,25 +143,47 @@ data readable. Preserve its original opening snapshot (Q0), activation history, 
 raw captures, claims including orphans, run and stage records, signal operands, sizing,
 attempts, failures, dispositions, transaction variants, broker IDs, fills and ledger.
 
-Keep original URLs, filters and run details under **Archived** on Controllers and
-Notebooks. Show the final [practice result](../nnfx_practice/ledger.py) through the
-sealed snapshot, including charges. Keep cash adjustments separate. Replace schedule
-freshness with the final update time. A receipt mismatch or missing archive must show
-an error. Never substitute the next controller's data.
+### Archive page
 
-For reviewed reuse, allocate a new controller ID, notebook ID and file, connection key,
-run prefix, claim directory and protected plan. Under exclusive provisioning check the
-prior release and uniqueness of the new assignment. Refresh catalogue digests for current
-plans when registering the new binding. Keep historical evidence unchanged. Follow
-[normal initialisation](IMPLEMENTATION_PLAN.md#practice-lifecycle), including account
-checks and recording the actual balance and transaction cursor together. Never rerun
-[completed setup scripts](OPERATIONS.md#completed-procedures-are-not-retries).
+Add **Archive** beside **Controller** and **Notebooks** in the [primary navigation](../nnfx_practice/templates/base.html).
+It opens `/archive` directly. Only a sealed archive receipt moves an experiment off
+both main lists. A failed or incomplete reconciliation leaves the prompt and reason
+visible there. The move changes visibility only.
 
-**Acceptance example.** An experiment starts at 10,000 AUD and finishes at 10,240 AUD
-after charges, with no cash movements. You adjust the account to 10,000 AUD. The next
-notebook opens at 10,000 AUD with zero trading result. The archived result stays +240 AUD.
-The adjustment between experiments belongs to neither result. Only transactions after
-the new opening cursor enter the new ledger.
+Proposed layout, newest final update first. Show one row per experiment even when
+several used the same account. At phone widths stack the same fields and both links.
+
+| Experiment | Disabled | Final update | Final trading P/L | History |
+| --- | --- | --- | --- | --- |
+| Example A · demo-a | 8 Dec 2026 | 9 Dec 2026 | +240.0000 AUD | Trading journal · Run history |
+
+Use the notebook name and controller ID. Show full times and zone in details.
+Use the [sealed result](../nnfx_practice/ledger.py) after financing and charges,
+excluding cash adjustments. Keep real errors and omit missed-run warnings.
+For missing or mismatched records show an error in that row and never substitute data.
+
+- **Trading journal** opens the existing `/notebooks/<notebook_id>` with filters and fills.
+- **Run history** opens `/archive/<controller_id>/runs` with all runs, newest first,
+  including failures and unfinished runs. Fetch details on demand at the original
+  `/controllers/<controller_id>/runs/<run_id>`. Never load all trade or run details on the index.
+- Keep Archive selected on these pages. Return to the matching archive row from journal
+  or history and to the run list from run details. Show no trading or retirement actions.
+  An empty Archive says “No archived experiments yet.” If everything is archived,
+  link both empty main pages to Archive and adapt [health checks](../deploy/dashboard_deploy.py)
+  that currently require cards. Keep the existing journal and run detail URLs usable
+  when a controller moves to Archive, including saved journal filters.
+
+### Account reuse
+
+Provision a fresh controller, notebook ID and file, connection key, run prefix,
+claims and plan under exclusion. Check prior release and exclusive ownership. Update
+current plan digests for the new registry. Preserve archives. Follow
+[normal initialisation](IMPLEMENTATION_PLAN.md#practice-lifecycle) for account checks,
+balance and cursor. Never replay [old setup](OPERATIONS.md#completed-procedures-are-not-retries).
+
+Example A starts at 10,000 AUD and ends at 10,240 AUD after charges, without cash
+movements. You reset it to 10,000 AUD. The next notebook starts there with zero P/L
+and imports only after its new cursor. The archive stays at +240 AUD.
 
 ## Installation and recovery
 
@@ -198,7 +211,7 @@ operating controller.
 | 2 | Disable helper and dispatch exclusion | [Permits](../tests/test_m10_integration.py), [claims](../tests/test_m10_automatic.py) and [host](../tests/test_m09.py) cover duplicate requests, lock conflicts, interruption, reboot and stale permits. No broker calls, new claims or changes to other controllers. |
 | 3 | Manual finalisation and reuse | [Import](../tests/test_m02.py) and [lifecycle](../tests/test_m07.py) cover manual and protective fills, partial closes, pending orders, uncertainty, failed GETs, deferred activity, crash boundaries and the balance example. Assert GET only and repeat after reassignment without a broker call. |
 | 4 | Releases, backup and restore | [Supervisor](../tests/test_controller_deploy.py) and [backup](../tests/test_practice_backup.py) rehearse mixed states and all archived. Recover WAL-only records and evidence without reactivation. |
-| 5 | Dashboard and prompt | [Views](../tests/test_m08.py) and [deployment](../tests/test_dashboard_deploy.py) cover cancel, confirmation, cross-site requests, prompt IDs, mobile and desktop, old links, archived `notebook-a` and all archived. |
+| 5 | Dashboard and prompt | [Views](../tests/test_m08.py) and [deployment](../tests/test_dashboard_deploy.py) cover cancel, confirmation, cross-site requests, prompt IDs, mobile and desktop, old links, returning to the correct row, empty lists, archived `notebook-a` and all archived. |
 
 Before build, review this proposal against the owner's 95% confidence threshold.
 At build, replace superseded rules in the brief, architecture, detailed design, working
@@ -208,28 +221,23 @@ practice reconciliation can establish actual account agreement.
 
 ## Codex prompt
 
-Proposed dashboard text after installation. Fill the three values from validated IDs
-and the confirmed disable receipt. Never insert user notes or private configuration.
+After installation the dashboard fills the three IDs from the confirmed disable
+receipt. Never insert user notes or private configuration.
 
 ```text
-Finalise the disabled NNFX practice controller <controller_id>, notebook <notebook_id>,
-using disable receipt <receipt_id>. I handle trade closures and orders myself at OANDA.
+Finalise NNFX practice controller <controller_id>, notebook <notebook_id>,
+using disable receipt <receipt_id>. I manage trades and orders at OANDA.
 
-Verify the installed retirement procedure and receipt for these IDs. If already
-archived, report the saved result without contacting OANDA or changing any assignment.
-Otherwise confirm the original binding, stopped schedule and revoked trading authority.
-If the procedure is unavailable or anything is mismatched, stop and tell me.
+Use only the installed retirement procedure. Match all three IDs. If already archived,
+report the saved result without contacting OANDA. Otherwise verify the original binding,
+stopped schedule and revoked trading authority. Stop if unavailable or mismatched.
 
-Use the reviewed retirement operation for this binding only. I authorise read-only
-OANDA practice requests and recording confirmed facts in this notebook. Do not run
-the trading controller, place or change orders, close trades, clear issues, replay
-claims, restart schedules or assign the account. Keep credentials and account IDs private.
+I authorise practice GETs and recording confirmed facts in this notebook. Reconcile to
+a fresh broker snapshot. Never run the controller, change orders or trades, clear issues,
+replay claims, restart schedules or assign the account. Keep private IDs and tokens hidden.
 
-Reconcile through a fresh broker snapshot. If there are open trades, pending orders,
-uncertain outcomes, missing fills, a balance discrepancy or any other blocker, keep it
-disabled and reserved. Show what remains and what I need to check at OANDA.
-If all checks pass, archive the verified result and release the account for reviewed reuse.
-Report the final snapshot time and transaction boundary, opening and closing balances,
-trading result after financing and charges, cash adjustments, journal link and whether
-this controller has released the account.
+If any trade, order, uncertain outcome, missing fill, discrepancy or other blocker remains,
+keep it disabled and reserved. Report what remains. Otherwise archive the final result
+and release the account for reviewed reuse. Report snapshot time and boundary, balances,
+trading P/L after charges, cash adjustments, journal link and release status.
 ```
