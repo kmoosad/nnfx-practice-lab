@@ -18,6 +18,12 @@ Verification: <focused checks, required evidence class and success signal>
 Unresolved decisions: <material questions, or none>
 ```
 
+## Feature under review
+
+[Permanent controller retirement and account reuse](CONTROLLER_RETIREMENT.md)
+covers the dashboard action, manual reconciliation, archives and reviewed reuse.
+The current practice lifecycle remains in effect.
+
 ## C2 strategy selection and qualification
 
 [Python 04](PYTHON_04.md) records the first selection and approval to act on provisional
