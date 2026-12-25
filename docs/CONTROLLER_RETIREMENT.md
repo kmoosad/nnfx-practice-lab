@@ -150,17 +150,19 @@ It opens `/archive` directly. Only a sealed archive receipt moves an experiment 
 both main lists. A failed or incomplete reconciliation leaves the prompt and reason
 visible there. The move changes visibility only.
 
-Proposed layout, newest final update first. Show one row per experiment even when
-several used the same account. At phone widths stack the same fields and both links.
+Show one row per experiment, newest final snapshot first. Stack on phones. Sample data below.
 
-| Experiment | Disabled | Final update | Final trading P/L | History |
-| --- | --- | --- | --- | --- |
-| Example A · demo-a | 8 Dec 2026 | 9 Dec 2026 | +240.0000 AUD | Trading journal · Run history |
+| Experiment | C1 | C2 | Exit | Disabled | Final trading P/L | History |
+| --- | --- | --- | --- | --- | --- | --- |
+| Python 4 - Vector Trend | Vector Trend | Eye Trend Zones [EyeAlgo] | [blackcat] L2 Ehlers Hilbert Channel Breakout Trading System | 18 Jan 2027 | +240.0000 AUD | Trading journal · Run history |
 
-Use the notebook name and controller ID. Show full times and zone in details.
-Use the [sealed result](../nnfx_practice/ledger.py) after financing and charges,
-excluding cash adjustments. Keep real errors and omit missed-run warnings.
-For missing or mismatched records show an error in that row and never substitute data.
+Use the [controller card](../nnfx_practice/templates/controllers.html) name
+(`notebook_name`). Keep IDs for links. Read full indicator titles from the original
+notebook manifest (`research_provenance.roles`). Show “Not used” for strategies without
+C2 and “Unavailable” for missing expected titles. Keep final timestamps and zones in details only.
+Show [final P/L](../nnfx_practice/ledger.py) after financing and charges, excluding cash
+adjustments. Retain real errors and omit missed-run warnings. Flag mismatched or missing
+records in their row. Never substitute another experiment’s data.
 
 - **Trading journal** opens the existing `/notebooks/<notebook_id>` with filters and fills.
 - **Run history** opens `/archive/<controller_id>/runs` with all runs, newest first,
@@ -170,8 +172,7 @@ For missing or mismatched records show an error in that row and never substitute
   or history and to the run list from run details. Show no trading or retirement actions.
   An empty Archive says “No archived experiments yet.” If everything is archived,
   link both empty main pages to Archive and adapt [health checks](../deploy/dashboard_deploy.py)
-  that currently require cards. Keep the existing journal and run detail URLs usable
-  when a controller moves to Archive, including saved journal filters.
+  that require cards. Preserve journal and run URLs, including saved filters.
 
 ### Account reuse
 
@@ -181,9 +182,9 @@ current plan digests for the new registry. Preserve archives. Follow
 [normal initialisation](IMPLEMENTATION_PLAN.md#practice-lifecycle) for account checks,
 balance and cursor. Never replay [old setup](OPERATIONS.md#completed-procedures-are-not-retries).
 
-Example A starts at 10,000 AUD and ends at 10,240 AUD after charges, without cash
-movements. You reset it to 10,000 AUD. The next notebook starts there with zero P/L
-and imports only after its new cursor. The archive stays at +240 AUD.
+The example grows from 10,000 to 10,240 AUD after charges without transfers. Resetting
+to 10,000 AUD leaves +240 AUD archived. The new notebook starts at zero P/L and
+imports only after its opening cursor.
 
 ## Installation and recovery
 
@@ -211,7 +212,7 @@ operating controller.
 | 2 | Disable helper and dispatch exclusion | [Permits](../tests/test_m10_integration.py), [claims](../tests/test_m10_automatic.py) and [host](../tests/test_m09.py) cover duplicate requests, lock conflicts, interruption, reboot and stale permits. No broker calls, new claims or changes to other controllers. |
 | 3 | Manual finalisation and reuse | [Import](../tests/test_m02.py) and [lifecycle](../tests/test_m07.py) cover manual and protective fills, partial closes, pending orders, uncertainty, failed GETs, deferred activity, crash boundaries and the balance example. Assert GET only and repeat after reassignment without a broker call. |
 | 4 | Releases, backup and restore | [Supervisor](../tests/test_controller_deploy.py) and [backup](../tests/test_practice_backup.py) rehearse mixed states and all archived. Recover WAL-only records and evidence without reactivation. |
-| 5 | Dashboard and prompt | [Views](../tests/test_m08.py) and [deployment](../tests/test_dashboard_deploy.py) cover cancel, confirmation, cross-site requests, prompt IDs, mobile and desktop, old links, returning to the correct row, empty lists, archived `notebook-a` and all archived. |
+| 5 | Dashboard and prompt | [Views](../tests/test_m08.py) and [deployment](../tests/test_dashboard_deploy.py) cover cancel, confirmation, cross-site requests, prompt IDs, controller names, legacy and C2 titles, mobile and desktop, old links, returning to the correct row, empty lists, archived `notebook-a` and all archived. |
 
 Before build, review this proposal against the owner's 95% confidence threshold.
 At build, replace superseded rules in the brief, architecture, detailed design, working
