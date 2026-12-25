@@ -9,7 +9,8 @@ Handoff reviewed 25 December 2026 (Melbourne).
   Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
   Preserve the failed runs and claims.
 - [Connection pacing and diagnostics](PRACTICE_RUNS_2026-12-25.md#branch-verification) passed offline
-  checks only. Deployment needs a review covering all five controllers. Never replay setup or dispatch.
+  checks only. Upgrade the [controller helper](#controller-deployment-review) before deploying
+  `99d30af`. Never replay setup or dispatch.
 - Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
 - Compare Python 02 and 03's first scheduled runs (due 1 December at 08:50 Melbourne) with setup
   using saved history. The 2 December journal check verified figures only. Preserve gaps without
@@ -17,6 +18,17 @@ Handoff reviewed 25 December 2026 (Melbourne).
 - Following the 10 December failures, the installed kernel mismatch check now warns.
   [47 offline checks passed](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/controller-kernel-check/evidence/focused.log).
   Preserve Q0, claims and failures. A journal check for the warning is pending.
+
+## Controller deployment review
+
+On 25 December, the installed three-controller helper refused the expanded registry.
+The [registry-based upgrade](CONTROLLER_DEPLOYMENT.md#upgrade-the-supervisor) awaits
+administrator installation. [697 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/full-1.log)
+passed. The [release rehearsal](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/target-rehearsal.log)
+used both installed package copies with simulated controls, bindings, plans and notebooks.
+[Read-only checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/host-observations.json)
+covered all five loaded services and schedules. The [archive and request checksums](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/registry-controller-deploy-20261225/evidence/SHA256SUMS)
+identify separate artifacts. Native controls, deployment and the next scheduled results remain unverified.
 
 ## Checkout and deployment
 
@@ -35,8 +47,7 @@ covered taps and clicks on fixture pages at phone and desktop widths.
 
 On 15 December the [five-controller release](PYTHON_04.md#combined-installation) installed both
 C2 strategies and the dashboard. All three existing schedules matched their prior times.
-The two new controllers had separate one-time setup timers. The three-controller code
-deployer needs a scope review before further use.
+The two new controllers had separate one-time setup timers.
 
 The [on-demand SQLite backup](OPERATIONS.md#on-demand-usb-backup) recovered two fixture notebooks,
 including WAL-only commits and session evidence. The [focused checks](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/practice-backup/backup-tests.log)

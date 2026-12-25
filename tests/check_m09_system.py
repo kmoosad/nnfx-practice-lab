@@ -7,6 +7,7 @@ Startup without login, wakefulness and intended 16:50 dispatch remain separate.
 """
 
 import argparse
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 import grp
 from hashlib import sha256
@@ -35,6 +36,24 @@ DATA = Path('/var/lib/nnfx-practice')
 PYTHON = CODE / '.venv/bin/python'
 UNIT_NAMES = ('nnfx-practice@.service', 'nnfx-practice@.timer', 'nnfx-practice-dashboard.service')
 DASHBOARD_PORT = 8879
+
+
+@contextmanager
+def writer_files():
+    """Use the notebook writer's filesystem permissions for writer-controlled paths."""
+    writer = pwd.getpwnam('nnfx-run')
+    groups, gid = os.getgroups(), os.getegid()
+    os.setgroups([])
+    try:
+        os.setegid(writer.pw_gid)
+        os.seteuid(writer.pw_uid)
+        try:
+            yield
+        finally:
+            os.seteuid(0)
+    finally:
+        os.setegid(gid)
+        os.setgroups(groups)
 
 
 def notebook_fingerprints(paths, *, allow_existing, uid, gid):
@@ -112,6 +131,7 @@ def stage_workers(source, staged):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, help='new credential-free JSON report; default under checkout var/verification/m09-system')
+    parser.add_argument('--expected-code', type=Path, help='administrator-generated digest map for a controller update')
     parser.add_argument('--preserve-existing-notebooks', action='store_true',
                         help='verify existing actual notebook/sidecar bytes and ownership remain unchanged; never open SQLite')
     args = parser.parse_args()
@@ -138,6 +158,7 @@ def main():
                   results=results, commands=commands)
     report['host_context'] = dict(boot_id=Path('/proc/sys/kernel/random/boot_id').read_text().strip(), kernel=os.uname().release)
     actual_files = None
+    actor_units = []
 
     def run(command, *, check=True):
         try:
@@ -174,7 +195,8 @@ def main():
 
     def records(stream):
         path = fixture / 'var' / f'{stream}.jsonl'
-        return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        with writer_files():
+            return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
     def starts(identifier='a'):
         return sum(row['phase'] == 'start' for row in records(identifier))
@@ -183,7 +205,15 @@ def main():
         return properties(f'{prefix}@{identifier}.service')['ActiveState'] in ('inactive', 'failed')
 
     def release(label):
-        (fixture / 'var' / f'release-{label}').touch()
+        marker('release-' + label, True)
+
+    def marker(name, present):
+        with writer_files():
+            path = fixture / 'var' / name
+            if present:
+                path.touch()
+            else:
+                path.unlink()
 
     def write(path, body, mode=0o644):
         with path.open('x') as target:
@@ -194,7 +224,15 @@ def main():
     def actor(mode, *arguments, background=False):
         command = ['runuser', '-u', 'nnfx-run', '--', 'env', 'PYTHONDONTWRITEBYTECODE=1',
                    'NNFX_NOTEBOOK_READ_GROUP=nnfx-read', str(PYTHON), str(worker), str(fixture), mode, *arguments]
-        out = (fixture / 'var' / f'child-{len(children)}.log').open('w')
+        if args.expected_code:
+            actor_unit = f'{prefix}-actor-{len(children)}.service'
+            actor_units.append(actor_unit)
+            command = ['systemd-run', '--unit', actor_unit, '--wait', '--pipe', '--collect', '--quiet', '-p', 'PrivateNetwork=yes',
+                       '-p', 'ProtectSystem=strict', '-p', 'ProtectHome=yes', '-p', f'ReadWritePaths={fixture}/var',
+                       '-p', f'InaccessiblePaths={DATA}/.env {DATA}/var/notebooks {DATA}/var/qualification',
+                       '--', *command]
+        with writer_files():
+            out = (fixture / 'var' / f'child-{len(children)}.log').open('x')
         try:
             process = subprocess.Popen(command, stdout=out, stderr=subprocess.STDOUT,
                                        cwd=CODE, start_new_session=True)
@@ -218,7 +256,8 @@ def main():
     registry = {}
     try:
         print('Checking deployment and keeping ordinary timers inactive.', flush=True)
-        registry = read_registry(DATA)
+        with writer_files():
+            registry = read_registry(DATA)
         ordinary_inactive()
         clock = run(['timedatectl', 'show', '--property=NTPSynchronized']).stdout
         assert clock.strip() == 'NTPSynchronized=yes', 'Clock synchronization is not established'
@@ -233,9 +272,10 @@ def main():
                                     (DATA / 'var/notebooks', writer.pw_uid, group, 0o2750)):
             info = path.stat()
             assert (info.st_uid, info.st_gid, info.st_mode & 0o7777) == (uid, gid, mode)
-        actual_paths = [experiment.notebook_path(DATA) for experiment in registry.values()]
-        actual_files = notebook_fingerprints(actual_paths, allow_existing=args.preserve_existing_notebooks,
-                                             uid=writer.pw_uid, gid=group)
+        with writer_files():
+            actual_paths = [experiment.notebook_path(DATA) for experiment in registry.values()]
+            actual_files = notebook_fingerprints(actual_paths, allow_existing=args.preserve_existing_notebooks,
+                                                 uid=writer.pw_uid, gid=group)
         report['actual_notebook_files_before'] = actual_files
         report['existing_notebooks_preserved_mode'] = args.preserve_existing_notebooks
         private = DATA / '.env'
@@ -245,21 +285,24 @@ def main():
             results['actual_credentials'] = 'owner-only metadata checked; contents not read'
         else:
             results['actual_credentials'] = 'unprovisioned; execution prerequisite remains open'
-        report['registry_sha256'] = sha256((DATA / 'config.toml').read_bytes()).hexdigest()
-        purelib = Path(run([PYTHON, '-I', '-B', '-c', 'import sysconfig; print(sysconfig.get_path("purelib"))']).stdout.strip())
+        with writer_files():
+            report['registry_sha256'] = sha256((DATA / 'config.toml').read_bytes()).hexdigest()
         report['deployed_source_hashes'] = {}
-        for package in ('nnfx_practice', 'strategies'):
-            for source in sorted((ROOT / package).rglob('*')):
-                if source.suffix not in ('.py', '.sql', '.json', '.html', '.css') or not source.is_file():
-                    continue
-                name = source.relative_to(ROOT)
-                copied, installed = CODE / name, purelib / name
-                expected = sha256(source.read_bytes()).hexdigest()
-                assert sha256(copied.read_bytes()).hexdigest() == expected, 'Deployed source differs from reviewed checkout'
-                assert sha256(installed.read_bytes()).hexdigest() == expected, 'Installed package differs from reviewed checkout'
-                assert copied.stat().st_uid == installed.stat().st_uid == 0
-                assert not (copied.stat().st_mode | installed.stat().st_mode) & 0o022
-                report['deployed_source_hashes'][str(name)] = expected
+        if args.expected_code:
+            purelib, = (CODE / '.venv/lib').glob('python*/site-packages')
+            expected_code = json.loads(args.expected_code.read_bytes())
+        else:
+            purelib = Path(run([PYTHON, '-I', '-B', '-c', 'import sysconfig; print(sysconfig.get_path("purelib"))']).stdout.strip())
+            expected_code = {str(p.relative_to(ROOT)): sha256(p.read_bytes()).hexdigest()
+                             for package in ('nnfx_practice', 'strategies') for p in (ROOT / package).rglob('*')
+                             if p.is_file() and p.suffix in ('.py', '.sql', '.json', '.html', '.css')}
+        for name, expected in expected_code.items():
+            copied, installed = CODE / name, purelib / name
+            assert sha256(copied.read_bytes()).hexdigest() == expected, 'Deployed source differs from reviewed release'
+            assert sha256(installed.read_bytes()).hexdigest() == expected, 'Installed package differs from reviewed release'
+            assert copied.stat().st_uid == installed.stat().st_uid == 0
+            assert not (copied.stat().st_mode | installed.stat().st_mode) & 0o022
+            report['deployed_source_hashes'][name] = expected
         # The unused legacy timer template remains a fixture input only. Updated
         # hosts retain their original qualification-named practice trigger.
         templates = [(Path('/etc/systemd/system') / name).read_text()
@@ -273,31 +316,31 @@ def main():
                                    for path in [Path(__file__), ROOT / 'tests/m09_system_worker.py',
                                                 ROOT / 'tests/m09_dashboard_worker.py',
                                                 *(ROOT / 'deploy' / name for name in (*UNIT_NAMES, practice_timer))]}
-        for directory, mode in ((DATA / 'var/verification', 0o750), (fixture, 0o750),
-                                (fixture / 'var', 0o750), (fixture / 'var/notebooks', 0o2750)):
-            if directory == DATA / 'var/verification' and directory.exists():
-                continue
-            directory.mkdir(mode=mode)
-            os.chown(directory, writer.pw_uid, group)
-            directory.chmod(mode)
         stage_workers(ROOT / 'tests', staged)
         worker = staged / 'm09_system_worker.py'
         dashboard_worker = staged / 'm09_dashboard_worker.py'
-        (fixture / 'config.toml').write_text(''.join(
-            f'[[experiments]]\ncontroller_id="{c}"\nnotebook_id="notebook-{c}"\n'
-            f'notebook_name="Synthetic host {c}"\nstrategy_version="t3_bandpass_v1"\nconnection_key="FIXTURE_{c.upper()}"\n'
-            for c in ('a', 'b')))
-        os.chown(fixture / 'config.toml', 0, group)
-        (fixture / 'config.toml').chmod(0o640)
-        (fixture / '.env').write_text('SYNTHETIC=not-a-real-credential\n')
-        os.chown(fixture / '.env', writer.pw_uid, group)
-        (fixture / '.env').chmod(0o600)
+        with writer_files():
+            for directory, mode in ((DATA / 'var/verification', 0o750), (fixture, 0o750),
+                                    (fixture / 'var', 0o750), (fixture / 'var/notebooks', 0o2750)):
+                if directory == DATA / 'var/verification' and directory.exists():
+                    continue
+                directory.mkdir(mode=mode)
+                directory.chmod(mode)
+            (fixture / 'config.toml').write_text(''.join(
+                f'[[experiments]]\ncontroller_id="{c}"\nnotebook_id="notebook-{c}"\n'
+                f'notebook_name="Synthetic host {c}"\nstrategy_version="t3_bandpass_v1"\nconnection_key="FIXTURE_{c.upper()}"\n'
+                for c in ('a', 'b')))
+            (fixture / 'config.toml').chmod(0o640)
+            (fixture / '.env').write_text('SYNTHETIC=not-a-real-credential\n')
+            (fixture / '.env').chmod(0o600)
         actor('initialize')
         with socket.socket() as listener:
             listener.bind(('127.0.0.1', 0))
             port = listener.getsockname()[1]
         service, timer, dashboard = fixture_definition(*templates, prefix=prefix, fixture=fixture,
                                                      worker=worker, dashboard_worker=dashboard_worker, port=port)
+        if args.expected_code:
+            service = service.replace(f'ReadWritePaths={DATA}/var', f'ReadWritePaths={fixture}/var')
         for filename, body in ((prefix + '@.service', service), (prefix + '@.timer', timer),
                                (prefix + '-dashboard.service', dashboard),
                                (prefix + '-qualification@a.timer', timer.replace('%i', 'a'))):
@@ -325,13 +368,13 @@ def main():
         wait(lambda: starts() == 1 and quiet(), 'system fixture dispatch')
         assert all(row['uid'] == writer.pw_uid for row in records('a'))
         results['system_timer_dispatch'] = records('a')
-        (fixture / 'var/a.fail').touch()
+        marker('a.fail', True)
         before = starts()
         ctl('start', '--no-block', f'{prefix}@a.service')
         wait(lambda: starts() == before + 1 and quiet(), 'failing oneshot')
         time.sleep(1.2)
         assert starts() == before + 1 and properties(f'{prefix}@a.service')['NRestarts'] == '0'
-        (fixture / 'var/a.fail').unlink()
+        marker('a.fail', False)
         ctl('reset-failed', f'{prefix}@a.service')
         results['no_automatic_restart'] = True
         when = arm(2)
@@ -345,7 +388,7 @@ def main():
         wait(lambda: starts() == before + 1 and quiet(), 'next fixture instant')
         results['inactive_missed_no_catch_up'] = True
         arm()
-        (fixture / 'var/a.hold').touch()
+        marker('a.hold', True)
         before = starts()
         ctl('start', '--no-block', f'{prefix}@a.service')
         wait(lambda: starts() == before + 1, 'held service')
@@ -359,18 +402,18 @@ def main():
         assert any(r.get('tag') == 'busy-lock' and r.get('outcome') == 'deferred' for r in records('maintenance'))
         release('a')
         wait(quiet, 'held service release')
-        (fixture / 'var/a.hold').unlink()
-        (fixture / 'var/release-a').unlink()
-        (fixture / 'var/a.no-lock').touch()
-        (fixture / 'var/a.hold').touch()
+        marker('a.hold', False)
+        marker('release-a', False)
+        marker('a.no-lock', True)
+        marker('a.hold', True)
         ctl('start', '--no-block', f'{prefix}@a.service')
         wait(lambda: not quiet(), 'active service without application lock')
         actor('maintenance', prefix, 'active-service', 'ok')
         assert any(r.get('tag') == 'active-service' and r.get('outcome') == 'deferred' for r in records('maintenance'))
         release('a')
         wait(quiet, 'active service completion')
-        (fixture / 'var/a.hold').unlink()
-        (fixture / 'var/a.no-lock').unlink()
+        marker('a.hold', False)
+        marker('a.no-lock', False)
         results['no_overlap_independent_controller_active_deferral'] = True
 
         print('Checking writer maintenance with active/paused timers, success and failure.', flush=True)
@@ -487,6 +530,8 @@ def main():
                     except ProcessLookupError:
                         pass
                     child.wait(timeout=5)
+        for actor_unit in actor_units:
+            ctl('stop', actor_unit, check=False)
         ctl('stop', *all_units, check=False)
         ctl('unmask', '--runtime', f'{prefix}@a.service', check=False)
         run(['journalctl', '-u', prefix + '-dashboard.service', '--no-pager', '-n', '60'], check=False)
@@ -515,8 +560,9 @@ def main():
                 cleanup_errors.append(dict(error='Ordinary units no longer verified inactive'))
         if actual_files is not None:
             try:
-                observed = notebook_fingerprints(actual_paths, allow_existing=args.preserve_existing_notebooks,
-                                                uid=writer.pw_uid, gid=group)
+                with writer_files():
+                    observed = notebook_fingerprints(actual_paths, allow_existing=args.preserve_existing_notebooks,
+                                                     uid=writer.pw_uid, gid=group)
                 results['actual_notebook_files_preserved'] = observed == actual_files
                 if observed != actual_files:
                     cleanup_errors.append(dict(error='Actual notebook/sidecar bytes or metadata changed; preserve and investigate'))

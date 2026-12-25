@@ -122,6 +122,23 @@ class PermitCase(M07Case):
         return connection
 
 class PermitChecks(PermitCase):
+    def test_deployment_evidence_for_an_independently_provisioned_strategy(self):
+        manifest = json.loads(self.bound.manifest.body)
+        manifest['strategy_version'] = 'later_qualified_version'
+        digest = sha256(q.canonical_json(manifest).encode()).hexdigest()
+        self.plan['manifest_sha256'] = digest
+        self.documents['execution_authority'].update(strategy_version=manifest['strategy_version'],
+                                                    manifest_sha256=digest)
+        self.documents['private_connection']['binding']['manifest_sha256'] = digest
+        self.documents['candle_preflight']['manifest_sha256'] = digest
+        with patch.object(q, 'manifest_for_hash', side_effect=AssertionError('frozen catalogue')):
+            q.validate_manifest_evidence(self.plan, self.documents, manifest)
+        self.documents['execution_authority']['strategy_version'] = 'mismatch'
+        with self.assertRaisesRegex(ConfigurationError, 'authority differs'):
+            q.validate_manifest_evidence(self.plan, self.documents, manifest)
+        with self.assertRaisesRegex(ConfigurationError, 'qualified packaged version'):
+            q.validate_evidence(self.plan, self.documents)
+
     def test_disabled_or_missing_plan_rejects_before_private_or_network(self):
         self.plan['enabled'] = False
         self.save()

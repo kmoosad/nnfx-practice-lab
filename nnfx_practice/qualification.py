@@ -271,8 +271,14 @@ def _check_indicator_precisions(account, expected):
 
 def validate_evidence(plan, documents):
     """Check recorded observations, not just nonempty evidence references."""
+    validate_manifest_evidence(plan, documents, manifest_for_hash(plan['manifest_sha256']))
+
+
+def validate_manifest_evidence(plan, documents, manifest):
+    """Check evidence against a manifest already selected by the runtime or deployment supervisor."""
+    if sha256(canonical_json(manifest).encode()).hexdigest() != plan['manifest_sha256']:
+        _fail('strategy manifest differs from the protected plan')
     digest = plan['account_binding_sha256']
-    manifest = manifest_for_hash(plan['manifest_sha256'])
     for name, phase in (('account_preflight', 'account'), ('candle_preflight', 'candles')):
         doc = documents[name]
         if any(doc.get(key) != value for key, value in (

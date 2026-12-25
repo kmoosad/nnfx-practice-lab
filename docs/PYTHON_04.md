@@ -68,9 +68,9 @@ untradeable on Sunday. The next [combined check](#combined-installation) passed.
 
 ## Installation and scheduling
 
-The [installer](../deploy/add_python04.py) needs administrator access. The current controller
-deployer covers three controllers and cannot add strategy files, accounts, systemd units or
-grants. Review its scope before any later use. Keep the dashboard-only grant unchanged.
+The [installer](../deploy/add_python04.py) needed administrator access. Adding strategies,
+accounts, systemd units or grants remains outside [controller deployment](CONTROLLER_DEPLOYMENT.md).
+Keep the dashboard-only grant unchanged.
 The individual Python 04 and 05 archives predate the shared token. Never run them.
 
 ## Combined installation

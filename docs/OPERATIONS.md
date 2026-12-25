@@ -189,19 +189,20 @@ The installed helper's activity/job checks cover `practice-a` only. This is a
 conservative dashboard-deployment policy; its expansion was dropped by the owner
 on 28 November. Keep the installed helper and its permissions unchanged.
 
+## Controller releases
+
+Use the [controller deployment procedure](CONTROLLER_DEPLOYMENT.md) for shared Python
+updates, supervisor upgrades, verification and recovery.
+
 ## Single practice mode upgrade
 
-This completed 28 November upgrade implements the accepted
-[lifecycle](IMPLEMENTATION_PLAN.md#practice-lifecycle). It changes no strategy,
-account binding, trading rule or schedule and grants no manual trade.
-Retain this procedure for review of future upgrades; do not replay it.
+The 28 November [lifecycle](IMPLEMENTATION_PLAN.md#practice-lifecycle) upgrade preserved
+strategies, bindings, trading rules and schedules. Do not repeat it or trigger a trade.
 
-Use the reviewed [upgrade script](../deploy/single_practice_mode.py) from its frozen USB release,
-with its passing offline suite, matching wheel and source hashes. Administrator
-execution is required because this changes shared trading code and protected plans;
-the narrow dashboard helper cannot perform it. Do not rerun the original installer
-or account bootstrap. [Verification](VERIFICATION.md#single-practice-mode-installation)
-retains preparation, installation and failed-attempt evidence.
+The administrator used the [upgrade script](../deploy/single_practice_mode.py) from a
+frozen USB release with a tested wheel and matching hashes to change shared trading code
+and protected plans. [Verification](VERIFICATION.md#single-practice-mode-installation)
+records preparation, installation and failed attempts.
 
 Outside the dispatch window, require all three controllers idle with no pending
 jobs. Preserve their enabled/active timer states, exclude launches and hold every
