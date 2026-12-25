@@ -18,11 +18,11 @@ links individual scenarios to coverage.
 | --- | --- | --- | --- |
 | Bindings and storage | [Configuration/records](docs/DETAILED_DESIGN.md#configuration-and-records) | [config](nnfx_practice/config.py), [access](nnfx_practice/preflight.py), [notebook](nnfx_practice/notebook.py) | [bindings](tests/test_m01.py), [access](tests/test_m04.py) |
 | Candles and strategies | [Calculation contract](docs/ARCHITECTURE.md#candle-and-signal-inputs) | [candles](nnfx_practice/candles.py), [strategy](nnfx_practice/strategy.py) | [selected strategy](tests/test_m03_selected.py), [anchored history](tests/test_python03.py), [C2 entries](tests/test_c2.py), [Vector/Eye replays](tests/check_vector_eye_hilbert.py) |
-| Broker reconciliation | [Snapshot import](docs/DETAILED_DESIGN.md#reconciliation-procedure) · [repeated transactions](docs/DETAILED_DESIGN.md#repeated-transaction-policy) | [reconciliation](nnfx_practice/reconciliation.py), **[transaction comparison](nnfx_practice/transaction_records.py)** | [snapshot reconciliation](tests/test_m02.py), **[transaction variants](tests/test_transaction_import.py)** |
+| Broker reconciliation | [Snapshot import](docs/DETAILED_DESIGN.md#reconciliation-procedure) · [repeated transactions](docs/DETAILED_DESIGN.md#repeated-transaction-policy) | [broker](nnfx_practice/broker.py), [reconciliation](nnfx_practice/reconciliation.py), **[transaction comparison](nnfx_practice/transaction_records.py)** | [reads and reconciliation](tests/test_m02.py), **[transaction variants](tests/test_transaction_import.py)** |
 | Open-trade management | [Management rules](PROJECT_BRIEF.md#manage-open-trades) | [manage_open](nnfx_practice/manage_open.py) | [management checks](tests/test_m05.py) |
 | Sizing and entry | [Sizing/protection](docs/DETAILED_DESIGN.md#sizing-and-two-leg-entry) | [sizing](nnfx_practice/sizing.py), [entry](nnfx_practice/entry.py) | [entry checks](tests/test_m06.py) |
 | Master and disposition | [State rules](docs/DETAILED_DESIGN.md#state-rules) | [master](nnfx_practice/master.py), [disposition](nnfx_practice/disposition.py) | [run and disposition](tests/test_m07.py) |
-| Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
+| Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) / [connection pacing](docs/ARCHITECTURE.md#runtime-and-deployment) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
 | Ledger and dashboard | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), **[dashboard](nnfx_practice/dashboard.py)** | **[dashboard views](tests/test_m08.py)**, [ledger checks](tests/test_m02.py) |
 | Host and releases | [Operations](docs/OPERATIONS.md) | [host](nnfx_practice/host.py), [practice upgrade](deploy/single_practice_mode.py), [backup](deploy/nnfx-backup) | [host fixtures](tests/test_m09.py), [upgrade](tests/test_single_practice_deployment.py), [backup and restore](tests/test_practice_backup.py) |
 | Independent experiments | [Python 02](docs/PYTHON_02.md) / [03](docs/PYTHON_03.md) / [04](docs/PYTHON_04.md) / [05](docs/PYTHON_05.md) | Installers [02](deploy/add_python02.py), [03](deploy/add_python03.py), [04](deploy/add_python04.py), [05](deploy/add_python05.py) · [04/05 initialization](deploy/initialize_python04_05.py) | Setup [02](tests/test_python02_deployment.py), [03](tests/test_python03_deployment.py), [04](tests/test_python04_deployment.py), [05](tests/test_python05.py) |
@@ -59,8 +59,9 @@ configuration root. Repeat setup when a new evidence directory is needed.
    # uv pip install --python "$NNFX_PYTHON" -r pyproject.toml
    ```
 
-2. **Offline suite.** Run discovery against temporary notebooks.
-   All offline unittest commands below finish with `OK` on success.
+2. **Offline suite.** Run discovery against temporary notebooks. For a fresh worktree,
+   copy the [legacy helper](docs/PYTHON_04.md#verification) from the existing checkout to the
+   same relative path for two history tests. All offline unittest commands finish with `OK` on success.
 
    ```sh
    "$NNFX_PYTHON" -m unittest discover -v

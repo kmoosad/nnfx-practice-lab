@@ -3,6 +3,7 @@
 from copy import deepcopy
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
+import fcntl
 from hashlib import sha256
 import json
 import os
@@ -12,7 +13,7 @@ import subprocess
 from unittest.mock import Mock, patch
 
 from nnfx_practice import qualification as q, qualification_review as review
-from nnfx_practice.broker import PracticeBroker
+from nnfx_practice.broker import BrokerError, HTTPReply, PracticeBroker
 from nnfx_practice.config import ConfigurationError
 from nnfx_practice.control import maintenance
 from nnfx_practice.host import SystemdService
@@ -60,6 +61,103 @@ class AutomaticCase(integration.PermitCase):
 
     def next_day(self):
         self.clock.advance(86400)
+
+
+class ConnectionChecks(AutomaticCase):
+    def setUp(self):
+        super().setUp()
+        self.initialize()
+        self.world.calls.clear()
+        self.connection = self.native(None)
+        self.connection.sock = None
+        self.connection.connect.side_effect = lambda: setattr(self.connection, 'sock', Mock())
+        self.enterContext(patch.object(self, 'native', return_value=self.connection))
+
+    def test_connection_needs_a_claim_and_a_permit_still_valid_after_waiting(self):
+        permit = self.permit()
+        with PracticeBroker(self.bound, qualification=permit) as broker:
+            with self.assertRaisesRegex(ConfigurationError, 'session claim'):
+                broker.account()
+            self.claim(permit)
+            with patch.object(q, 'sleep', side_effect=lambda _: self.plan_path.write_text('{}')), \
+                    self.assertRaisesRegex(ConfigurationError, 'revoked'):
+                broker.change_trade('42')
+        self.connection.connect.assert_not_called()
+        self.connection.request.assert_not_called()
+
+    def test_new_connections_share_a_lock_but_reused_requests_run_freely(self):
+        directory = self.root / 'var/qualification'
+        waits = []
+
+        def check_lock(held):
+            fd = os.open(directory, os.O_DIRECTORY)
+            try:
+                if held:
+                    with self.assertRaises(BlockingIOError):
+                        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                else:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
+
+        def wait(seconds):
+            self.assertTrue(list((directory / 'controller-a').glob('*.claim')))
+            check_lock(True)
+            waits.append(seconds)
+
+        def connect():
+            check_lock(False)
+            self.connection.sock = Mock()
+
+        def disconnect_once(call):
+            if len(self.world.calls) == 2:
+                self.connection.sock = None
+
+        self.connection.connect.side_effect = connect
+        self.world.on_call = disconnect_once
+        with patch.object(q, 'sleep', side_effect=wait):
+            self.scheduled()
+        self.assertEqual(self.connection.connect.call_count, 2)
+        self.assertEqual(waits, [0.55, 0.55])
+        self.assertGreater(len(self.world.calls), 28)
+        self.assertEqual(self.db.execute('SELECT status FROM runs').fetchone()[0], 'completed')
+
+    def test_busy_connection_lock_times_out_without_a_request_or_replay(self):
+        directory = self.root / 'var/qualification'
+        directory.mkdir()
+        fd = os.open(directory, os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX)
+            with patch.object(q, 'monotonic', side_effect=self.clock.monotonic), \
+                    patch.object(q, 'sleep', side_effect=self.clock.advance), \
+                    self.assertLogs(q.__name__, level='ERROR') as logs, self.assertRaises(BrokerError):
+                self.scheduled()
+            self.assertIn('no request sent', logs.output[0])
+        finally:
+            os.close(fd)
+        self.assertAlmostEqual(self.clock.elapsed, 5, delta=0.1)
+        self.connection.connect.assert_not_called()
+        self.connection.request.assert_not_called()
+        self.assertEqual(self.db.execute('SELECT status FROM runs').fetchone()[0], 'failed')
+        with self.assertRaisesRegex(ConfigurationError, 'already attempted'):
+            self.claim(self.permit())
+
+    def test_first_read_401_records_context_and_blocks_all_further_work(self):
+        self.world.on_call = lambda call: HTTPReply(401, {'errorMessage': 'private response'}, '123456789')
+        with self.assertRaisesRegex(BrokerError, 'HTTP 401') as caught:
+            self.scheduled()
+        self.assertEqual(caught.exception.status, 401)
+        self.assertEqual([c.method for c in self.world.calls], ['GET'])
+        run = self.db.execute('SELECT * FROM runs').fetchone()
+        self.assertEqual(run['status'], 'failed')
+        self.assertIsNone(run['sizing_balance'])
+        self.assertEqual(run['refresh_error'], 'Broker GET returned HTTP 401 (account details, RequestID 123456789)')
+        self.assertEqual(dict(self.db.execute('SELECT stage, status FROM stages')),
+                         {'manage_open': 'failed', 'manage_new': 'blocked'})
+        self.assertEqual(self.db.execute('SELECT count(*) FROM broker_attempts').fetchone()[0], 0)
+        path = self.root / 'var/qualification/controller-a' / (self.run_id + '.jsonl')
+        retained = json.loads(path.read_text())
+        self.assertEqual((retained['path'], retained['http_status'], retained['request_id']), ('/', 401, '123456789'))
 
 
 class AutomaticChecks(AutomaticCase):

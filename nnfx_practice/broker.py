@@ -64,12 +64,13 @@ class HTTPReply:
 
 
 class _PracticeTransport:
-    def __init__(self, connection, connect_timeout, read_timeout, *, mutation_guard=None):
+    def __init__(self, connection, connect_timeout, read_timeout, *, mutation_guard=None, before_connect=None):
         self._token = connection.token
         self._account_path = f"/v3/accounts/{connection.account_id}"
         self._connection = HTTPSConnection(PRACTICE_HOST, timeout=connect_timeout)
         self._read_timeout = read_timeout
         self._mutation_guard = mutation_guard
+        self._before_connect = before_connect
 
     def close(self):
         self._connection.close()
@@ -90,6 +91,8 @@ class _PracticeTransport:
         conn = self._connection
         try:
             if conn.sock is None:
+                if self._before_connect is not None:
+                    self._before_connect()
                 conn.connect()
             conn.sock.settimeout(self._read_timeout)
             if body is None:
@@ -164,7 +167,8 @@ class PracticeBroker:
         self._owns_transport = transport is None
         self._transport = (
             _PracticeTransport(binding.connection, connect_timeout, read_timeout,
-                               mutation_guard=qualification.guard if qualification is not None else None)
+                               mutation_guard=qualification.guard if qualification is not None else None,
+                               before_connect=qualification.before_connect if qualification is not None else None)
             if transport is None else transport
         )
 
@@ -198,19 +202,23 @@ class PracticeBroker:
     def _get(self, path="", **query):
         relative = path + ("?" + urlencode(query) if query else "")
         target = f"/v3/accounts/{self.binding.connection.account_id}{relative}"
+        endpoint = redact(path, self.private_values) if path else "account details"
         started = self.now()
         try:
             reply = self._transport.request("GET", target)
         except (BrokerError, HTTPException, OSError):
             failed = Read(started, self.now(), None, None,
                           relative or "/", {}, self.private_values)
-            raise BrokerError("Broker connection or read failed", evidence=failed.evidence()) from None
+            raise BrokerError(f"Broker connection or read failed ({endpoint})", evidence=failed.evidence()) from None
         body = reply.body if isinstance(reply.body, dict) else {}
         request_id = redact(reply.request_id, self.private_values)
         read = Read(started, self.now(), reply.status, request_id,
                     relative or "/", body, self.private_values)
         if not 200 <= reply.status < 300:
-            raise BrokerError(f"Broker GET returned HTTP {reply.status}",
+            # Keep response bodies, arbitrary header text and query parameters out of run summaries.
+            if isinstance(request_id, str) and _ID.fullmatch(request_id):
+                endpoint += f", RequestID {request_id}"
+            raise BrokerError(f"Broker GET returned HTTP {reply.status} ({endpoint})",
                               evidence=read.evidence(), status=reply.status)
         if not isinstance(reply.body, dict):
             raise BrokerError("Broker response is not a JSON object", evidence=read.evidence())

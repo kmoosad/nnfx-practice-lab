@@ -107,6 +107,17 @@ class BrokerReads(NotebookCase):
             broker.trade("10/close")
         scripted.assert_consumed()
 
+    def test_http_failure_names_history_endpoint_without_query_or_untrusted_header(self):
+        for request_id in (None, ACCOUNT, TOKEN, "123\nmessage", "9" * 100):
+            scripted = ScriptedTransport(
+                (Call("GET", ROOT + "/transactions/sinceid?id=100"), reply({"message": TOKEN}, 401, request_id)))
+            broker = PracticeBroker(self.binding(), transport=scripted, now=self.clock.now)
+            with self.subTest(request_id=request_id):
+                with self.assertRaises(BrokerError) as failure:
+                    list(broker.history("100", "101"))
+                self.assertEqual(str(failure.exception), "Broker GET returned HTTP 401 (/transactions/sinceid)")
+                scripted.assert_consumed()
+
     def test_a12_connection_reuse_timeouts_redirects_and_private_errors(self):
         bound = self.binding()
         conn = Mock()

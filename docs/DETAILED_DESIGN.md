@@ -10,7 +10,9 @@ Public `config.toml` binds controller/notebook IDs, name, strategy version and
 connection key. Owner-only `.env` supplies one `PRACTICE_TOKEN` for the entire registry.
 Reject account-specific tokens. Prefix ACCOUNT_ID, HOME_CURRENCY and LOOKBACK_CANDLES
 per controller. Pin requests to api-fxpractice.oanda.com and the bound account.
-Exclude credentials and headers from evidence.
+Exclude credentials and raw headers from evidence. For HTTP errors on GETs, the
+error summary includes the endpoint without account prefix or query and the
+RequestID if it contains only 1–32 digits after redaction.
 
 Freeze research/source, conversion/dependency hashes, parameters, output/rule IDs,
 numeric semantics, qualified count/history and evidence references in the manifest.

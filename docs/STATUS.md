@@ -1,14 +1,15 @@
 # Project status
 
-Handoff reviewed 16 December 2026 (Melbourne).
+Handoff reviewed 25 December 2026 (Melbourne).
 
 ## Current handoff
 
-- [Python 04 and 05 recorded Q0](PYTHON_04.md#initialization-before-the-first-dispatch)
-  at 00:04 Melbourne on 16 December. Both setup timers are disabled. All five weekday timers
-  are enabled for 08:50. Verify the first runs of 04 and 05. Never replay installation or setup.
-- [Protected token updated](SHARED_TOKEN.md#protected-token-on-15-december-2026) after Python 01–03
-  received HTTP 401 on 15 December. Review the next scheduled runs after 08:50 Melbourne on 16 December.
+- Python 01, 04 and 05 failed reconciliation with HTTP 401 on
+  [25 December at 08:50 Melbourne](PRACTICE_RUNS_2026-12-25.md). Python 02 and 03 completed.
+  Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
+  Preserve the failed runs and claims.
+- [Connection pacing and diagnostics](PRACTICE_RUNS_2026-12-25.md#branch-verification) passed offline
+  checks only. Deployment needs a review covering all five controllers. Never replay setup or dispatch.
 - Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
 - Compare Python 02 and 03's first scheduled runs (due 1 December at 08:50 Melbourne) with setup
   using saved history. The 2 December journal check verified figures only. Preserve gaps without
@@ -18,6 +19,11 @@ Handoff reviewed 16 December 2026 (Melbourne).
   Preserve Q0, claims and failures. A journal check for the warning is pending.
 
 ## Checkout and deployment
+
+After the [token update](SHARED_TOKEN.md#protected-token-on-15-december-2026) and
+[Python 04 and 05 setup](PYTHON_04.md#initialization-before-the-first-dispatch), all five
+[completed the runs scheduled for 08:50 Melbourne on 16 December](PRACTICE_RUNS_2026-12-25.md#scheduled-runs).
+Both one-time setup timers were disabled after initialization.
 
 On 16 December the [dashboard deployment](/var/lib/nnfx-dashboard-deploy/20261216T122820015584.json)
 installed only the controller template from `be417f6`. All five “Previous run history” lists

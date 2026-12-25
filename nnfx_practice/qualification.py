@@ -6,6 +6,7 @@ qualification spellings and authority records remain compatible; no ordinary mod
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+import fcntl
 from hashlib import sha256
 import json
 import logging
@@ -16,6 +17,7 @@ import pwd
 import re
 import stat
 import subprocess
+from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 from .broker import PRACTICE_HOST, PracticeBroker, broker_id, instrument, money
@@ -355,6 +357,28 @@ def validate_evidence(plan, documents):
             _fail('automatic schedule requires observed dual-timer maintenance evidence')
 
 
+def _pace_connection():
+    """Space new HTTPS connections across the independent service processes."""
+    # All dispatches share this directory. Lock only during the local delay,
+    # never through DNS, TLS, requests or replies. There is no timestamp to reset.
+    fd = os.open(DATA_ROOT / 'var/qualification', os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        deadline = monotonic() + 5
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise TimeoutError('Controller connection lock is busy') from None
+                sleep(min(0.05, remaining))
+        # OANDA allows two new connections per second. Leave a little headroom.
+        sleep(0.55)
+    finally:
+        os.close(fd)
+
+
 @dataclass
 class QualificationPermit:
     binding: object = field(repr=False)
@@ -381,6 +405,17 @@ class QualificationPermit:
         if (self._verification is not _VERIFIED or binding != self.binding or os.getpid() != self.pid
                 or sha256(sealed_bytes(self.path)).hexdigest() != self.digest):
             _fail('permit binding/process changed or plan was revoked')
+
+    def before_connect(self):
+        if self.operation == 'run':
+            if not self.claimed:
+                _fail('dispatch requires a session claim before connecting')
+            try:
+                _pace_connection()
+            except OSError:
+                logging.getLogger(__name__).error('Cannot pace controller connection, no request sent')
+                raise
+            self.check(self.binding)
 
     def guard(self, method, path, payload):
         self.check(self.binding)

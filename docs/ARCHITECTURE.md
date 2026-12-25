@@ -8,21 +8,20 @@ Design and plan reviews completed 16 November 2026.
 Use one Python master process per controller, calling Manage Open Trades and
 Manage New Trades sequentially. A child is a recorded stage, not another worker.
 The master owns its run identity, binding, broker client and notebook connection.
-Independent accounts may run concurrently, each with one SQLite notebook and
-one systemd service instance. Avoid queues, a reconciliation daemon and research
-framework dependencies.
+Independent accounts can run concurrently with separate SQLite notebooks and systemd
+services. Avoid queues, a reconciliation daemon and research framework dependencies.
 
 The target is Ubuntu `thinkbook-server`: a private Python environment, per-controller
 oneshot service/timer templates and a separate Flask/Jinja/Waitress dashboard.
-The timer owns the brief's New York schedule, DST and missed-launch behaviour;
-[operations](OPERATIONS.md#installed-layout-and-scheduling) owns exact host settings,
-permissions, maintenance and deployment procedures. Clock, dispatch and wakefulness
-need observations, not assumptions from unit files.
+The timer owns the New York schedule, DST and missed launches. [Operations](OPERATIONS.md#installed-layout-and-scheduling)
+owns host settings, permissions, maintenance and deployment. Observe clock, dispatch and wakefulness.
 
-Use a small HTTPS client with connection reuse and bounded timeouts. The
-[design](DETAILED_DESIGN.md#configuration-and-records) owns account pinning and durable
-records. Qualify read traffic against broker limits; measured duration informs
-schedule review without implicitly changing timing.
+Reuse HTTPS connections with bounded timeouts. After claiming the date, scheduled processes
+pace new connections across accounts for [OANDA’s two-per-second limit](https://developer.oanda.com/rest-live-v20/development-guide/).
+Each holds an exclusive lock on `var/qualification` for 550 ms and releases it before connecting.
+Allow five seconds to acquire the lock. Keep requests on established connections independent.
+Qualify traffic against broker limits. Timing observations inform schedule review only.
+[Design](DETAILED_DESIGN.md#configuration-and-records) owns account pinning and durable records.
 
 ## Numbered workflow
 
