@@ -188,7 +188,7 @@ qualified trading upgrades or allowlist expansion require separate administrator
 
 The installed helper's activity/job checks cover `practice-a` only. This is a
 conservative dashboard-deployment policy; its expansion was dropped by the owner
-on 28 November. Keep the installed helper and its permissions unchanged.
+on 28 November. Preserve this scope and the existing dashboard sudo grant during the retirement upgrade.
 
 ## Controller releases
 

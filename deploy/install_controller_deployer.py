@@ -28,10 +28,16 @@ SUPPORT = ('deploy/retire_controller.py', 'deploy/controller_deploy.py', 'deploy
            'deploy/nnfx-practice-qualification@.timer', 'deploy/nnfx-practice-dashboard.service')
 
 
-def build(output):
+RETIREMENT = ('deploy/install_retirement.py', 'deploy/backup_usb.py', 'deploy/practice_backup.py',
+              'deploy/nnfx-backup', 'deploy/nnfx-practice-backup')
+
+
+def build(output, *, retirement=False):
     root = Path(__file__).resolve().parents[1]
     # Freeze imports. Nothing in the request can extend the trusted package.
     names = list(SUPPORT)
+    if retirement:
+        names.extend(RETIREMENT)
     for package in ('nnfx_practice', 'strategies'):
         names.extend(str(p.relative_to(root)) for p in (root / package).rglob('*')
                      if p.is_file() and p.suffix in ('.py', '.json', '.sql', '.css', '.html'))
@@ -129,6 +135,12 @@ def install():
                 temporary.unlink(missing_ok=True)
 
     print('Staged supervisor: ' + str(candidate), flush=True)
+    if (candidate / 'deploy/install_retirement.py').is_file():
+        sys.path.insert(0, str(candidate))
+        from deploy.install_retirement import upgrade
+        upgrade(candidate, previous, publish)
+        print('Retirement installation verified. Prior supervisor and dashboard retained for recovery.')
+        return
     verify(candidate, publish)
     if HELPER.read_bytes() != launcher(candidate.name):
         raise ValueError('Supervisor was not activated')
@@ -141,4 +153,6 @@ if __name__ == '__main__':
     else:
         parser = argparse.ArgumentParser(description=__doc__)
         parser.add_argument('--build', type=Path, required=True, help='new private installer archive')
-        build(parser.parse_args().build)
+        parser.add_argument('--retirement', action='store_true', help='include the one-time host retirement migration')
+        args = parser.parse_args()
+        build(args.build, retirement=args.retirement)

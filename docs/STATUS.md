@@ -1,10 +1,10 @@
 # Project status
 
-Handoff reviewed 25 December 2026 (Melbourne).
+Handoff reviewed 26 December 2026 (Melbourne).
 
 ## Current handoff
 
-- [Controller retirement](#controller-retirement) is built on its branch. Administrator installation is pending.
+- [Controller retirement](#controller-retirement) is on main. Administrator installation is pending.
 - Python 01, 04 and 05 failed reconciliation with HTTP 401 on
   [25 December at 08:50 Melbourne](PRACTICE_RUNS_2026-12-25.md). Python 02 and 03 completed.
   Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
@@ -21,7 +21,7 @@ Handoff reviewed 25 December 2026 (Melbourne).
 
 ## Controller retirement
 
-The [feature and recovery procedure](CONTROLLER_RETIREMENT.md) are on `controller-retirement`.
+The [feature and recovery procedure](CONTROLLER_RETIREMENT.md) reached main in `7ef7181`.
 [The 723 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/final-suite.log)
 cover manual and protective fills, retained history after account reuse, interrupted
 retirement, mixed deployments and isolated recovery. [Chromium](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/browser.log)
@@ -31,7 +31,13 @@ matched the source. [Unit verification](/mnt/nnfx-ssd/data/development/data/nnfx
 and a [temporary user watcher](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/watch.log)
 checked unit definitions and synthetic marker delivery only. The installed system service,
 privilege separation, reboot and actual OANDA agreement remain unverified.
-No operating schedules, grants, plans or accounts changed.
+On 26 December the [installed helper](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/preflight.log)
+verified all five controllers and the [backup](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/recovery.log)
+passed USB read-back. [727 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/suite.log)
+passed, including simulated installation and viewer rollback. The [installer checksum](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/SHA256SUMS)
+matched two builds. The [one-time installation](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host)
+requires administrator privileges beyond the three existing commands. No operating schedules,
+grants, plans or accounts changed.
 
 ## Controller deployment review
 

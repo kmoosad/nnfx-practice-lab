@@ -184,44 +184,32 @@ The new notebook starts at zero P/L and imports only after its opening cursor.
 
 ## Installation and recovery
 
-This is a separate administrator change. Existing release grants cannot install the new
-privileges. Do not use an operating account as a test. Rehearse under synthetic identities
-with isolated paths and timers first. Use the [supervisor upgrade](CONTROLLER_DEPLOYMENT.md)
-as the source of the frozen administrator package. Preserve every original plan, approved
-binding, schedule, notebook, Q0, claim, deployed file digest and rollback receipt.
+Use the [one-time administrator installation](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host).
+Existing release grants cannot install these privileges. Preserve the original plans,
+bindings, schedules, notebooks, Q0, claims and recovery evidence.
 
-1. Under deployment and notebook exclusion, stage the reviewed writer, dashboard and
-   [supervisor](../deploy/controller_deploy.py) together. Update both installed code copies,
-   matching control evidence, current plan hashes and dashboard pins. Review the updated
-   [service sandbox](../deploy/nnfx-practice-dashboard.service), [health probes](../deploy/dashboard_deploy.py) and dashboard deployers’ new ability to request disable.
-   Recheck independent schedules and all five existing bindings before restoring eligible timers.
-2. Point `/usr/local/lib/nnfx-retirement` at the verified, root-only supervisor release.
-   The [helper](../deploy/retire_controller.py) imports from this fixed tree. Never run a
-   checkout or the trading environment as root. Install [tmpfiles](../deploy/nnfx-practice-disable.conf)
-   under `/etc/tmpfiles.d/` and apply that file. Install the [path](../deploy/nnfx-practice-disable@.path)
-   and [oneshot](../deploy/nnfx-practice-disable@.service) templates under `/etc/systemd/system/`.
-   Reload the manager. The request directory belongs to `nnfx-view` with mode 0700.
-3. Create `/etc/nnfx-practice/retirement` as `root:nnfx-read` mode 0750. Verify the writer can
-   list and read protected plans. Run this as administrator for each controller to rebuild
-   public status from the plan and finish interrupted revocation.
+The administrator reviews the [viewer restrictions](../deploy/nnfx-practice-dashboard.service)
+and [deployment allowlist](../deploy/dashboard_deploy.py). Viewer deployers can request Disable.
+The [helper](../deploy/retire_controller.py) and updated backup reader run from the verified
+root-only release at `/usr/local/lib/nnfx-retirement`. [Tmpfiles](../deploy/nnfx-practice-disable.conf)
+creates the viewer's request directory with mode 0700 on boot. Each registered controller
+needs an enabled [path](../deploy/nnfx-practice-disable@.path) and its fixed
+[service](../deploy/nnfx-practice-disable@.service). Check the writer can enumerate protected
+plans. The viewer sees only summaries in `/etc/nnfx-practice/retirement` (root:nnfx-read 0750).
+The [finalisation wrapper](../deploy/nnfx-practice-finalise) is root-owned mode 0755.
+The only added sudo rule is validated with `visudo` and installed mode 0440.
 
-   ```sh
-   /usr/bin/python3 -ISB /usr/local/lib/nnfx-retirement/deploy/retire_controller.py sync "$controller_id"
-   ```
+```text
+codexdev ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/nnfx-practice-finalise ""
+```
 
-   Enable and start `nnfx-practice-disable@<controller_id>.path` for provisioned controllers.
-   Check the fixed marker path, service instance, timer target and boot persistence.
-4. Install the [no-argument wrapper](../deploy/nnfx-practice-finalise) root-owned mode 0755
-   at `/usr/local/sbin/nnfx-practice-finalise`. Review and validate the only additional
-   sudoers entry with `visudo` before installing it mode 0440.
+After provisioning another experiment, enable its path unit, publish status and restart
+the dashboard. Receipt transitions do not need restarts. As administrator, rebuild public
+status from the sealed plan or complete an interrupted revocation with this command.
 
-   ```text
-   codexdev ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/nnfx-practice-finalise ""
-   ```
-
-5. Verify the viewer cannot access private settings, plans, commands or the broker. Check
-   all three pages and prior deep links before exposing Disable. Restart the dashboard
-   after adding a registry row. Receipt transitions alone do not require a restart.
+```sh
+/usr/bin/python3 -ISB /usr/local/lib/nnfx-retirement/deploy/retire_controller.py sync "$controller_id"
+```
 
 If disable is unconfirmed, inspect the marker, watcher, protected plan and timer. A failed
 lock consumes the request without interrupting the controller. An enabled original plan

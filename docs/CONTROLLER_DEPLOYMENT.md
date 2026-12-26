@@ -41,6 +41,48 @@ It switches the launcher atomically while holding the deployment and notebook lo
 The previous launcher is retained beside the new supervisor. The upgrade preserves the
 existing sudo policy, operating code and schedules. A controller release is a separate step.
 
+## Install retirement on the five-controller host
+
+Use the [one-time migration](../deploy/install_retirement.py) for the verified 25 December
+installation. This includes the new supervisor. An ordinary supervisor upgrade or a separate
+dashboard push cannot install the host components. Preserve a verified
+[recovery archive](OPERATIONS.md#on-demand-usb-backup) and work outside the dispatch window.
+Keep other deployment sessions closed. Build from the reviewed checkout on the SSD.
+
+```sh
+"$NNFX_PYTHON" -m unittest -v tests.test_controller_deploy tests.test_retirement_install
+"$NNFX_PYTHON" deploy/install_controller_deployer.py --retirement --build "$evidence/retirement.pyz"
+sha256sum "$evidence/retirement.pyz"
+```
+
+The administrator checks the [permission changes](CONTROLLER_RETIREMENT.md#installation-and-recovery)
+and uses a private copy as above. In a root shell, set `archive` to the absolute SSD path
+and `expected` to the independently reviewed SHA-256. Run once.
+
+```sh
+(
+  set -eu
+  dir=$(mktemp -d /root/nnfx-retirement.XXXXXXXX)
+  cd "$dir"
+  runuser -u codexdev -- cat "$archive" > install.pyz
+  echo "$expected  install.pyz" | sha256sum -c -
+  env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LC_ALL=C /usr/bin/python3 -ISB "$dir/install.pyz"
+)
+```
+
+The installer checks the launcher, current dashboard, service pins, reader access and five
+enabled timers. It stages the full viewer, then uses the installed controller supervisor
+to update source, wheel and evidence under exclusion. The new supervisor checks installed
+bindings, history and synthetic host controls before publishing the remaining changes.
+The marker directory stays read-only to the viewer until page checks and timer comparisons pass.
+
+Verify the five waiting path units, the five unchanged next launches, all five controller
+cards and notebook links, and the empty Archive. Do not click Disable to test production.
+A failed controller update follows [recovery](#recovery). A later activation failure attempts
+to restore the former viewer, helper commands, units and grants while retaining the verified
+controller update. Preserve output, staged release, previous files and receipts. Inspect actual
+state as administrator before recovery, especially after interruption. Never rerun blindly.
+
 ## Deploy an approved release
 
 Use the exact reviewed sources. For an update to the broker and qualification modules, use
