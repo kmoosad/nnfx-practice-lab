@@ -70,7 +70,7 @@ owns what proof may resolve an issue. Dashboard controls cannot perform maintena
 After the day's controllers finish, run `./deploy/nnfx-backup` from the checkout. With the
 operator grant installed, `codexdev` uses sudo to run the [helper](../deploy/nnfx-practice-backup)
 as root. Its grant permits only `/usr/local/sbin/nnfx-practice-backup ""`.
-It runs the protected release in `/opt/nnfx-practice-backup` with a clean environment.
+It runs the protected reader under `/usr/local/lib/nnfx-retirement` with a clean environment.
 Keep deployments and manual maintenance idle during capture.
 The command checks service activity and pending jobs and defers during the weekday
 16:35–17:10 New York maintenance exclusion. It holds all notebook locks while taking

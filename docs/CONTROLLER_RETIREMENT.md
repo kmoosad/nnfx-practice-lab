@@ -184,8 +184,8 @@ The new notebook starts at zero P/L and imports only after its opening cursor.
 
 ## Installation and recovery
 
-Use the [one-time administrator installation](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host).
-Existing release grants cannot install these privileges. Preserve the original plans,
+The [one-time administrator installation](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host)
+[completed on 27 December](STATUS.md#controller-retirement). Do not repeat it. Preserve the original plans,
 bindings, schedules, notebooks, Q0, claims and recovery evidence.
 
 The administrator reviews the [viewer restrictions](../deploy/nnfx-practice-dashboard.service)

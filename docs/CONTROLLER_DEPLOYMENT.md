@@ -43,8 +43,9 @@ existing sudo policy, operating code and schedules. A controller release is a se
 
 ## Install retirement on the five-controller host
 
-Use the [one-time migration](../deploy/install_retirement.py) for the verified 25 December
-installation. This includes the new supervisor. An ordinary supervisor upgrade or a separate
+The [one-time migration](../deploy/install_retirement.py) was [completed on 27 December](STATUS.md#controller-retirement).
+**Do not rerun it.** The procedure below records the upgrade from the 25 December installation.
+It includes the new supervisor. An ordinary supervisor upgrade or a separate
 dashboard push cannot install the host components. Preserve a verified
 [recovery archive](OPERATIONS.md#on-demand-usb-backup) and work outside the dispatch window.
 Keep other deployment sessions closed. Build from the reviewed checkout on the SSD.

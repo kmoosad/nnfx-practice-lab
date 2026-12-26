@@ -135,8 +135,10 @@ on the practice USB destination. [Setup, archive contents and manual restore](do
 
 ## Dashboard access
 
-Connect through Tailscale to the [practice Controllers page](https://thinkbook-server.tail57730c.ts.net:8443/controllers)
-or [Python 01 journal](https://thinkbook-server.tail57730c.ts.net:8443/notebooks/notebook-a).
+Connect through Tailscale to [Controller](https://thinkbook-server.tail57730c.ts.net:8443/controllers),
+[Notebooks](https://thinkbook-server.tail57730c.ts.net:8443/notebooks),
+[Archive](https://thinkbook-server.tail57730c.ts.net:8443/archive)
+or the [Python 01 journal](https://thinkbook-server.tail57730c.ts.net:8443/notebooks/notebook-a).
 The [indicator lab](https://thinkbook-server.tail57730c.ts.net/) has its own root.
 Recorded setup forwards HTTPS 8443 to practice port 8879 and HTTPS 443 to lab
 port 8878; trusted-LAN practice access is [port 8879](http://192.168.51.10:8879/controllers).

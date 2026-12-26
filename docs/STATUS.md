@@ -1,10 +1,10 @@
 # Project status
 
-Handoff reviewed 26 December 2026 (Melbourne).
+Handoff reviewed 27 December 2026 (Melbourne).
 
 ## Current handoff
 
-- [Controller retirement](#controller-retirement) is on main. Administrator installation is pending.
+- [Controller retirement](#controller-retirement) is installed. All five schedules are unchanged.
 - Python 01, 04 and 05 failed reconciliation with HTTP 401 on
   [25 December at 08:50 Melbourne](PRACTICE_RUNS_2026-12-25.md). Python 02 and 03 completed.
   Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
@@ -21,23 +21,29 @@ Handoff reviewed 26 December 2026 (Melbourne).
 
 ## Controller retirement
 
-The [feature and recovery procedure](CONTROLLER_RETIREMENT.md) reached main in `7ef7181`.
-[The 723 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/final-suite.log)
-cover manual and protective fills, retained history after account reuse, interrupted
-retirement, mixed deployments and isolated recovery. [Chromium](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/browser.log)
-exercised the dialog, clipboard fallback and archive links at 320–1440 px.
-The [wheel and frozen supervisor](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/package.log)
-matched the source. [Unit verification](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/units.log)
-and a [temporary user watcher](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/watch.log)
-checked unit definitions and synthetic marker delivery only. The installed system service,
-privilege separation, reboot and actual OANDA agreement remain unverified.
-On 26 December the [installed helper](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/preflight.log)
-verified all five controllers and the [backup](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/recovery.log)
-passed USB read-back. [727 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/suite.log)
-passed, including simulated installation and viewer rollback. The [installer checksum](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/SHA256SUMS)
-matched two builds. The [one-time installation](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host)
-requires administrator privileges beyond the three existing commands. No operating schedules,
-grants, plans or accounts changed.
+The administrator installed [retirement](CONTROLLER_RETIREMENT.md) from `7ef7181` with the
+[one-time installer](CONTROLLER_DEPLOYMENT.md#install-retirement-on-the-five-controller-host)
+from `7cd3aca`. The dashboard started at 08:15 Melbourne on 27 December. The administrator
+reported successful native checks and history preservation. Protected receipts require
+administrator access. Do not repeat installation.
+
+The [supervisor preflight](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/verified-preflight.log)
+passed for all five controllers. [Host checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/post-install.log)
+verified both runtime copies, the dashboard release, restrictions and five enabled watchers.
+The five timers retained their [original next launch](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/live-check.log)
+of 08:50 Melbourne on 29 December. [Package and HTTPS checks](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/all-live-links.log)
+verified 85 installed files against the wheel record, navigation, five journals, all 71 previous run links and the
+empty Archive. HTTPS used the server’s Tailscale address with certificate checks. MagicDNS
+returned that address but the host’s default resolver did not. Both [before](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/recovery.log)
+and [after](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/post-install-backup.log)
+backups passed USB read-back.
+
+[727 passing offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/release/suite.log)
+covered manual and protective fills, retained history after reuse, interrupted retirement,
+mixed deployments and installer rollback. [Chromium](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/browser.log)
+exercised confirmation, clipboard fallback and archive links at 320–1440 px on fixtures.
+Deployment verification did not retire or dispatch a controller. It did not test reboot,
+manual finalisation against OANDA or reuse of an operating account.
 
 ## Controller deployment review
 
