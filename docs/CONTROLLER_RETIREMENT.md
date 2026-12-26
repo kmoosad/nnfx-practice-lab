@@ -3,21 +3,40 @@
 The [brief](../PROJECT_BRIEF.md#notebook-and-practice-dashboard) defines the owner’s decision.
 [Status](STATUS.md#controller-retirement) distinguishes offline verification from deployment.
 
-## Owner decisions
+## Archive a controller and its notebook
 
-1. You decide when to finish. Outside operating hours, with the controller idle,
-   choose **Disable permanently** on Controller. Anyone with demo dashboard access
-   can do this. No login, busy check or timing gate.
-2. Disable stops scheduling with zero OANDA calls. No automatic entries, exits, stop
-   changes or checks follow. Close trades at OANDA yourself. Broker orders can still fill.
-3. The [Codex prompt](#codex-prompt) reconciles, archives and releases in one step when
-   clear. Otherwise it reports blockers and keeps the account reserved. Repeat manually
-   after resolution. No resume, scheduled retry or second approval.
-4. Keep disabled experiments on **Controller** and **Notebooks** until finalisation
-   succeeds. Then move them to **Archive**, a third top-level menu item. One row per
-   experiment links to its trading journal and run history.
-5. You adjust the balance at OANDA after archiving. Future reuse follows reviewed setup
-   with a new controller, new notebook and the existing opening balance calculation.
+You archive the controller and notebook together as one experiment. **Disable is permanent.**
+Anyone with demo dashboard access can confirm it without a login. Wait until the controller
+is idle outside operating hours. The dashboard checks neither the time nor whether a run is active.
+
+1. Open the [dashboard](../README.md#dashboard-access) and select **Controller**. Choose
+   **Disable permanently** on the experiment’s card. Check the name, controller ID and
+   notebook ID. Confirm **Disable permanently** only if they match. Otherwise choose **Cancel**.
+2. Reload while **Pending**. Wait for **Disabled · awaiting reconciliation** on
+   **Controller** or **Notebooks**. If you see **Disable status unknown** or the request
+   stays pending, ask the administrator to [verify the stop](#installation-and-recovery) before continuing.
+3. At OANDA, select the matching practice account. Close any remaining trades and cancel
+   pending orders yourself. Disable stops scheduled entries, exits and stop changes
+   without contacting OANDA. Existing orders can still fill. Wait for release before
+   resetting the practice balance.
+4. On either list, choose **Copy Codex prompt** for that experiment. On a Mac, if copying
+   fails, expand **Show Codex prompt**, select all the text in the box and press **⌘C**.
+   Send the full [prompt](#codex-prompt) in a Codex chat for `nnfx-practice-lab` on
+   `thinkbook-server`, even if there were no open trades. Codex reads OANDA records and
+   updates the notebook without placing or changing orders.
+5. If all checks pass, Codex archives the experiment and releases the account in one
+   step. **If blocked**, the experiment stays on both lists and the account remains reserved.
+   Resolve trades or orders at OANDA. Have missing fills, discrepancies or notebook issues
+   reviewed separately. Repeat the prompt after resolution. There is no automatic retry.
+6. Once Codex confirms release, open **Archive** in the top menu. The experiment now
+   appears here and leaves both active lists. Find it by name and IDs.
+   Check C1, C2, Exit and **Final trading P/L** after reconciliation. **Disabled** shows
+   the original disable date. Open **Trading journal** for the notebook and **Run history**
+   for the controller’s runs.
+
+For [account reuse](#account-reuse), adjust the balance manually at OANDA after release.
+Request the usual reviewed setup with a new controller and notebook. Keep the original
+files and registry entry intact.
 
 ## Architecture
 
@@ -57,19 +76,16 @@ Existing notebooks require protected plans. Keep the current SQLite schema.
 
 ### Dashboard action
 
-The [dashboard](../nnfx_practice/dashboard.py) opens notebooks read-only. Each active
-controller card has one action, with no typed confirmation.
+The [dashboard](../nnfx_practice/dashboard.py) opens notebooks read-only. The confirmation
+dialog shows the last saved update and needs no typing. Save the disable time without
+attributing it to a person.
 
-- Show **Disable permanently**. A confirm/cancel dialog names the notebook and controller
-  and explains that open trades become your responsibility. Display the last saved update
-  time. Retain the decision time without attributing it to a person.
 - Submit `POST /controllers/<controller_id>/disable` for a registry ID. Keep GETs observational. Use standard
   [cross-site request protection](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
   for the form. There is no new account or run validation on click.
-- Show **Pending** until the host confirms. If the outcome is unknown, say so. On success
-  show **Disabled · awaiting reconciliation** on both main lists with the disable time and
-  **Copy Codex prompt**. Keep selectable text available if copying fails. Retain
-  warnings, omit scheduled refresh reminders and require finalisation even when flat.
+- Follow the [operator steps](#archive-a-controller-and-its-notebook) for confirmation,
+  pending and unknown states. Show the disable time and prompt on both main lists.
+  Retain warnings and omit scheduled refresh reminders.
 
 ### Narrow host action
 
@@ -227,8 +243,6 @@ Only a separately authorised practice reconciliation establishes account agreeme
 
 ## Codex prompt
 
-The [dashboard template](../nnfx_practice/templates/prompt.html) fills the three identifiers.
-Use **Copy Codex prompt** on either main page. **Show Codex prompt** offers selectable text
-if clipboard access is unavailable. The wrapper accepts at most 512 bytes of JSON on stdin,
-with exactly `controller_id`, `notebook_id` and `receipt_id` from the confirmed disable.
-No private account ID, credentials or custom paths are required.
+Use the [dashboard prompt](../nnfx_practice/templates/prompt.html) with its original `controller_id`, `notebook_id` and `receipt_id`.
+Never paste credentials or private account numbers. The wrapper accepts only those three
+fields as JSON on stdin, up to 512 bytes.

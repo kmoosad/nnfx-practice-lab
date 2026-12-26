@@ -36,7 +36,7 @@ research listeners 8877/8878. Runtime has no credentials,
 systemctl/sudo/system-bus access or outbound connect calls, and no trading routes.
 [Retirement installation](CONTROLLER_RETIREMENT.md#installation-and-recovery) adds only a writable
 request directory. Trusted-LAN/firewall and tailnet restrictions remain.
-[README access](../README.md#dashboard-access) owns client addresses.
+See [dashboard access](../README.md#dashboard-access) and [how to archive a controller and its notebook](CONTROLLER_RETIREMENT.md#archive-a-controller-and-its-notebook).
 [Completed cleanup](VERIFICATION.md#host-cleanup) records the retired preview/M09/M10
 units and closed port 8880. Preserve their source, captures and unit copies.
 The proposed production snapshot/HTTPS 8444 was never installed. Use the [development setup](../README.md#development-and-verification) for new task data.
