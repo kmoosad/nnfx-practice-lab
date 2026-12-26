@@ -96,7 +96,10 @@ class SystemHarnessChecks(unittest.TestCase):
         fixture = options['fixture']
         self.assertIn(f'ExecStart={harness.PYTHON} {options["dashboard_worker"]} {fixture} {options["port"]}', lines)
         self.assertIn(f'ReadOnlyPaths={fixture}', lines)
-        self.assertIn(f'InaccessiblePaths=-{fixture}/.env /run/systemd /run/dbus /usr/bin/systemctl /usr/bin/sudo', lines)
+        self.assertIn(f'InaccessiblePaths=-{fixture}/.env -/etc/nnfx-practice/qualification '
+                      '/run/systemd /run/dbus /usr/bin/systemctl /usr/bin/sudo', lines)
+        self.assertNotIn('/run/nnfx-practice-disable', dashboard)
+        self.assertIn('ReadWritePaths=/tmp', lines)
         duplicated = str(fixture) + '/var/verification/' + options['prefix']
         self.assertNotIn(duplicated, dashboard)
 

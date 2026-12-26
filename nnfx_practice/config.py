@@ -98,6 +98,7 @@ def read_registry(root: Path) -> dict[str, Experiment]:
 
     by_controller = {}
     notebooks = set()
+    prefixes = set()
     for experiment in experiments:
         for value, pattern in (
             (experiment.controller_id, _SLUG), (experiment.notebook_id, _SLUG),
@@ -109,6 +110,9 @@ def read_registry(root: Path) -> dict[str, Experiment]:
             raise ConfigurationError("A notebook display name is required")
         if experiment.controller_id in by_controller or experiment.notebook_id in notebooks:
             raise ConfigurationError("Duplicate controller or notebook ID")
+        if experiment.connection_key in prefixes:
+            raise ConfigurationError("Duplicate private connection key")
+        prefixes.add(experiment.connection_key)
         experiment.notebook_path(root)
         by_controller[experiment.controller_id] = experiment
         notebooks.add(experiment.notebook_id)
@@ -210,8 +214,24 @@ def _load_manifest(root: Path, version: str, token: str) -> StrategyManifest:
     return StrategyManifest(body, sha256(body.encode()).hexdigest(), count)
 
 
+def account_digest(experiment, account_id, currency):
+    identity = [experiment.controller_id, experiment.notebook_id, account_id, currency]
+    return sha256(canonical_json(identity).encode()).hexdigest()
+
+
 def _account_settings(root):
-    registry = read_registry(root)
+    from .retirement import assignment, check_catalogue
+    catalogue = read_registry(root)
+    check_catalogue(root, catalogue)
+    registry, reservations = {}, {}
+    for key, experiment in catalogue.items():
+        state, digest = assignment(root, experiment)
+        if state != 'archived':
+            registry[key] = experiment
+            if state != 'active':
+                reservations[key] = digest
+    if not registry:
+        return {}, {}, {}, {}
     settings = read_private_settings(root / ".env")
     accounts = {
         key: settings.get(f"{experiment.connection_key}_ACCOUNT_ID", "")
@@ -221,21 +241,29 @@ def _account_settings(root):
         raise ConfigurationError("Missing or invalid private account ID")
     if len(set(accounts.values())) != len(accounts):
         raise ConfigurationError("Duplicate account binding")
-    return registry, settings, accounts
+    for key, expected in reservations.items():
+        # Editing private settings cannot free a disabled controller's original account.
+        exp = registry[key]
+        currency = settings.get(f"{exp.connection_key}_HOME_CURRENCY")
+        if account_digest(exp, accounts[key], currency) != expected:
+            raise ConfigurationError("Reserved private account binding changed")
+    return registry, settings, accounts, reservations
 
 
 def load_account_bindings(root: Path) -> list[AccountBinding]:
     """Read one snapshot for a registry-wide access check before issuing any requests."""
-    registry, settings, accounts = _account_settings(root)
+    registry, settings, accounts, reservations = _account_settings(root)
     return [AccountBinding(exp, _account_connection(settings, exp.connection_key, accounts[key]))
-            for key, exp in registry.items()]
+            for key, exp in registry.items() if key not in reservations]
 
 
-def _account_configuration(root, controller_id):
-    registry, settings, accounts = _account_settings(root)
+def _account_configuration(root, controller_id, *, allow_disabled=False):
+    from .retirement import require_writable
+    registry, settings, accounts, _ = _account_settings(root)
     if controller_id not in registry:
         raise ConfigurationError("Controller is missing from the experiment registry")
     experiment = registry[controller_id]
+    require_writable(root, experiment, allow_disabled=allow_disabled)
     connection = _account_connection(settings, experiment.connection_key, accounts[controller_id])
     return AccountBinding(experiment, connection), settings
 
@@ -246,9 +274,9 @@ def load_account_binding(root: Path, controller_id: str) -> AccountBinding:
     return binding
 
 
-def load_binding(root: Path, controller_id: str) -> Binding:
+def load_binding(root: Path, controller_id: str, *, allow_disabled=False) -> Binding:
     """Check registry-wide identity and load the requested controller's strategy."""
-    binding, settings = _account_configuration(root, controller_id)
+    binding, settings = _account_configuration(root, controller_id, allow_disabled=allow_disabled)
     experiment, account = binding.experiment, binding.connection
     connection = PrivateConnection(account.account_id, account.token, account.home_currency,
                                    _configured_count(settings, experiment.connection_key))

@@ -343,7 +343,7 @@ class PracticeBroker:
         if not isinstance(body.get("type"), str) or not body["type"]:
             raise BrokerError("Broker transaction type is missing")
 
-    def history(self, cursor, boundary, *, deferred=None):
+    def history(self, cursor, boundary, *, deferred=None, track_watermark=False):
         """Yield unfiltered, account-validated transactions inside the requested interval."""
         start, end = int(broker_id(cursor)), int(broker_id(boundary))
         if start > end:
@@ -357,6 +357,8 @@ class PracticeBroker:
                     if ranges else self._get("/transactions/sinceid", id=start))
             records = read.body.get("transactions")
             watermark = int(read.boundary)
+            if track_watermark and deferred is not None and watermark > end:
+                deferred.add(str(watermark))
             if watermark < last:
                 raise BrokerError("Broker history response is behind the requested interval",
                                   evidence=read.evidence({}))

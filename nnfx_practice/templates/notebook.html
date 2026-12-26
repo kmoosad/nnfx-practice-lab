@@ -5,7 +5,10 @@
 {% from 'journal_macros.html' import account_figures, balance_breakdown, trade_table, leg_records, ledger_activity, request_outcomes %}
 {% block main_class %}journal-page{% endblock %}
 {% block content %}
-<a class="back" href="{{ url_for('notebook_list') }}">Back to notebooks</a>
+{% if archived %}
+<a class="back" href="{{ url_for('archive', _anchor=view.experiment.controller_id) }}">Back to Archive</a>
+<p class="muted">Disabled {{ status.disabled_at|ny_short }} · Final update {{ status.final.refreshed_at|ny_short }}</p>
+{% else %}<a class="back" href="{{ url_for('notebook_list') }}">Back to notebooks</a>{% endif %}
 {% if view.error %}<section class="panel"><p class="controller-alert error">{{ view.error }}</p></section>
 {% else %}
 {% set currency = view.binding.home_currency %}
@@ -13,9 +16,10 @@
 <section class="panel notebook-card controller-card journal-account">
   <div class="notebook-heading">
     <div><h2>Trading journal</h2><p class="muted">Practice account · {{ currency }} · Controller {{ view.experiment.controller_id }}</p></div>
-    <a class="journal-link" href="{{ url_for('controllers') }}#{{ view.experiment.controller_id }}">View controller</a>
+    {% if archived %}<a class="journal-link" href="{{ url_for('archive_runs', controller_id=view.experiment.controller_id) }}">Run history</a>
+    {% else %}<a class="journal-link" href="{{ url_for('controllers') }}#{{ view.experiment.controller_id }}">View controller</a>{% endif %}
   </div>
-  {{ freshness(view) }}
+  {% if not archived %}{{ freshness(view) }}{% endif %}
   {% if view.latest_run %}<p class="muted journal-run">Latest recorded run: <strong>{{ view.latest_run.status|journal_label }}</strong> · {{ view.latest_run.mode|journal_label if view.latest_run.mode else 'Run type not recorded' }}</p>{% endif %}
   {{ controller_issues(view) }}
   {% if newer %}<p class="journal-warning"><strong>Newer activity recorded:</strong> some activity below is newer than the account update above. Account totals will include it after a successful update that covers this activity.</p>{% endif %}

@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
 {% from 'controller_macros.html' import run_card %}
 {% block content %}
-<a class="back" href="{{ url_for('controllers') }}#{{ view.experiment.controller_id }}">Back to Controller</a>
+{% if archived %}<a class="back" href="{{ url_for('archive_runs', controller_id=view.experiment.controller_id) }}">Back to Run history</a>
+{% else %}<a class="back" href="{{ url_for('controllers') }}#{{ view.experiment.controller_id }}">Back to Controller</a>{% endif %}
 <section class="panel controller-card">
   <header class="controller-heading">
     <h2>{{ view.experiment.notebook_name }}</h2>

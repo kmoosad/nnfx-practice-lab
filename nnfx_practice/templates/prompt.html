@@ -1,0 +1,19 @@
+Finalise NNFX practice controller {{ status.controller_id }}, notebook {{ status.notebook_id }},
+using disable receipt {{ status.receipt_id }}. I manage trades and orders at OANDA.
+
+Use only the installed retirement procedure. Pass this JSON on stdin to
+sudo -n /usr/local/sbin/nnfx-practice-finalise with no arguments.
+{"controller_id":"{{ status.controller_id }}","notebook_id":"{{ status.notebook_id }}","receipt_id":"{{ status.receipt_id }}"}
+
+Match all three IDs. If already archived,
+report the saved result without contacting OANDA. Otherwise verify the original binding,
+stopped schedule and revoked trading authority. Stop if unavailable or mismatched.
+
+I authorise practice GETs and recording confirmed facts in this notebook. Reconcile to
+a fresh broker snapshot. Never run the controller, change orders or trades, clear issues,
+replay claims, restart schedules or assign the account. Keep private IDs and tokens hidden.
+
+If any trade, order, uncertain outcome, missing fill, discrepancy or other blocker remains,
+keep it disabled and reserved. Report what remains. Otherwise archive the final result
+and release the account for reviewed reuse. Report snapshot time and boundary, balances,
+trading P/L after charges, cash adjustments, journal link and release status.

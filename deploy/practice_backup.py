@@ -16,7 +16,8 @@ import sys
 
 from nnfx_practice.config import read_registry
 from nnfx_practice.evidence import canonical_json
-from nnfx_practice.qualification import DATA_ROOT, NY, PLAN_DIRECTORY, sealed_bytes
+from nnfx_practice.retirement import phase
+from nnfx_practice.qualification import DATA_ROOT, NY, PLAN_DIRECTORY, _document, sealed_bytes
 from deploy import backup_usb
 from deploy.upgrade_m10 import quiet_window
 
@@ -71,11 +72,15 @@ def _plan(root, experiment, payload, *, operating):
     target = payload / 'settings' / path.relative_to(root)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_bytes(raw)
-    plan = json.loads(raw)
+    plan = _document(raw)
     if (not isinstance(plan, dict) or plan.get('controller_id') != controller
             or plan.get('notebook_id') != experiment.notebook_id or not isinstance(plan.get('evidence'), dict)):
         raise ValueError(f'Protected plan differs from the registered binding: {controller}')
     references = list(plan['evidence'].values())
+    if phase(plan, experiment) != 'active':
+        original = plan['retirement']['original_plan']
+        references.extend(original['evidence'].values())
+        references.append(original['automatic_schedule_authority'])
     if plan['version'] == 2:
         references.append(plan['automatic_schedule_authority'])
     for ref in references:

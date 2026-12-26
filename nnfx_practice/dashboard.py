@@ -1,6 +1,10 @@
-"""Observational Flask views. Only the public registry and read-only notebooks enter here."""
+"""Read-only notebook views and a fixed, credential-free host request for permanent disable."""
 
 import argparse
+from hashlib import sha256
+import hmac
+import os
+import secrets
 from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal, localcontext
 import json
@@ -9,7 +13,9 @@ import re
 import sqlite3
 from zoneinfo import ZoneInfo
 
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, redirect, render_template, request, session, url_for
+
+from . import retirement as r
 
 from .config import ConfigurationError, read_registry
 from .ledger import account_report, trade_journal, transaction_key
@@ -323,20 +329,47 @@ def _read_run(db, run_id):
     return run
 
 
-def read_run(root, experiment, run_id):
+def verify_archive(db, status, binding, report):
+    if not status or status['phase'] != 'archived':
+        return
+    r.require(binding['manifest_hash'] == status['manifest_sha256']
+              and sha256(binding['manifest_json'].encode()).hexdigest() == binding['manifest_hash']
+              and report and r.final_result(report) == status['final']
+              and db.execute("SELECT 1 FROM account_snapshots WHERE snapshot_id=? AND purpose='retirement'",
+                             (report.snapshot_id,)).fetchone())
+
+
+def indicator_titles(manifest):
+    rules = manifest.get('signal_rules') or {}
+    roles = (manifest.get('research_provenance') or {}).get('roles') or {}
+    titles = {}
+    for role in ('c1', 'c2', 'exit'):
+        if (role == 'c2' and 'c2' not in rules and 'c2' not in roles
+                and 'c2' not in (manifest.get('output_bindings') or {})):
+            titles[role] = 'Not used'
+            continue
+        title = (roles.get(role) or {}).get('title')
+        titles[role] = title.strip() if isinstance(title, str) and title.strip() else 'Unavailable'
+    return titles
+
+
+def read_run(root, experiment, run_id, *, status=None):
     """Read one run from its registered notebook without loading account/history content."""
     view = dict(experiment=experiment, error=None, run=None)
     try:
         with open_readonly(root, experiment) as db:
             db.execute('BEGIN')
+            if status and status['phase'] == 'archived':
+                verify_archive(db, status, db.execute('SELECT manifest_hash, manifest_json FROM notebook').fetchone(),
+                               account_report(db))
             view['run'] = _read_run(db, run_id)
             db.rollback()
-    except (OSError, sqlite3.Error, ConfigurationError, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ConfigurationError, ValueError, KeyError, TypeError, AttributeError):
         view['error'] = 'Notebook unavailable: missing, unreadable or incompatible records.'
     return view
 
 
-def read_view(root, experiment, now, *, detail=False):
+def read_view(root, experiment, now, *, detail=False, status=None, index=False, history=False):
     """Materialize one consistent committed view, then release the WAL reader."""
     view = dict(experiment=experiment, error=None)
     try:
@@ -351,6 +384,10 @@ def read_view(root, experiment, now, *, detail=False):
             report = account_report(db)
             view['reports'] = {'practice': report}
             view['report'] = report
+            verify_archive(db, status, binding, report)
+            if index:
+                view.update(titles=indicator_titles(view['manifest']), trading_pl=Decimal(status['final']['trading_pl']))
+                return view
             boundary = report.boundary if report else None
             # History contains summary metadata only. Stages, pair reasons and
             # reconciliation records are fetched only for the run being viewed.
@@ -364,6 +401,8 @@ def read_view(root, experiment, now, *, detail=False):
                     AND (d.outcome = 'failed' OR d.outcome IS NULL))) AS needs_attention
                 FROM runs LEFT JOIN run_invocations USING (run_id)
                 ORDER BY started_at DESC, runs.rowid DESC''')]
+            if history:
+                return view
             view['latest_run'] = None
             if view['runs']:
                 view['latest_run'] = _read_run(db, view['runs'][0]['run_id'])
@@ -379,7 +418,8 @@ def read_view(root, experiment, now, *, detail=False):
             view['refresh_age'] = age(report.refreshed_at if report else None, now)
             view['refresh_age_short'] = age(report.refreshed_at if report else None, now, compact=True)
             view['expected_launch'] = latest_launch(now).astimezone(UTC).isoformat()
-            view['schedule_stale'] = report is None or _instant(report.refreshed_at) < latest_launch(now)
+            scheduled = not status or status['phase'] not in ('disabled', 'archived')
+            view['schedule_stale'] = scheduled and (report is None or _instant(report.refreshed_at) < latest_launch(now))
             view['stale'] = (view['schedule_stale'] or view['refresh_problem'] is not None
                              or bool(view['latest_run'] and view['latest_run']['refresh_error']))
             if detail:
@@ -415,10 +455,36 @@ def read_view(root, experiment, now, *, detail=False):
                     purpose, method, path, prepared_at, responded_at, http_status, request_id, broker_order_id,
                     broker_trade_id, broker_transaction_id, outcome, error FROM broker_attempts ORDER BY prepared_at''')]
             db.rollback()
-    except (OSError, sqlite3.Error, ConfigurationError, ValueError, KeyError, TypeError):
+    except (OSError, sqlite3.Error, ConfigurationError, ValueError, KeyError, TypeError, AttributeError):
         # File paths and exception text do not belong in an operator-facing response.
         view = dict(experiment=experiment, error='Notebook unavailable: missing, unreadable or incompatible records.')
     return view
+
+
+def dashboard_status(root, experiment):
+    if root != r.INSTALLATION:
+        return {'phase': 'observing'}
+    c = experiment.controller_id
+    try:
+        status = json.loads((r.STATUS / (c + '.json')).read_bytes())
+        state = status['phase']
+        r.require(status['controller_id'] == c and status['notebook_id'] == experiment.notebook_id
+                  and state in ('active', 'pending', 'disabled', 'archived')
+                  and r.HASH.fullmatch(status['manifest_sha256']))
+        if state in ('disabled', 'archived'):
+            r.require(r.RECEIPT.fullmatch(status['receipt_id']))
+            r.timestamp(status['disabled_at'])
+            if state == 'archived':
+                r.verify_final(status['final'], status['disabled_at'])
+            else:
+                status['messages'] = [r.BLOCKERS[k] for k in status['blockers']]
+        elif (r.REQUESTS / c).exists():
+            status['phase'] = 'pending'
+        elif state == 'pending':
+            status['phase'] = 'unknown'
+        return status
+    except (OSError, KeyError, TypeError, ValueError):
+        return {'phase': 'unknown'}
 
 
 def create_app(root=None, *, now=None):
@@ -427,6 +493,8 @@ def create_app(root=None, *, now=None):
     registry = read_registry(root)
     notebooks = {e.notebook_id: e for e in registry.values()}
     app = Flask(__name__, static_folder=None)
+    app.config.update(SECRET_KEY=secrets.token_bytes(32), SESSION_COOKIE_SAMESITE='Strict',
+                      SESSION_COOKIE_NAME='nnfx_dashboard', MAX_CONTENT_LENGTH=2048)
     app.jinja_env.filters.update(ny=ny_time, ny_short=ny_short, melbourne=melbourne_time,
                                 summary_amount=summary_amount, duration=duration,
                                 session_date=session_date, number=number, tone=tone, journal_label=journal_label)
@@ -434,25 +502,82 @@ def create_app(root=None, *, now=None):
     @app.after_request
     def committed_response(response):
         response.headers['Cache-Control'] = 'no-store'
+        response.headers['Content-Security-Policy'] = "frame-ancestors 'none'; form-action 'self'; base-uri 'none'"
         return response
 
-    def views(detail=False):
+    def csrf(controller_id):
+        return hmac.digest(app.secret_key, (session['nonce'] + ':' + controller_id).encode(), 'sha256').hex()
+
+    def views(*, archived=False):
         instant = clock()
-        return [read_view(root, e, instant, detail=detail) for e in registry.values()]
+        result = []
+        for experiment in registry.values():
+            status = dashboard_status(root, experiment)
+            if (status['phase'] == 'archived') != archived:
+                continue
+            view = read_view(root, experiment, instant, status=status, index=archived)
+            view['status'] = status
+            result.append(view)
+        if archived:
+            result.sort(key=lambda v: r.timestamp(v['status']['final']['refreshed_at']), reverse=True)
+        return result
 
     @app.get('/controllers')
     def controllers():
-        return render_template('controllers.html', title='Controller', views=views())
+        session.setdefault('nonce', secrets.token_hex(32))
+        return render_template('controllers.html', title='Controller', views=views(), csrf=csrf)
+
+    @app.post('/controllers/<controller_id>/disable')
+    def disable(controller_id):
+        experiment = registry.get(controller_id)
+        if experiment is None:
+            abort(404)
+        origin = request.headers.get('Origin')
+        token = request.form.get('csrf', '')
+        if ('nonce' not in session or request.form.get('confirm') != 'disable'
+                or not token.isascii() or not hmac.compare_digest(csrf(controller_id), token)
+                or request.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin'
+                or (origin and origin not in ('https://' + request.host, 'http://' + request.host))):
+            abort(403)
+        status = dashboard_status(root, experiment)
+        if status['phase'] == 'active':
+            try:
+                fd = os.open(r.REQUESTS / controller_id, os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_WRONLY, 0o600)
+                os.close(fd)
+            except FileExistsError:
+                pass
+            except OSError:
+                abort(503, 'Disable request unavailable. The schedule has not been confirmed stopped.')
+        elif status['phase'] not in ('pending', 'disabled'):
+            abort(409, 'Cannot request disable for this controller.')
+        return redirect(url_for('controllers', requested=controller_id, _anchor=controller_id), code=303)
+
+    @app.get('/archive')
+    def archive():
+        return render_template('archive.html', title='Archive', views=views(archived=True), archived=True)
+
+    @app.get('/archive/<controller_id>/runs')
+    def archive_runs(controller_id):
+        experiment = registry.get(controller_id)
+        if experiment is None:
+            abort(404)
+        status = dashboard_status(root, experiment)
+        if status['phase'] != 'archived':
+            abort(404)
+        view = read_view(root, experiment, clock(), status=status, history=True)
+        return render_template('archive_runs.html', title='Run history', view=view, status=status, archived=True)
 
     @app.get('/controllers/<controller_id>/runs/<run_id>')
     def controller_run(controller_id, run_id):
         experiment = registry.get(controller_id)
         if experiment is None:
             abort(404)
-        view = read_run(root, experiment, run_id)
+        status = dashboard_status(root, experiment)
+        view = read_run(root, experiment, run_id, status=status)
         if view['error'] is None and view['run'] is None:
             abort(404)
-        return render_template('controller_run.html', title='Run details', view=view), 503 if view['error'] else 200
+        return render_template('controller_run.html', title='Run details', view=view,
+                               archived=status['phase'] == 'archived'), 503 if view['error'] else 200
 
     @app.get('/notebooks')
     def notebook_list():
@@ -463,8 +588,10 @@ def create_app(root=None, *, now=None):
         experiment = notebooks.get(notebook_id)
         if experiment is None:
             abort(404)
-        view = read_view(root, experiment, clock(), detail=True)
-        return render_template('notebook.html', title=experiment.notebook_name, view=view,
+        status = dashboard_status(root, experiment)
+        view = read_view(root, experiment, clock(), detail=True, status=status)
+        return render_template('notebook.html', title=experiment.notebook_name, view=view, status=status,
+                               archived=status['phase'] == 'archived',
                                trades=journal_table(view, request.args) if view['error'] is None else None)
 
     return app

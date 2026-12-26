@@ -30,16 +30,17 @@ SYSTEMCTL = '/usr/bin/systemctl'
 CONTROLS = ('nnfx-practice@practice-a.service', 'nnfx-practice@practice-a.timer',
             'nnfx-practice-qualification@practice-a.timer')
 ALLOWED = frozenset({'nnfx_practice/dashboard.py', *('nnfx_practice/templates/' + name for name in (
+    'archive.html', 'archive_runs.html', 'retirement.html', 'prompt.html',
     'base.html', 'controllers.html', 'controller_macros.html', 'controller_run.html', 'dashboard.css',
     'notebook.html', 'notebooks.html', 'notebook_macros.html', 'journal_macros.html'))})
 ADMIN_UID = 0
 MAX_INPUT = 2 * 1024 * 1024
 NAME = re.compile(r'dashboard-[a-z0-9]+(?:-[a-z0-9]+)*\Z')
 SECURITY = ('User', 'Group', 'NoNewPrivileges', 'ProtectSystem', 'ProtectHome', 'PrivateTmp',
-            'PrivateDevices', 'ReadOnlyPaths', 'InaccessiblePaths', 'IPAddressDeny', 'IPAddressAllow',
+            'PrivateDevices', 'ReadOnlyPaths', 'ReadWritePaths', 'InaccessiblePaths', 'IPAddressDeny', 'IPAddressAllow',
             'SocketBindDeny', 'SocketBindAllow', 'SystemCallFilter', 'SystemCallErrorNumber',
             'CapabilityBoundingSet', 'UMask', 'Environment', 'Restart')
-UNORDERED = frozenset(('ReadOnlyPaths', 'InaccessiblePaths', 'IPAddressDeny', 'IPAddressAllow',
+UNORDERED = frozenset(('ReadOnlyPaths', 'ReadWritePaths', 'InaccessiblePaths', 'IPAddressDeny', 'IPAddressAllow',
                        'SocketBindDeny', 'SocketBindAllow', 'CapabilityBoundingSet', 'Environment'))
 ENV = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LANG': 'C', 'LC_ALL': 'C',
        'SYSTEMD_PAGER': '', 'SYSTEMD_COLORS': '0'}
@@ -136,13 +137,16 @@ class NoRedirect(HTTPRedirectHandler):
 def health():
     # No proxy environment, redirects, response-selected URLs or unlimited reads.
     opener = build_opener(ProxyHandler({}), NoRedirect())
-    for route, marker in (('/controllers', b'controller-card'), ('/notebooks', b'notebook-card'),
-                          ('/notebooks/notebook-a', b'journal-metrics')):
+    for route, markers in (('/controllers', (b'class="panel controller-card"', b'class="empty-controllers"')),
+                           ('/notebooks', (b'class="panel notebook-card"', b'class="empty-notebooks"')),
+                           ('/archive', (b'archive-index',)),
+                           ('/notebooks/notebook-a', (b'class="journal-metrics',))):
         for attempt in range(8):
             try:
                 with opener.open('http://127.0.0.1:8879' + route, timeout=2) as response:
                     body = response.read(MAX_INPUT + 1)
-                    if response.status != 200 or len(body) > MAX_INPUT or marker not in body or b'Notebook unavailable' in body:
+                    if (response.status != 200 or len(body) > MAX_INPUT or not any(m in body for m in markers)
+                            or b'Notebook unavailable' in body or b'retirement-unknown' in body):
                         raise Refused('Dashboard page verification failed')
                 break
             except (URLError, TimeoutError):

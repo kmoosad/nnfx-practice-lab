@@ -19,6 +19,7 @@ from deploy.single_practice_mode import SERVICE_KEYS, TIMER_KEYS, command, prope
 from deploy.upgrade_m10 import file_fingerprints, quiet_window
 from nnfx_practice import qualification as q
 from nnfx_practice.config import read_registry
+from nnfx_practice.retirement import phase as retirement_phase
 from tests.arm_m10_qualification import replace_plan, write_new
 from tests.check_m09_system import writer_files
 
@@ -164,9 +165,38 @@ def registry_snapshot():
     return registry, update.digest(raw), private_hash
 
 
+def lock_notebook(locks, experiment):
+    c = experiment.controller_id
+    writer = pwd.getpwnam('nnfx-run')
+    with writer_files():
+        notebook = experiment.notebook_path(DATA)
+        require(notebook.is_file(), 'Missing registered notebook: ' + c)
+        fd = os.open(notebook.with_suffix('.lock'), os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
+        locks.callback(os.close, fd)
+        info = os.fstat(fd)
+        require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == writer.pw_uid,
+                'Unexpected notebook lock')
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    return fd
+
+
+def renew(plan, experiment, code_id, ref):
+    state = retirement_phase(plan, experiment)
+    if state == 'archived':
+        return plan
+    require(state in ('active', 'disabled'), 'Recover unfinished retirement before deployment')
+    if state == 'disabled':
+        # Preserve the revocation and original evidence while renewing current code controls.
+        return {**plan, 'code_sha256': code_id,
+                'evidence': {**plan['evidence'], 'm09_controller_controls': ref}}
+    return updated_plan(plan, experiment.controller_id, code_id, ref)
+
+
 def validate_plan(plan, experiment, code_id, registry_hash):
     c = experiment.controller_id
-    updated_plan(plan, c, code_id, {})  # Require an enabled recurring plan before any maintenance.
+    if retirement_phase(plan, experiment) == 'archived':
+        return
+    renew(plan, experiment, code_id, {})
     require(plan['code_sha256'] == code_id and plan['config_sha256'] == registry_hash
             and plan['notebook_id'] == experiment.notebook_id, 'Plan or registry baseline changed')
     require(plan.get('host') == q.PRACTICE_HOST and plan.get('schedule') == q.SCHEDULE
@@ -188,7 +218,8 @@ from nnfx_practice import qualification as q
 import sys
 for c in sys.argv[1:]:
     plan = q._document(q.sealed_bytes(q.PLAN_DIRECTORY / (c + '.json')))
-    b = load_binding(q.DATA_ROOT, c)
+    b = (load_binding(q.DATA_ROOT, c, allow_disabled=True) if 'retirement' in plan
+         else load_binding(q.DATA_ROOT, c))
     q.validate_strategy(b)
     if (q.account_identity(b) != plan['account_binding_sha256']
         or b.manifest.hash != plan['manifest_sha256']
@@ -269,6 +300,7 @@ def deploy(base, files, *, verify_setup=False, publish=None):
             plans[c] = q._document(original[c])
             validate_plan(plans[c], registry[c], base, registry_hash)
 
+        states = {c: retirement_phase(plans[c], registry[c]) for c in controllers}
         check_units(controllers)
         before_timers = {c: timer(c) for c in controllers}
         before_services = {c: service(c) for c in controllers}
@@ -276,16 +308,12 @@ def deploy(base, files, *, verify_setup=False, publish=None):
         for c in controllers:
             timer_contract(c, before_timers[c])
             q.host_controls(c, 'inspect')
-            with writer_files():
-                notebook = registry[c].notebook_path(DATA)
-                require(notebook.is_file(), 'Missing registered notebook: ' + c)
-                fd = os.open(notebook.with_suffix('.lock'), os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK)
-                locks.callback(os.close, fd)
-                info = os.fstat(fd)
-                require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1 and info.st_uid == writer.pw_uid,
-                        'Unexpected notebook lock')
-                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        verify_bindings(controllers)
+            if states[c] != 'active':
+                require(before_timers[c]['ActiveState'] == 'inactive' and before_timers[c]['UnitFileState'] == 'disabled',
+                        'Retired schedule must remain stopped')
+            lock_notebook(locks, registry[c])
+        renewable = tuple(c for c in controllers if states[c] != 'archived')
+        verify_bindings(renewable)
         check_scope(snapshot, original)
         if verify_setup:
             require(not changes, 'Installation verification only accepts the installed code')
@@ -297,7 +325,7 @@ def deploy(base, files, *, verify_setup=False, publish=None):
             try:
                 ref = host_fixture(archive, old)
                 for c in controllers:
-                    preview = updated_plan(plans[c], c, base, ref)
+                    preview = renew(plans[c], registry[c], base, ref)
                     validate_plan(preview, registry[c], base, registry_hash)
                     require(q.sealed_bytes(q.PLAN_DIRECTORY / (c + '.json')) == original[c]
                             and timer(c) == before_timers[c], 'Controller plan or schedule changed during verification')
@@ -360,8 +388,9 @@ def deploy(base, files, *, verify_setup=False, publish=None):
                 ctl('disable', '--now', q.qualification_timer(c))
                 ctl('mask', '--runtime', f'nnfx-practice@{c}.service')
                 service(c, masked=True)
-            disabled = {c: encoded(dict(plans[c], enabled=False)) for c in controllers}
-            for c in controllers:
+            disabled = original.copy()
+            for c in renewable:
+                disabled[c] = encoded(dict(plans[c], enabled=False))
                 replace_plan(q.PLAN_DIRECTORY / (c + '.json'), update.digest(original[c]), disabled[c])
             check_scope(snapshot, disabled)
             phase('excluded')
@@ -385,9 +414,9 @@ def deploy(base, files, *, verify_setup=False, publish=None):
             print('Running isolated host checks. Recovery archive: ' + str(archive), flush=True)
             ref = host_fixture(archive, new)
             check_scope(snapshot, disabled)
-            installed = {}
-            for c in controllers:
-                plan = updated_plan(plans[c], c, new_id, ref)
+            installed = original.copy()
+            for c in renewable:
+                plan = renew(plans[c], registry[c], new_id, ref)
                 validate_plan(plan, registry[c], new_id, registry_hash)
                 installed[c] = encoded(plan)
                 replace_plan(q.PLAN_DIRECTORY / (c + '.json'), update.digest(disabled[c]), installed[c])
@@ -399,7 +428,7 @@ def deploy(base, files, *, verify_setup=False, publish=None):
             dash.atomic_file(dash.CONFIG, encoded(refreshed), 0o644)
             sync_directory(dash.CONFIG.parent)
             dash.verify_host(refreshed)
-            verify_bindings(controllers)
+            verify_bindings(renewable)
             with writer_files():
                 require(file_fingerprints() == before_history, 'Notebook history changed')
             check_scope(snapshot, installed)

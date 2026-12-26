@@ -1,5 +1,5 @@
 [Unit]
-Description=NNFX observational dashboard
+Description=NNFX practice dashboard
 After=network.target
 
 [Service]
@@ -17,7 +17,8 @@ ProtectHome=yes
 PrivateTmp=yes
 PrivateDevices=yes
 ReadOnlyPaths=/var/lib/nnfx-practice
-InaccessiblePaths=-/var/lib/nnfx-practice/.env /run/systemd /run/dbus /usr/bin/systemctl /usr/bin/sudo
+ReadWritePaths=/run/nnfx-practice-disable
+InaccessiblePaths=-/var/lib/nnfx-practice/.env -/etc/nnfx-practice/qualification /run/systemd /run/dbus /usr/bin/systemctl /usr/bin/sudo
 IPAddressDeny=any
 IPAddressAllow=localhost
 IPAddressAllow=link-local

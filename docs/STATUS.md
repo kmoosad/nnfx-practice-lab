@@ -4,13 +4,13 @@ Handoff reviewed 25 December 2026 (Melbourne).
 
 ## Current handoff
 
+- [Controller retirement](#controller-retirement) is built on its branch. Administrator installation is pending.
 - Python 01, 04 and 05 failed reconciliation with HTTP 401 on
   [25 December at 08:50 Melbourne](PRACTICE_RUNS_2026-12-25.md). Python 02 and 03 completed.
   Check the next regular runs for fresh snapshots and Python 01’s four stop-loss fills.
-  Preserve the failed runs and claims.
 - [Connection pacing and diagnostics](PRACTICE_RUNS_2026-12-25.md#deployment) from `99d30af`
   are installed. Check the 26 December 08:50 Melbourne runs for any new HTTP errors.
-  Never replay setup or dispatch.
+  Preserve failures and claims. Never replay setup or dispatch.
 - Continue the [scheduled dashboard review](IMPLEMENTATION_PLAN.md#operating-checklist) and address errors.
 - Compare Python 02 and 03's first scheduled runs (due 1 December at 08:50 Melbourne) with setup
   using saved history. The 2 December journal check verified figures only. Preserve gaps without
@@ -18,6 +18,20 @@ Handoff reviewed 25 December 2026 (Melbourne).
 - Following the 10 December failures, the installed kernel mismatch check now warns.
   [47 offline checks passed](/mnt/nnfx-usb/development/data/nnfx-practice-lab/ssd-evidence-20261212/controller-kernel-check/evidence/focused.log).
   Preserve Q0, claims and failures. A journal check for the warning is pending.
+
+## Controller retirement
+
+The [feature and recovery procedure](CONTROLLER_RETIREMENT.md) are on `controller-retirement`.
+[The 723 offline tests](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/final-suite.log)
+cover manual and protective fills, retained history after account reuse, interrupted
+retirement, mixed deployments and isolated recovery. [Chromium](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/browser.log)
+exercised the dialog, clipboard fallback and archive links at 320–1440 px.
+The [wheel and frozen supervisor](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/package.log)
+matched the source. [Unit verification](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/units.log)
+and a [temporary user watcher](/mnt/nnfx-ssd/data/development/data/nnfx-practice-lab/controller-retirement/evidence/build/watch.log)
+checked unit definitions and synthetic marker delivery only. The installed system service,
+privilege separation, reboot and actual OANDA agreement remain unverified.
+No operating schedules, grants, plans or accounts changed.
 
 ## Controller deployment review
 

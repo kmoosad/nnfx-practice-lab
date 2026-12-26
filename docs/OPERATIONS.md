@@ -12,7 +12,7 @@ It does not depend on this checkout or the research lab. Python 3.12+, SQLite wi
 installation are required. Ubuntu's matching `python3-venv` provides ensurepip;
 the original host needed `python3.14-venv`. Do not repeat its completed install.
 
-Non-login `nnfx-run:nnfx-read` writes; `nnfx-view:nnfx-read` only reads. Executables
+Non-login `nnfx-run:nnfx-read` writes; `nnfx-view:nnfx-read` reads notebooks. Executables
 are root-owned. Notebook directory mode is 2750, DB/WAL/SHM 0640; private `.env`
 is writer-owned 0600. `NNFX_NOTEBOOK_READ_GROUP=nnfx-read` enforces shared-reader
 permissions; local notebooks remain private without it. Shared writers retain
@@ -32,9 +32,10 @@ journal. Dispatch continues through the usual checks. Changed code or configurat
 requires matching evidence. Legacy dated plans require their reviewed boot and kernel.
 
 The Waitress dashboard uses port 8879 and `/opt/nnfx-dashboard/current`; preserve
-research listeners 8877/8878. Runtime has read-only files, no credentials,
+research listeners 8877/8878. Runtime has no credentials,
 systemctl/sudo/system-bus access or outbound connect calls, and no trading routes.
-It sees committed WAL records. Trusted-LAN/firewall and tailnet restrictions remain;
+[Retirement installation](CONTROLLER_RETIREMENT.md#installation-and-recovery) adds only a writable
+request directory. Trusted-LAN/firewall and tailnet restrictions remain.
 [README access](../README.md#dashboard-access) owns client addresses.
 [Completed cleanup](VERIFICATION.md#host-cleanup) records the retired preview/M09/M10
 units and closed port 8880. Preserve their source, captures and unit copies.
@@ -97,7 +98,7 @@ give the original paths and SHA-256 values for the documents saved as `evidence/
 
 For a host rebuild, provision credentials separately and restore service accounts, ownership,
 permissions, dashboard release and system units through the installed-layout procedure.
-Keep controllers offline until the protected plans, notebook bindings, subsequent claims
+Keep controllers offline until the latest retirements, protected bindings, subsequent claims
 and broker activity since capture have been reconciled. Resuming practice execution requires
 the applicable account and schedule authority.
 
@@ -158,7 +159,7 @@ dependency install or caller-selected path/executable/environment is granted.
 [prepare_dashboard_update.py](../deploy/prepare_dashboard_update.py) prepares the
 reviewed data payload with `--output` in the SSD task directory. The installed helper copies data into
 a protected release; only restricted `nnfx-view` executes submitted dashboard code.
-Its fixed allowlist is `nnfx_practice/dashboard.py` plus the nine HTML/CSS names in
+Its fixed allowlist is `nnfx_practice/dashboard.py` plus the templates in
 [dashboard_deploy.py](../deploy/dashboard_deploy.py). Strategy, broker/controller,
 startup and dependency files cannot pass this interface. Root never imports/tests
 submitted application code. [Deployer checks](../tests/test_dashboard_deploy.py)
@@ -170,7 +171,7 @@ unit changes or manager reload. Preserve credential/control/network/LAN restrict
 and pinned qualified trading files. Reject stale releases, unknown/duplicate fields,
 oversized input, unsafe ownership/modes/links/paths, non-allowlisted changes,
 concurrent deployment, `practice-a` runs/pending jobs and weekdays 16:35–17:10 New York.
-The helper never pauses/enables/disables trading schedules.
+Review deployers as able to submit Disable via the viewer after installation.
 
 Bounded fixed localhost GETs permit no proxy/redirect. Failed restart/page or
 preservation checks restore the prior link/restart; receipts include hashes,

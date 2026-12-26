@@ -81,6 +81,10 @@ def main():
     run('install', '-o', 'root', '-g', 'nnfx-read', '-m', '0640', str(args.registry), str(target))
     shutil.copytree(source / 'strategies', data / 'strategies', dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
+    # Only a separately reviewed retirement installation provisions watchers and grants.
+    run('install', '-o', 'root', '-g', 'root', '-m', '0644', str(source / 'deploy/nnfx-practice-disable.conf'),
+        '/etc/tmpfiles.d/nnfx-practice-disable.conf')
+    run('systemd-tmpfiles', '--create', '/etc/tmpfiles.d/nnfx-practice-disable.conf')
     for filename in ('nnfx-practice@.service', 'nnfx-practice-dashboard.service',
                      'nnfx-practice-qualification@.timer'):
         run('install', '-o', 'root', '-g', 'root', '-m', '0644', str(source / 'deploy' / filename),

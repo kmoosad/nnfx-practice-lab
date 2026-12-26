@@ -1,9 +1,7 @@
 # Retire a practice controller and reuse its account
 
-Design for review on `controller-retirement`. No implementation, deployment, trading or
-account changes are authorised by this document. The current
-[brief](../PROJECT_BRIEF.md#notebook-and-observational-dashboard) and
-[operating rules](OPERATIONS.md#installed-layout-and-scheduling) remain in force.
+The [brief](../PROJECT_BRIEF.md#notebook-and-practice-dashboard) defines the owner’s decision.
+[Status](STATUS.md#controller-retirement) distinguishes offline verification from deployment.
 
 ## Owner decisions
 
@@ -21,14 +19,13 @@ account changes are authorised by this document. The current
 5. You adjust the balance at OANDA after archiving. Future reuse follows reviewed setup
    with a new controller, new notebook and the existing opening balance calculation.
 
-## Proposed architecture
+## Architecture
 
 ### Separate experiment history from account ownership
 
-Keep `config.toml` as the catalogue of all experiments. Removing a row would hide its
-[dashboard links](../nnfx_practice/dashboard.py) and [backup](../deploy/practice_backup.py).
-Editing the catalogue also changes the digest pinned by [every plan](../nnfx_practice/qualification.py).
-Disable leaves that file and all unrelated schedules and plans alone.
+Keep every experiment in `config.toml` for the dashboard and [backup](../deploy/practice_backup.py).
+Private ownership checks reject orphaned plans. Disable leaves the registry and unrelated plans
+and timers unchanged.
 
 Keep controller and notebook IDs unique forever. Retain the existing
 [immutable binding](../nnfx_practice/schema.sql). Use the controller ID for runs and
@@ -48,23 +45,25 @@ Only the protected plan authorises release. Publish a read-only summary on trans
 and recovery. Read it outside the registry cache on every request. Report missing
 or inconsistent status as unknown. Never release an account on a missing receipt.
 
-[Private settings](../nnfx_practice/config.py) currently reject duplicate account IDs
-across all experiments. Check the actual private account ID across all unarchived
+[Private settings](../nnfx_practice/config.py) check the actual account ID across unarchived
 assignments, including pending setup and disabled controllers. The existing binding digest
 includes controller and notebook IDs and cannot detect conflicting assignments by itself.
 Exclude verified archives before loading private settings, preflight or renewing plans.
 Keep disabled bindings available for reconciliation, evidenced issue resolution and
-release checks only. No notebook schema change or new account database is proposed.
+release checks only. The [receipt checks](../nnfx_practice/retirement.py) require a matching
+binding and original plan, a confirmed timer stop and a balanced final snapshot for an archive.
+Preflight can precede the first plan for a new registration without a notebook or claims.
+Existing notebooks require protected plans. Keep the current SQLite schema.
 
 ### Dashboard action
 
-Replace the blanket “Read-only dashboard” label. Keep notebooks read-only. On each
-active controller card, offer a single action with no typed confirmation.
+The [dashboard](../nnfx_practice/dashboard.py) opens notebooks read-only. Each active
+controller card has one action, with no typed confirmation.
 
 - Show **Disable permanently**. A confirm/cancel dialog names the notebook and controller
   and explains that open trades become your responsibility. Display the last saved update
   time. Retain the decision time without attributing it to a person.
-- Submit one POST for the existing registry ID. Keep all GETs observational. Use standard
+- Submit `POST /controllers/<controller_id>/disable` for a registry ID. Keep GETs observational. Use standard
   [cross-site request protection](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
   for the form. There is no new account or run validation on click.
 - Show **Pending** until the host confirms. If the outcome is unknown, say so. On success
@@ -74,11 +73,9 @@ active controller card, offer a single action with no typed confirmation.
 
 ### Narrow host action
 
-Give `nnfx-view` one writable request directory under `/run`, outside practice data.
-Use a [systemd path unit](https://www.freedesktop.org/software/systemd/man/latest/systemd.path.html)
-per provisioned controller. Creating its fixed marker wakes a matching administrator-installed
-one-shot helper. The instance determines the target. Consume the marker once without
-reading contents or accepting a command, arbitrary path or service name. No new listener.
+Each [systemd path unit](https://www.freedesktop.org/software/systemd/man/latest/systemd.path.html)
+watches one fixed marker in `/run/nnfx-practice-disable`. Its instance selects the controller.
+The helper consumes the marker once without opening it or accepting a path or command.
 
 The viewer cannot read credentials, write plans or notebooks, use systemctl, contact
 OANDA, start runs or release accounts. Review the new disable power for dashboard
@@ -92,9 +89,9 @@ the exact timer. Verify inactive and disabled before reporting success. Preserve
 first disable time on repeats. After revocation keep execution blocked on failure
 and recover from the receipt.
 
-[Dispatch](../nnfx_practice/qualification.py) currently claims the date before
-[the master](../nnfx_practice/master.py) takes its lock. Acquire that lock once before
-claiming the date and hold it through notebook close. Recheck the protected plan under lock. Preserve permit
+[Dispatch](../nnfx_practice/qualification.py) takes the notebook lock before claiming the date.
+It rechecks the protected plan under lock and holds exclusion through
+[master](../nnfx_practice/master.py) completion and notebook close. Preserve permit
 revocation checks before sending changes. Apply the same state rules to setup, maintenance
 and legacy aliases so no stale operation can reopen the experiment.
 
@@ -104,7 +101,7 @@ Use a dedicated local operation, separate from the dashboard, available to Codex
 a reviewed, narrowly scoped host grant. Under the same locks, match the controller,
 notebook and disable receipt. Return an existing archive before any private lookup.
 Otherwise verify the disabled plan, stopped schedule and original binding.
-Use the practice writer with the default GET-only [PracticeBroker](../nnfx_practice/broker.py).
+Use the [writer](../nnfx_practice/finalise.py) with the default GET-only [PracticeBroker](../nnfx_practice/broker.py).
 No trading permit, date claim, master run, setup, candles or strategy execution.
 The privileged helper owns the locks and plan. The writer inherits exclusion for this
 operation and returns the committed snapshot reference. It cannot edit the plan.
@@ -145,12 +142,12 @@ attempts, failures, dispositions, transaction variants, broker IDs, fills and le
 
 ### Archive page
 
-Add **Archive** beside **Controller** and **Notebooks** in the [primary navigation](../nnfx_practice/templates/base.html).
+**Archive** appears beside **Controller** and **Notebooks** in the [primary navigation](../nnfx_practice/templates/base.html).
 It opens `/archive` directly. Only a sealed archive receipt moves an experiment off
 both main lists. A failed or incomplete reconciliation leaves the prompt and reason
 visible there. The move changes visibility only.
 
-Show one row per experiment, newest final snapshot first. Stack on phones. Sample data below.
+Show one row per experiment, newest final snapshot first. Stack on phones. The figures below are synthetic.
 
 | Experiment | C1 | C2 | Exit | Disabled | Final trading P/L | History |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -182,63 +179,68 @@ current plan digests for the new registry. Preserve archives. Follow
 [normal initialisation](IMPLEMENTATION_PLAN.md#practice-lifecycle) for account checks,
 balance and cursor. Never replay [old setup](OPERATIONS.md#completed-procedures-are-not-retries).
 
-The example grows from 10,000 to 10,240 AUD after charges without transfers. Resetting
-to 10,000 AUD leaves +240 AUD archived. The new notebook starts at zero P/L and
-imports only after its opening cursor.
+Resetting 10,240 AUD to 10,000 after release leaves +240 AUD archived in this example.
+The new notebook starts at zero P/L and imports only after its opening cursor.
 
 ## Installation and recovery
 
-The [release supervisor](CONTROLLER_DEPLOYMENT.md) expects every plan to be enabled.
-Validate complete membership, check retired plans and timers separately, and restore
-only eligible schedules. Keep disabled bindings usable for finalisation after an update.
-Check that archived plans remain sealed at their original digests.
-Include receipts, original and current plans, evidence and every notebook in
-[backup](OPERATIONS.md#on-demand-usb-backup).
-On restore reconcile the latest retirement decisions, assignments, claims and broker
-activity before enabling schedules. Never undo retirement during rollback.
+This is a separate administrator change. Existing release grants cannot install the new
+privileges. Do not use an operating account as a test. Rehearse under synthetic identities
+with isolated paths and timers first. Use the [supervisor upgrade](CONTROLLER_DEPLOYMENT.md)
+as the source of the frozen administrator package. Preserve every original plan, approved
+binding, schedule, notebook, Q0, claim, deployed file digest and rollback receipt.
 
-Existing [dashboard](OPERATIONS.md#dashboard-deployment-authority) and controller grants
-do not cover the new units, writable request directory or finalisation helper. Prepare
-a separately reviewed administrator installation with updated service checks, deployment
-pins and compatible readers, release and recovery tools before exposing Disable. Preserve
-the five current bindings, schedules, Q0s and claims. Do not test by retiring an
-operating controller.
+1. Under deployment and notebook exclusion, stage the reviewed writer, dashboard and
+   [supervisor](../deploy/controller_deploy.py) together. Update both installed code copies,
+   matching control evidence, current plan hashes and dashboard pins. Review the updated
+   [service sandbox](../deploy/nnfx-practice-dashboard.service), [health probes](../deploy/dashboard_deploy.py) and dashboard deployers’ new ability to request disable.
+   Recheck independent schedules and all five existing bindings before restoring eligible timers.
+2. Point `/usr/local/lib/nnfx-retirement` at the verified, root-only supervisor release.
+   The [helper](../deploy/retire_controller.py) imports from this fixed tree. Never run a
+   checkout or the trading environment as root. Install [tmpfiles](../deploy/nnfx-practice-disable.conf)
+   under `/etc/tmpfiles.d/` and apply that file. Install the [path](../deploy/nnfx-practice-disable@.path)
+   and [oneshot](../deploy/nnfx-practice-disable@.service) templates under `/etc/systemd/system/`.
+   Reload the manager. The request directory belongs to `nnfx-view` with mode 0700.
+3. Create `/etc/nnfx-practice/retirement` as `root:nnfx-read` mode 0750. Verify the writer can
+   list and read protected plans. Run this as administrator for each controller to rebuild
+   public status from the plan and finish interrupted revocation.
 
-## Build sequence and acceptance
+   ```sh
+   /usr/bin/python3 -ISB /usr/local/lib/nnfx-retirement/deploy/retire_controller.py sync "$controller_id"
+   ```
 
-| Order | Deliverable | Focused checks |
-| --- | --- | --- |
-| 1 | Lifecycle and private ownership | [Bindings](../tests/test_m01.py) cover all five existing experiments, duplicates, missing state and multiple historical uses of one account. |
-| 2 | Disable helper and dispatch exclusion | [Permits](../tests/test_m10_integration.py), [claims](../tests/test_m10_automatic.py) and [host](../tests/test_m09.py) cover duplicate requests, lock conflicts, interruption, reboot and stale permits. No broker calls, new claims or changes to other controllers. |
-| 3 | Manual finalisation and reuse | [Import](../tests/test_m02.py) and [lifecycle](../tests/test_m07.py) cover manual and protective fills, partial closes, pending orders, uncertainty, failed GETs, deferred activity, crash boundaries and the balance example. Assert GET only and repeat after reassignment without a broker call. |
-| 4 | Releases, backup and restore | [Supervisor](../tests/test_controller_deploy.py) and [backup](../tests/test_practice_backup.py) rehearse mixed states and all archived. Recover WAL-only records and evidence without reactivation. |
-| 5 | Dashboard and prompt | [Views](../tests/test_m08.py) and [deployment](../tests/test_dashboard_deploy.py) cover cancel, confirmation, cross-site requests, prompt IDs, controller names, legacy and C2 titles, mobile and desktop, old links, returning to the correct row, empty lists, archived `notebook-a` and all archived. |
+   Enable and start `nnfx-practice-disable@<controller_id>.path` for provisioned controllers.
+   Check the fixed marker path, service instance, timer target and boot persistence.
+4. Install the [no-argument wrapper](../deploy/nnfx-practice-finalise) root-owned mode 0755
+   at `/usr/local/sbin/nnfx-practice-finalise`. Review and validate the only additional
+   sudoers entry with `visudo` before installing it mode 0440.
 
-Before build, review this proposal against the owner's 95% confidence threshold.
-At build, replace superseded rules in the brief, architecture, detailed design, working
-guidance, operations and acceptance checklist. Record [evidence by class](ACCEPTANCE.md#account-and-execution-evidence).
-Follow offline tests with isolated system-manager checks. Only a separately authorised
-practice reconciliation can establish actual account agreement.
+   ```text
+   codexdev ALL=(root) NOPASSWD: NOSETENV: /usr/local/sbin/nnfx-practice-finalise ""
+   ```
+
+5. Verify the viewer cannot access private settings, plans, commands or the broker. Check
+   all three pages and prior deep links before exposing Disable. Restart the dashboard
+   after adding a registry row. Receipt transitions alone do not require a restart.
+
+If disable is unconfirmed, inspect the marker, watcher, protected plan and timer. A failed
+lock consumes the request without interrupting the controller. An enabled original plan
+needs a fresh confirmation. A revoked plan needs administrator `sync`. Never re-enable
+it. If sealing succeeded but publication failed, repeat the prompt to republish the receipt.
+A crash before sealing requires another manual reconciliation.
+
+The [backup](OPERATIONS.md#on-demand-usb-backup) includes original and current evidence,
+receipts, plans and every notebook. After restore reconcile subsequent decisions, account
+assignments, claims and activity before scheduling. Regenerate the summaries from protected
+plans. Never undo retirement during rollback.
+
+See [acceptance](ACCEPTANCE.md#permanent-retirement-and-account-reuse) for test coverage.
+Only a separately authorised practice reconciliation establishes account agreement.
 
 ## Codex prompt
 
-After installation the dashboard fills the three IDs from the confirmed disable
-receipt. Never insert user notes or private configuration.
-
-```text
-Finalise NNFX practice controller <controller_id>, notebook <notebook_id>,
-using disable receipt <receipt_id>. I manage trades and orders at OANDA.
-
-Use only the installed retirement procedure. Match all three IDs. If already archived,
-report the saved result without contacting OANDA. Otherwise verify the original binding,
-stopped schedule and revoked trading authority. Stop if unavailable or mismatched.
-
-I authorise practice GETs and recording confirmed facts in this notebook. Reconcile to
-a fresh broker snapshot. Never run the controller, change orders or trades, clear issues,
-replay claims, restart schedules or assign the account. Keep private IDs and tokens hidden.
-
-If any trade, order, uncertain outcome, missing fill, discrepancy or other blocker remains,
-keep it disabled and reserved. Report what remains. Otherwise archive the final result
-and release the account for reviewed reuse. Report snapshot time and boundary, balances,
-trading P/L after charges, cash adjustments, journal link and release status.
-```
+The [dashboard template](../nnfx_practice/templates/prompt.html) fills the three identifiers.
+Use **Copy Codex prompt** on either main page. **Show Codex prompt** offers selectable text
+if clipboard access is unavailable. The wrapper accepts at most 512 bytes of JSON on stdin,
+with exactly `controller_id`, `notebook_id` and `receipt_id` from the confirmed disable.
+No private account ID, credentials or custom paths are required.

@@ -1,0 +1,9 @@
+[Unit]
+Description=Watch for permanent disable of NNFX controller %i
+After=systemd-tmpfiles-setup.service
+
+[Path]
+PathExists=/run/nnfx-practice-disable/%i
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+#!/bin/sh
+[ "$#" -eq 0 ] || exit 2
+exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root /usr/bin/python3 -ISB /usr/local/lib/nnfx-retirement/deploy/retire_controller.py

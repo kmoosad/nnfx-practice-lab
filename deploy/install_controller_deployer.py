@@ -19,9 +19,11 @@ ENV = {'PATH': '/usr/sbin:/usr/bin:/sbin:/bin', 'LC_ALL': 'C', 'HOME': '/root'}
 LAUNCHER = b'''#!/bin/sh
 exec /usr/bin/env -i PATH=/usr/sbin:/usr/bin:/sbin:/bin LC_ALL=C HOME=/root /usr/bin/python3 -ISB /usr/local/lib/nnfx-controller-deploy/deploy/controller_deploy.py "$@"
 '''
-SUPPORT = ('deploy/controller_deploy.py', 'deploy/controller_update.py', 'deploy/dashboard_deploy.py',
+SUPPORT = ('deploy/retire_controller.py', 'deploy/controller_deploy.py', 'deploy/controller_update.py', 'deploy/dashboard_deploy.py',
            'deploy/single_practice_mode.py', 'deploy/upgrade_m10.py', 'tests/arm_m10_qualification.py',
            'tests/check_m09_system.py', 'tests/m09_system_worker.py', 'tests/m09_dashboard_worker.py',
+           'deploy/nnfx-practice-disable.conf', 'deploy/nnfx-practice-disable@.path',
+           'deploy/nnfx-practice-disable@.service', 'deploy/nnfx-practice-finalise',
            'tests/__init__.py', 'deploy/nnfx-practice@.service', 'deploy/nnfx-practice@.timer',
            'deploy/nnfx-practice-qualification@.timer', 'deploy/nnfx-practice-dashboard.service')
 

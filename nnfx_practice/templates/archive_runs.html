@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<a class="back" href="{{ url_for('archive', _anchor=view.experiment.controller_id) }}">Back to Archive</a>
+<section class="panel">
+  <h2>{{ view.experiment.notebook_name }}</h2>
+  {% if view.error %}<p class="error">{{ view.error }}</p>
+  {% else %}
+  <p class="muted">Disabled {{ status.disabled_at|ny_short }} · Final update {{ status.final.refreshed_at|ny_short }}</p>
+  <a href="{{ url_for('notebook_detail', notebook_id=view.experiment.notebook_id) }}">Trading journal</a>
+  <ul class="run-history-list">
+  {% for run in view.runs %}
+    <li>
+      <a href="{{ url_for('controller_run', controller_id=view.experiment.controller_id, run_id=run.run_id) }}">{{ run.started_at|ny_short }} · {{ run.run_id }}</a>
+      <p class="{{ 'warning' if run.needs_attention else 'muted' }}">{{ run.status|replace('_', ' ')|capitalize }}{% if not run.ended_at %} · Unfinished{% endif %}{% if run.duration_seconds is not none %} · {{ run.duration_seconds|duration }}{% endif %}{% if run.refresh_failed %} · Refresh failed{% elif run.needs_attention and run.status == 'completed' %} · Errors or unfinished records{% endif %}</p>
+    </li>
+  {% else %}<li>No runs recorded.</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+{% endblock %}

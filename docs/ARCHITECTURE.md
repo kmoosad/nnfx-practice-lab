@@ -1,7 +1,6 @@
 # Architecture and presentation
 
 The owner approved this architecture under the [project brief](../PROJECT_BRIEF.md).
-Design and plan reviews completed 16 November 2026.
 
 ## Runtime and deployment
 
@@ -113,12 +112,14 @@ selected manifests pin the exact versions used at runtime.
 
 ## Notebook dashboard
 
-The brief owns [journal fields and pip rules](../PROJECT_BRIEF.md#notebook-and-observational-dashboard);
+The brief owns [journal fields and pip rules](../PROJECT_BRIEF.md#notebook-and-practice-dashboard);
 [design accounting](DETAILED_DESIGN.md#monetary-records) owns totals, Q0 and cutoffs.
-Use server-rendered navigation, labels, tables and native disclosures.
+Use server-rendered navigation. [Permanent disable](CONTROLLER_RETIREMENT.md#dashboard-action)
+is the only POST. Disabled controllers stay on both lists without missed-run reminders until archived.
 
 | GET view | Contract |
 | --- | --- |
+| `/archive` and `/archive/<controller_id>/runs` | [Archived experiments](CONTROLLER_RETIREMENT.md#archive-page) and all runs. Journal and run detail URLs remain stable. |
 | `/controllers` | Account freshness/issues, latest master and two stages, committed progress and metadata-only previous history. |
 | `/controllers/<controller_id>/runs/<run_id>` | Details loaded on demand from that registered controller's notebook; unknown IDs cannot select another notebook. |
 | `/notebooks` | Notebook/journal link, account figures at one reporting snapshot, linked controller and immutable strategy/rules. |
@@ -230,14 +231,14 @@ activation records follow. Presentation never changes accounting or eligibility.
 Display the accounting contract's common snapshot/time, with newer confirmed
 activity visible and labelled separately. Missing snapshots show unavailable
 figures. Show refresh age, latest run and failed/unfinished refresh. A scheduled
-weekday launch without a later snapshot makes the view stale, without catch-up
+weekday launch for an active controller without a later snapshot makes the view stale, without catch-up
 or broker polling.
 
 Use short consistent read transactions, read-only SQLite with committed WAL
 visibility, registry-allowlisted notebook IDs and a trusted-LAN listener. GETs
 never create/migrate notebooks; missing, incompatible or unreadable notebooks show
 an explicit error. The service has no private `.env`, broker client,
-write connection, controller invocation or trading/configuration/disposition route.
+notebook write connection, controller invocation or trading/configuration/disposition route.
 Deployment permissions are separate from its runtime identity; the full
 [deployment authority contract](OPERATIONS.md#dashboard-deployment-authority)
 remains restricted to the reviewed dashboard allowlist.

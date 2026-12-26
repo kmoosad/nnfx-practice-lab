@@ -1,0 +1,56 @@
+{% macro retirement(v, csrf) %}
+{% set status = v.status %}
+{% set id = v.experiment.controller_id %}
+{% if status.phase == 'disabled' %}
+  <div class="retirement notice">
+    <strong>Disabled · awaiting reconciliation</strong>
+    <p>Disabled {{ status.disabled_at|ny_short }}. Close any remaining trades and orders at OANDA, then run this prompt in Codex.</p>
+    {% for message in status.messages %}<p class="error">{{ message }}</p>{% endfor %}
+    <button type="button" data-copy>Copy Codex prompt</button> <span role="status"></span>
+    <details><summary>Show Codex prompt</summary><textarea readonly rows="10" aria-label="Codex reconciliation prompt">{% include 'prompt.html' %}</textarea></details>
+  </div>
+{% elif status.phase == 'pending' %}
+  <p class="retirement notice" data-pending>Pending · Waiting for the host to confirm disable. Reload to check progress.</p>
+{% elif status.phase == 'unknown' or (status.phase == 'active' and request.args.get('requested') == id) %}
+  <p class="retirement-unknown controller-alert error">Disable status unknown. Check the host before assuming the schedule has stopped.</p>
+{% elif status.phase == 'active' and csrf %}
+  <div class="retirement">
+    <button class="disable" data-disable type="button">Disable permanently</button>
+    <dialog aria-labelledby="disable-{{ id }}">
+      <h2 id="disable-{{ id }}">Disable {{ v.experiment.notebook_name }} permanently?</h2>
+      <p class="muted">Controller {{ id }} · Notebook {{ v.experiment.notebook_id }}</p>
+      <p>Last saved update · {{ v.report.refreshed_at|ny_short if v.report else 'Unavailable' }}</p>
+      <p>This stops the schedule permanently. Use it when the controller is idle. No orders will be sent to OANDA.</p>
+      <p>You are responsible for closing trades and orders at OANDA. Existing orders can still fill. Run the Codex prompt afterwards to reconcile and archive.</p>
+      <form method="post" action="{{ url_for('disable', controller_id=id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf(id) }}">
+        <button type="button" data-cancel autofocus>Cancel</button>
+        <button type="submit" name="confirm" value="disable" class="confirm">Disable permanently</button>
+      </form>
+    </dialog>
+  </div>
+{% endif %}
+{% endmacro %}
+
+{% macro controls() %}
+<script>
+document.querySelectorAll('.retirement').forEach(box => {
+  const dialog = box.querySelector('dialog');
+  box.querySelector('[data-disable]')?.addEventListener('click', () => dialog.showModal());
+  box.querySelector('[data-cancel]')?.addEventListener('click', () => dialog.close());
+  box.querySelector('[data-copy]')?.addEventListener('click', async () => {
+    const text = box.querySelector('textarea');
+    const message = box.querySelector('[role=status]');
+    try {
+      await navigator.clipboard.writeText(text.value);
+      message.textContent = 'Copied';
+    } catch {
+      box.querySelector('details').open = true;
+      text.focus();
+      text.select();
+      message.textContent = 'Text selected. Use ⌘C or Ctrl+C to copy.';
+    }
+  });
+});
+</script>
+{% endmacro %}

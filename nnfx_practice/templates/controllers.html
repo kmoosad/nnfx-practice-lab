@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 {% from 'controller_macros.html' import freshness, account_records, controller_issues, run_card %}
+{% from 'retirement.html' import retirement, controls %}
+{% block scripts %}{{ controls() }}{% endblock %}
 {% block content %}
 <div class="controller-list">
 {% for v in views %}
@@ -7,8 +9,9 @@
   <header class="controller-heading">
     <h2><a href="{{ url_for('notebook_detail', notebook_id=v.experiment.notebook_id) }}">{{ v.experiment.notebook_name }}</a></h2>
     {% if not v.error and v.latest_run %}<span class="badge">{{ v.latest_run.mode|journal_label if v.latest_run.mode else 'Run type unavailable' }}</span>{% endif %}
-    <p class="muted">Controller: {{ v.experiment.controller_id }} · Read-only view</p>
+    <p class="muted">Controller: {{ v.experiment.controller_id }}</p>
   </header>
+  {{ retirement(v, csrf) }}
   {% if v.error %}<p class="controller-alert error">{{ v.error }}</p>
   {% else %}
     {{ freshness(v) }}
@@ -35,6 +38,6 @@
     {% if v.report or v.refresh_problem %}{{ account_records(v) }}{% endif %}
   {% endif %}
 </section>
-{% endfor %}
+{% else %}<p class="empty-controllers">No current controllers. <a href="{{ url_for('archive') }}">View Archive</a></p>{% endfor %}
 </div>
 {% endblock %}

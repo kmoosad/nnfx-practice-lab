@@ -32,8 +32,8 @@ def evidence_record(broker, evidence, requirements):
     return encode_evidence({'source': broker.evidence_source, 'references': evidence}, broker.private_values)
 
 
-def bound_broker(root, controller_id, broker):
-    binding = load_binding(root, controller_id)
+def bound_broker(root, controller_id, broker, *, allow_disabled=False):
+    binding = load_binding(root, controller_id, allow_disabled=allow_disabled)
     if binding != broker.binding:
         raise ConfigurationError('Broker does not match the current registry binding')
     validate_strategy(binding)

@@ -18,12 +18,6 @@ Verification: <focused checks, required evidence class and success signal>
 Unresolved decisions: <material questions, or none>
 ```
 
-## Feature under review
-
-[Permanent controller retirement and account reuse](CONTROLLER_RETIREMENT.md)
-covers the dashboard action, manual reconciliation, archives and reviewed reuse.
-The current practice lifecycle remains in effect.
-
 ## C2 strategy selection and qualification
 
 [Python 04](PYTHON_04.md) records the first selection and approval to act on provisional
@@ -70,11 +64,14 @@ selection, calculation checks and [account qualification](ACCEPTANCE.md#account-
 2. **Run the existing controller.** Retain the weekday 16:50 New York trigger,
    partial-candle calculations, sizing, management, broker guards and raw captures.
    Verify the protected account/code/configuration/strategy/host authority and
-   claim the New York date durably before network activity. No catch-up, daily
+   claim the New York date under notebook exclusion before network activity. No catch-up, daily
    arming, forced signals, duplicate claims or automatic failure retries.
 3. **Report one history.** Practice totals cover postings after Q0 through the
    last reconciled snapshot. There is no new balance boundary or activation step.
-   Deposits, financing and charges remain distinct from trading results.
+   Keep transfers separate. Final trading P/L includes financing and charges.
+4. [Retire permanently](CONTROLLER_RETIREMENT.md) from Controller while idle. Close manually at
+   OANDA, then use the displayed prompt. After verified archive and release, apply step 1
+   to a new reviewed experiment. Never reset the prior notebook.
 
 Existing `qualification` plan, timer, directory and invocation names remain
 compatibility identifiers for this single path. Keep all old claims, exports,

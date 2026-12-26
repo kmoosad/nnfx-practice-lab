@@ -21,7 +21,7 @@ from time import monotonic, sleep
 from zoneinfo import ZoneInfo
 
 from .broker import PRACTICE_HOST, PracticeBroker, broker_id, instrument, money
-from .config import ConfigurationError, PERMITTED_PAIRS, load_binding
+from .config import ConfigurationError, PERMITTED_PAIRS, account_digest, load_binding
 from .evidence import canonical_json
 from .lifecycle import EXECUTION_REQUIREMENTS, initialize_qualification, validate_strategy
 from .preflight import _one_row
@@ -177,9 +177,7 @@ def deployed_unit_hashes():
 
 def account_identity(binding):
     # Same private identifier digest used by M04; never write the identifier.
-    identity = [binding.experiment.controller_id, binding.experiment.notebook_id,
-                binding.connection.account_id, binding.connection.home_currency]
-    return sha256(canonical_json(identity).encode()).hexdigest()
+    return account_digest(binding.experiment, binding.connection.account_id, binding.connection.home_currency)
 
 
 def _command(*command):
@@ -495,6 +493,8 @@ def load_permit(root, controller, operation, *, now=None):
     path = PLAN_DIRECTORY / (controller + '.json')
     raw = sealed_bytes(path)
     plan = _document(raw)
+    if 'retirement' in plan and (operation != 'inspect' or plan.get('enabled') is not False):
+        _fail('permanently retired practice controller')
     if operation == 'run' and plan.get('initialization_only') is True:
         _fail('the opening-balance permit cannot dispatch a trading run')
     if (type(plan.get('version')) is not int or plan['version'] not in (1, 2)
@@ -580,14 +580,19 @@ class RetainedBroker(PracticeBroker):
 def execute(root, controller, operation):
     permit = load_permit(root, controller, operation)
     from .host import controller_service
-    from .master import run_master
+    from .control import controller_exclusion
+    from .master import _run_locked
     if operation == 'initialize':
         # Read-only transport: a Q0 operation cannot place or change an order.
         with PracticeBroker(permit.binding, qualification=permit) as broker:
             return initialize_qualification(root, controller, broker, service=controller_service(controller),
                                             evidence=permit.references)
-    directory = permit.claim(root)
-    with RetainedBroker(permit, directory / (permit.run_id + '.jsonl')) as broker:
-        return run_master(root, controller, broker, mode='practice', evidence=permit.references,
-                          code_hash=permit.plan['code_sha256'], config_hash=permit.plan['config_sha256'],
-                          run_id=permit.run_id)
+    with controller_exclusion(root, permit.binding):
+        # claim() rechecks the sealed permit digest after taking the same lock as disable.
+        if load_binding(root, controller) != permit.binding:
+            _fail('private binding changed before dispatch')
+        directory = permit.claim(root)
+        with RetainedBroker(permit, directory / (permit.run_id + '.jsonl')) as broker:
+            return _run_locked(root, permit.binding, broker, mode='practice', evidence=permit.references,
+                               code_hash=permit.plan['code_sha256'], config_hash=permit.plan['config_sha256'],
+                               run_id=permit.run_id)

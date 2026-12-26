@@ -2,6 +2,8 @@
 {% from 'macros.html' import rules %}
 {% from 'controller_macros.html' import freshness %}
 {% from 'notebook_macros.html' import results, strategy_overview, reporting_details %}
+{% from 'retirement.html' import retirement, controls %}
+{% block scripts %}{{ controls() }}{% endblock %}
 {% block content %}
 {% for v in views %}
 <section class="panel notebook-card" id="{{ v.experiment.notebook_id }}">
@@ -12,6 +14,7 @@
     </div>
     <a class="journal-link" href="{{ url_for('notebook_detail', notebook_id=v.experiment.notebook_id) }}">Open trading journal</a>
   </div>
+  {{ retirement(v, csrf) }}
   {% if v.error %}<p class="controller-alert error">{{ v.error }}</p>
   {% else %}
     {{ freshness(v) }}
@@ -43,5 +46,5 @@
     {{ reporting_details(v) }}
   {% endif %}
 </section>
-{% else %}<p>No notebooks configured.</p>{% endfor %}
+{% else %}<p class="empty-notebooks">No current notebooks. <a href="{{ url_for('archive') }}">View Archive</a></p>{% endfor %}
 {% endblock %}

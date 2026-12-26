@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block main_class %}archive-page{% endblock %}
+{% block content %}
+<div class="archive-index">
+{% if views %}
+  <div class="panel archive-panel">
+    <table aria-label="Archived experiments">
+      <thead><tr><th>Experiment</th><th>C1</th><th>C2</th><th>Exit</th><th>Disabled</th><th>Final trading P/L</th><th>History</th></tr></thead>
+      <tbody>
+      {% for v in views %}
+        <tr id="{{ v.experiment.controller_id }}">
+          <th scope="row">{{ v.experiment.notebook_name }}<small>{{ v.experiment.controller_id }} · {{ v.experiment.notebook_id }}</small></th>
+          {% if v.error %}
+            <td colspan="6" class="error">{{ v.error }} Check the archive receipt and original notebook.</td>
+          {% else %}
+            {% for role in ('c1','c2','exit') %}<td data-label="{{ 'Exit' if role == 'exit' else role|upper }}">{{ v.titles[role] }}</td>{% endfor %}
+            <td data-label="Disabled">{{ (v.status.disabled_at|ny)[:10]|session_date }}</td>
+            <td data-label="Final trading P/L" class="archive-pl {{ v.trading_pl|tone }}"><span>{{ v.trading_pl|summary_amount }}<small>{{ v.report.home_currency }}</small></span></td>
+            <td class="history-links"><a href="{{ url_for('notebook_detail', notebook_id=v.experiment.notebook_id) }}">Trading journal</a>
+              <a href="{{ url_for('archive_runs', controller_id=v.experiment.controller_id) }}">Run history</a></td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Final trading P/L includes financing and charges. It excludes cash adjustments.</p>
+{% else %}
+  <p class="panel">No archived experiments yet.</p>
+{% endif %}
+</div>
+{% endblock %}

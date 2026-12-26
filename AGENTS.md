@@ -37,7 +37,9 @@ requested new milestone uses the [milestone review procedure](docs/IMPLEMENTATIO
 
 Use the simplest design that supports independent practice account/controller/notebook
 bindings. Keep credentials in private configuration, outside Git, logs, notebooks and
-examples. Match broker checks to the intended account. The dashboard only observes.
+examples. Match broker checks to the intended account. The dashboard reads notebooks and can request
+[permanent retirement](docs/CONTROLLER_RETIREMENT.md). Only the separate manual procedure
+can reconcile and release an account. Preserve archived plans, notebooks and claims.
 
 Use the manually selected lab implementation, signal rules and ATR. Preserve the brief's
 partial candle, entry direction, sizing balance, margin and risk rules. Inspect original

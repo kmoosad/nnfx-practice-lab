@@ -1,6 +1,5 @@
 # Detailed design
 
-Approved 16 November 2026; later comparison/history decisions incorporated.
 [Brief](../PROJECT_BRIEF.md) owns trading rules; [architecture](ARCHITECTURE.md) owns
 workflow/presentation; [status](STATUS.md) records operation and account evidence limits.
 
@@ -16,13 +15,13 @@ RequestID if it contains only 1–32 digits after redaction.
 
 Freeze research/source, conversion/dependency hashes, parameters, output/rule IDs,
 numeric semantics, qualified count/history and evidence references in the manifest.
-Startup checks unique bindings, safe paths, notebook identity, manifest/count and
+Startup checks unique unarchived accounts, paths, notebook identity, manifest/count and
 broker account/currency before trading. Log mismatches only in a safely bound
 notebook or redacted service log. Token/name changes preserve binding; strategy/
 rule/parameter/count/origin changes require a new binding. No defaults.
 [Candle/ATR contract](ARCHITECTURE.md#candle-and-signal-inputs) owns calculations.
 
-One `var/notebooks/<notebook-id>.sqlite3` per account uses foreign keys, WAL, short
+One `var/notebooks/<notebook-id>.sqlite3` per experiment uses foreign keys, WAL, short
 transactions and synchronous=FULL. IDs/decimal prices/units/money are text; UTC
 preserves broker precision. JSON holds bounded evidence; relationships use columns.
 Stage 2 stores each evaluated C2 filter in `pair_decisions.triggers_json.c2` with rule ID,
@@ -206,7 +205,7 @@ uses fresh read-only reconciliation; store issue/operator/time/explanation and
 matching terminal/restored-protection evidence. Send no orders. It may record
 unsent planned legs or uncertain targets on confirmed closed trades;
 prepared entry, pending orders, unsupported/unattributed uncertainty stay open.
-A restored stop does not release an open leg. The dashboard only observes.
+A restored stop does not release an open leg. See [retirement checks](CONTROLLER_RETIREMENT.md#manual-reconciliation-and-finalisation).
 
 ## Monetary records
 

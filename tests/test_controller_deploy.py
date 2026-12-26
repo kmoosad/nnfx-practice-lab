@@ -1,6 +1,7 @@
 """Controller deployment using temporary package copies, synthetic plans and a simulated service manager."""
 import base64
 from contextlib import nullcontext
+from dataclasses import asdict
 from hashlib import sha256
 import json
 import os
@@ -240,6 +241,50 @@ class RolloutChecks(unittest.TestCase):
         self.assertEqual(args[:len(d.INSPECT)],d.INSPECT)
         self.assertEqual(args[-2], 'practice-check')
         return '{"plan_valid": true}'
+
+    def retire(self, c, *, archived):
+        original = dict(self.original_plans[c], account_binding_sha256='a'*64, manifest_sha256='b'*64)
+        receipt = dict(original_plan=original, experiment=asdict(self.registry[c]), receipt_id='c'*32,
+                       disabled_at='2026-12-12T01:00:00Z', timer_stopped=True, phase='disabled')
+        if archived:
+            receipt.update(phase='archived', final=dict(snapshot_id='d'*32, boundary='10', currency='AUD',
+                           refreshed_at='2026-12-12T02:00:00Z', opening_balance='10', balance='11',
+                           trading_pl='1', cash_adjustments='0'))
+        raw = d.encoded(dict(original, enabled=False, retirement=receipt))
+        (self.plans/(c+'.json')).write_bytes(raw)
+        self.timers[c] = ['disabled','inactive']
+        return raw
+
+    def test_release_renews_disabled_without_rearming_and_keeps_archive_bytes(self):
+        sealed = self.retire('east-7', archived=True)
+        disabled = self.retire('receipt', archived=False)
+        d.deploy(self.base, {MODULE:b'next = 2'})
+        self.assertEqual((self.plans/'east-7.json').read_bytes(), sealed)
+        updated = json.loads((self.plans/'receipt.json').read_bytes())
+        self.assertEqual(updated['retirement'], json.loads(disabled)['retirement'])
+        self.assertFalse(updated['enabled'])
+        self.assertNotEqual(updated['code_sha256'], self.base)
+        self.assertNotIn('east-7', self.inspected)
+        self.assertIn('receipt', self.inspected)
+        for c in ('receipt', 'east-7'):
+            self.assertEqual(self.timers[c], ['disabled','inactive'])
+            self.assertNotIn(('enable',d.q.qualification_timer(c)),self.calls)
+
+    def test_all_archived_release_never_restores_or_rewrites_history(self):
+        sealed = {c:self.retire(c, archived=True) for c in self.controllers}
+        d.deploy(self.base, {MODULE:b'next = 2'})
+        self.assertFalse(self.inspected)
+        self.assertTrue(all(not check for check in self.binding_checks))
+        for c, raw in sealed.items():
+            self.assertEqual((self.plans/(c+'.json')).read_bytes(), raw)
+            self.assertEqual(self.timers[c], ['disabled','inactive'])
+
+    def test_contradictory_retired_schedule_blocks_release_before_mutation(self):
+        self.retire('receipt', archived=False)
+        self.timers['receipt'] = ['enabled','inactive']
+        with self.assertRaisesRegex(ValueError, 'Retired schedule'):
+            d.deploy(self.base, {MODULE:b'next = 2'})
+        self.assertFalse(self.calls)
 
     def test_multi_controller_success_preserves_plans_and_independent_timer_states(self):
         self.timers['east-7'] = ['enabled','inactive']

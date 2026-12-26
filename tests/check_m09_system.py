@@ -98,6 +98,8 @@ def fixture_definition(service, timer, dashboard, *, prefix, fixture, worker, da
         raise ValueError('Deployed dashboard command differs from the reviewed template')
     # Translate the template before inserting the worker command: fixture itself
     # contains DATA, so translating afterward would duplicate its directory.
+    # Never expose the operating request directory to the isolated fixture.
+    dashboard = dashboard.replace('ReadWritePaths=/run/nnfx-practice-disable', 'ReadWritePaths=/tmp')
     dashboard = dashboard.replace(str(DATA), str(fixture))
     expected = expected.replace(str(DATA), str(fixture))
     dashboard = dashboard.replace(expected, f'ExecStart={PYTHON} {dashboard_worker} {fixture} {port}')

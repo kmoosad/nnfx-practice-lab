@@ -29,7 +29,7 @@ def controller_exclusion(root, binding):
 
 
 @contextmanager
-def maintenance(root, binding, service):
+def maintenance(root, binding, service, *, allow_disabled=False):
     """Require pause_timer/timer_active/service_active/launch_pending/restore_timer.
 
     All controller invocations use the same exclusion. The adapter prevents
@@ -37,7 +37,11 @@ def maintenance(root, binding, service):
     Callers close the notebook before leaving this context, including on failure.
     """
     with controller_exclusion(root, binding):
+        from .retirement import require_writable
+        state = require_writable(root, binding.experiment, allow_disabled=allow_disabled)
         prior = service.timer_active()
+        if prior and state == 'disabled':
+            raise MaintenanceDeferred('Disabled controller has an unexpected active timer')
         try:
             service.pause_timer()
             if service.timer_active() or service.service_active() or service.launch_pending():

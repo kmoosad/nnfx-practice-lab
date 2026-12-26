@@ -66,6 +66,15 @@ state and verifying the next launch. Only the code and host evidence references 
 the final plans. A separately provisioned controller joins the next release through its
 registered binding and approved recurring plan. No account is initialized or dispatched.
 
+### Retired controllers
+
+After the [retirement upgrade](CONTROLLER_RETIREMENT.md#installation-and-recovery), keep every
+registry row, sealed plan and notebook in scope. Disabled and archived timers must already be
+disabled and inactive. Finish interrupted revocation before rollout. Renew only current code
+and control references in disabled plans, retaining the original plan and revocation. Archived
+plans remain byte-identical and skip private binding and current code checks. Restore only the
+previously eligible schedules. Never use an older backup to reverse a retirement.
+
 ## Recovery
 
 Keep setup evidence and release receipts under `/etc/nnfx-practice/upgrades/controller-*`.

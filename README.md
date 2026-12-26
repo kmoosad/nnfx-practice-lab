@@ -2,7 +2,8 @@
 
 Forward-test manually selected NNFX strategies on independent OANDA practice
 accounts. Each controller records actual broker results in its SQLite notebook. The
-Flask/Jinja dashboard reads those notebooks.
+Flask/Jinja dashboard shows active and archived notebooks. See
+[controller retirement](docs/CONTROLLER_RETIREMENT.md) and [installation status](docs/STATUS.md).
 
 Use the map for feature work, the [current handoff](docs/STATUS.md#current-handoff) for
 operating work and the [feature brief](docs/IMPLEMENTATION_PLAN.md#feature-brief-template)
@@ -22,7 +23,7 @@ links individual scenarios to coverage.
 | Open-trade management | [Management rules](PROJECT_BRIEF.md#manage-open-trades) | [manage_open](nnfx_practice/manage_open.py) | [management checks](tests/test_m05.py) |
 | Sizing and entry | [Sizing/protection](docs/DETAILED_DESIGN.md#sizing-and-two-leg-entry) | [sizing](nnfx_practice/sizing.py), [entry](nnfx_practice/entry.py) | [entry checks](tests/test_m06.py) |
 | Master and disposition | [State rules](docs/DETAILED_DESIGN.md#state-rules) | [master](nnfx_practice/master.py), [disposition](nnfx_practice/disposition.py) | [run and disposition](tests/test_m07.py) |
-| Practice lifecycle | [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) / [connection pacing](docs/ARCHITECTURE.md#runtime-and-deployment) | [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
+| Practice lifecycle | [Retirement](docs/CONTROLLER_RETIREMENT.md) / [Lifecycle](docs/IMPLEMENTATION_PLAN.md#practice-lifecycle) / [connection pacing](docs/ARCHITECTURE.md#runtime-and-deployment) | [disable](deploy/retire_controller.py), [finalise](nnfx_practice/finalise.py), [guarded practice](nnfx_practice/qualification.py), [initialization](nnfx_practice/lifecycle.py) | [retirement](tests/test_retirement.py), [single mode](tests/test_practice_mode.py), [scheduled trading](tests/test_m10_automatic.py) |
 | Ledger and dashboard | [Accounting](docs/DETAILED_DESIGN.md#monetary-records) / [presentation](docs/ARCHITECTURE.md#notebook-dashboard) | [ledger](nnfx_practice/ledger.py), **[dashboard](nnfx_practice/dashboard.py)** | **[dashboard views](tests/test_m08.py)**, [ledger checks](tests/test_m02.py) |
 | Host and releases | [Operations](docs/OPERATIONS.md) / [updates](docs/CONTROLLER_DEPLOYMENT.md) | [host](nnfx_practice/host.py), [controller releases](deploy/controller_deploy.py), [backup](deploy/nnfx-backup) | [host fixtures](tests/test_m09.py), [releases](tests/test_controller_deploy.py), [backup and restore](tests/test_practice_backup.py) |
 | Independent experiments | [Python 02](docs/PYTHON_02.md) / [03](docs/PYTHON_03.md) / [04](docs/PYTHON_04.md) / [05](docs/PYTHON_05.md) | Installers [02](deploy/add_python02.py), [03](deploy/add_python03.py), [04](deploy/add_python04.py), [05](deploy/add_python05.py) · [04/05 initialization](deploy/initialize_python04_05.py) | Setup [02](tests/test_python02_deployment.py), [03](tests/test_python03_deployment.py), [04](tests/test_python04_deployment.py), [05](tests/test_python05.py) |
@@ -72,7 +73,7 @@ configuration root. Repeat setup when a new evidence directory is needed.
 
    ```sh
    "$NNFX_PYTHON" -m unittest tests.test_m02 tests.test_transaction_import \
-     tests.test_m05 tests.test_m06 tests.test_m07 -v
+     tests.test_m05 tests.test_m06 tests.test_m07 tests.test_retirement -v
    ```
 
 4. **Offline dashboard.** Exercise controller and journal views and retain synthetic pages and rows.
@@ -91,7 +92,7 @@ configuration root. Repeat setup when a new evidence directory is needed.
    ```
 
 6. **Local dashboard service.** Provide an isolated registry and compatible fixture
-   notebook under the task root. View `/controllers` and `/notebooks` on localhost
+   notebook under the task root. View `/controllers`, `/notebooks` and `/archive` on localhost
    port 8881. Expect HTTP 200 and check the fixture data. Stop with Ctrl-C.
 
    ```sh
@@ -99,7 +100,7 @@ configuration root. Repeat setup when a new evidence directory is needed.
    ```
 
 7. **Read-only practice access and account preflight.** Put one `PRACTICE_TOKEN` in the
-   root's mode-0600 `.env`. Remove all per-account tokens. `--access` checks every registered
+   root's mode-0600 `.env`. Remove all per-account tokens. `--access` checks each active
    account summary, including ID and currency. For full preflight set `controller`, `platform`,
    `division` and non-secret `profile_ref` from the authorized profile.
    [Registry](config.example.toml) · [Private settings](.env.example)

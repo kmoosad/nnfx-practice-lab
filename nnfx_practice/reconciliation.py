@@ -101,9 +101,9 @@ def _issue(db, code, identity, at, evidence, *, pair=None, leg=None, set_id=None
         """, (prefix + uuid4().hex, pair, code, at, at, set_id, leg["leg_no"] if leg else None, attempt_id, encoded))
 
 
-def _history(broker, cursor, boundary, *, deferred=None):
+def _history(broker, cursor, boundary, *, deferred=None, track_watermark=False):
     records = _Records()
-    for body in broker.history(cursor, boundary, deferred=deferred):
+    for body in broker.history(cursor, boundary, deferred=deferred, track_watermark=track_watermark):
         records.add(body)
     if cursor != boundary and boundary not in records:
         raise BrokerError("Broker history is missing the requested boundary transaction")
@@ -545,7 +545,14 @@ def _optional(read, identifier):
         raise
 
 
-def _closing_records(db, broker, snapshot, cursor, records):
+def _closing_records(db, broker, snapshot, cursor, records, *, deferred=None):
+    def lookup_read(method, identifier):
+        read = _optional(method, identifier)
+        if (deferred is not None and read is not None and 'lastTransactionID' in read.body
+                and _number(read.boundary) > _number(snapshot.boundary)):
+            deferred.add(read.boundary)
+        return read
+
     reductions = {}
     for identifier, body in records.items():
         for effect, trade_id, units, price, _ in fill_details(body):
@@ -575,7 +582,7 @@ def _closing_records(db, broker, snapshot, cursor, records):
         if local_close or complete_close:
             # An actual closing fill contains its order ID and broker cause.
             continue
-        trade = _optional(broker.trade, trade_id)
+        trade = lookup_read(broker.trade, trade_id)
         references = []
         if trade is not None:
             detail = trade.body["trade"]
@@ -587,7 +594,7 @@ def _closing_records(db, broker, snapshot, cursor, records):
 
         stops = {leg[name] for name in ("current_stop_order_id", "original_stop_order_id")} - {None}
         for stop_id in sorted(stops, key=_number):
-            order = _optional(broker.order, stop_id)
+            order = lookup_read(broker.order, stop_id)
             if order is None:
                 continue
             detail = order.body["order"]
@@ -598,6 +605,8 @@ def _closing_records(db, broker, snapshot, cursor, records):
 
         for reference in sorted({broker_id(value) for value in references}, key=_number):
             if _number(reference) > _number(snapshot.boundary):
+                if deferred is not None:
+                    deferred.add(reference)
                 continue
             if reference not in records and reference not in lookup:
                 known = db.execute("SELECT body_json FROM broker_transactions WHERE transaction_id = ?",
@@ -605,7 +614,7 @@ def _closing_records(db, broker, snapshot, cursor, records):
                 if known is not None:
                     lookup[reference] = json.loads(known[0])
                 else:
-                    found = _optional(broker.transaction, reference)
+                    found = lookup_read(broker.transaction, reference)
                     lookup[reference] = found.body["transaction"] if found is not None else None
                     if _number(reference) > _number(cursor):
                         raise BrokerError("Broker history omitted a referenced closing transaction",
@@ -761,6 +770,9 @@ def _save_snapshot(db, broker, snapshot_id, purpose, read, at, *, failure=None, 
             "orders": [item.get("id") for item in account.get("orders", []) if isinstance(item, dict)]
             if isinstance(account.get("orders"), list) else [],
         })
+    if purpose == 'retirement':
+        evidence['counts'] = {key: account.get(key) for key in
+                              ('openTradeCount', 'openPositionCount', 'pendingOrderCount')}
     if failure is not None and failure.evidence is not None:
         evidence["failure"] = failure.evidence
     if deferred:
@@ -804,9 +816,11 @@ def reconcile_snapshot(db, broker, *, purpose="reporting", snapshot_id=None, on_
         read = broker.account()
         snapshot = _snapshot(read)
         deferred = set()
-        records = _history(broker, cursor, snapshot.boundary, deferred=deferred)
+        records = _history(broker, cursor, snapshot.boundary, deferred=deferred,
+                           track_watermark=purpose == 'retirement')
         with localcontext(prec=80):
-            supplements = _closing_records(db, broker, snapshot, cursor, records)
+            supplements = _closing_records(db, broker, snapshot, cursor, records,
+                                           deferred=deferred if purpose == 'retirement' else None)
         with transaction(db), localcontext(prec=80):
             # A crash may have left a prepared intent before any response commit.
             # Later confirmation must not silently erase the operator's issue.

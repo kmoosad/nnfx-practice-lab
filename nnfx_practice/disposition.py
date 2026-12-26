@@ -99,9 +99,9 @@ def record_disposition(root, controller_id, broker, *, service, issue_id, operat
     """
     if not all(isinstance(value, str) and value.strip() for value in (issue_id, operator_id, explanation)):
         raise ValueError('Issue, operator and explanation are required')
-    binding = bound_broker(root, controller_id, broker)
-    with maintenance(root, binding, service):
-        with open_notebook(root, binding) as db:
+    binding = bound_broker(root, controller_id, broker, allow_disabled=True)
+    with maintenance(root, binding, service, allow_disabled=True):
+        with open_notebook(root, binding, allow_disabled=True) as db:
             issue = db.execute('SELECT * FROM issues WHERE issue_id = ?', (issue_id,)).fetchone()
             if issue is None:
                 raise ValueError('Unknown notebook issue')

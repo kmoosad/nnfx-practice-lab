@@ -1,0 +1,11 @@
+[Unit]
+Description=Revoke NNFX practice controller %i and disable its timer
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -ISB /usr/local/lib/nnfx-retirement/deploy/retire_controller.py consume %i
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+UMask=0077

@@ -1,7 +1,6 @@
 # NNFX Practice Lab project brief
 
-Accepted 10 November 2026; architecture decisions incorporated 15 November, journal/filters 25 November,
-and the owner's single practice mode decision 28 November 2026.
+Accepted 10 November 2026. Includes the owner's single practice mode and permanent retirement decisions.
 
 ## Purpose and principles
 
@@ -23,8 +22,8 @@ reconciled snapshot; legacy identifiers remain compatible without creating a sec
 ## Strategy selection
 
 Select a completed C1+C2+Exit research result for each new forward test. Record the result, exact implementations,
-parameters and accepted rules in its notebook. Each strategy needs its own controller, practice account and
-notebook. Python 01–03 retain their original C1 and Exit rules. [Python 04](docs/PYTHON_04.md) and
+parameters and accepted rules in its notebook. Each experiment needs a new controller and notebook and an exclusive
+account assignment. Python 01–03 retain their original C1 and Exit rules. [Python 04](docs/PYTHON_04.md) and
 [Python 05](docs/PYTHON_05.md) act on provisional C1 and Exit events at 16:50 New York. Each stage uses
 its own partial capture. C2 must agree with C1 on the entry capture. Keep each result's selected Exit mapping.
 
@@ -167,10 +166,12 @@ Record actual broker fills, including differences from requested levels. The 2% 
 initial stop risk, not a guaranteed realised-loss limit. A stop placed at entry does not imply that actual
 execution or the result after charges will be exactly zero.
 
-## Notebook and observational dashboard
+## Notebook and practice dashboard
 
-Use the existing NNFX dashboard at <http://192.168.51.10:8877/> as the presentation reference. The new
-dashboard is purely observational and does not start runs, change strategies or place or modify trades.
+Use <http://192.168.51.10:8877/> as the presentation reference. Anyone on the demo dashboard can
+[disable a controller permanently](docs/CONTROLLER_RETIREMENT.md) while idle. The dashboard cannot start
+runs, change strategies or contact OANDA. The owner closes trades at OANDA. Manual reconciliation
+moves the experiment to Archive and releases its account only after verification.
 
 The Controller page shows master runs, child-process progress, completion status, timing and failures. The
 Notebooks page lists each notebook's name, linked controller, strategy and signal rules, account balance,
@@ -210,9 +211,9 @@ Retain the simple master and two-child-controller structure. Organise the Python
 clearly within the project. The [design](docs/DETAILED_DESIGN.md#configuration-and-records) specifies code and
 separate notebook storage boundaries.
 
-Use one OANDA practice token for every account in the private `.env`. Keep distinct account IDs
-and a home currency and candle lookback per controller. Maintain the one-to-one controller/account
-mapping. Keep credentials out of committed files, notebooks and displayed logs.
+Use one private `.env` practice token and per-controller currency and candle lookback. Each unarchived
+controller reserves a distinct account. Reuse requires a new controller, notebook and opening snapshot.
+Keep credentials out of committed files, notebooks and displayed logs.
 
 ## Acceptance criteria
 
@@ -225,7 +226,7 @@ mapping. Keep credentials out of committed files, notebooks and displayed logs.
    results and monetary results, including applicable charges.
 4. Order failures and unfinished runs are visible. Uncertain orders, incomplete entries and failed protection
    changes are handled by the operator, with new entries blocked for affected pairs while issues remain open.
-5. The observational dashboard accurately presents controller outcomes and notebook/account information with
+5. The practice dashboard accurately presents controller outcomes and notebook/account information with
    refresh times and visible failures.
 6. Qualify each notebook and strategy with controlled checks covering lab calculation equivalence, long and
    short entries, opposite C1 and Exit events, reversals, simultaneous signals, stops, targets, break-even

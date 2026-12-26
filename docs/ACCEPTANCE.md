@@ -172,7 +172,7 @@ Two accounts/controllers/notebooks isolate requests, records, locks and reports.
 Rotate one shared token and confirm every binding uses it without changing identity.
 Reject missing, duplicate or account-specific tokens. [Read-only access checks](../tests/test_m04.py)
 must detect a wrong account or currency even on HTTP 200 and omit private response bodies.
-Reject duplicates, unsafe paths, account/currency mismatch and mutation of strategy,
+Reject duplicate unarchived accounts, unsafe paths, account/currency mismatch and mutation of strategy,
 rules/count/history before orders. Original strategy manages its original trades;
 a change needs a new combination. Keep Q0/A0/bindings immutable across repeats.
 Exclude controller launches throughout maintenance reads/writes; restore each
@@ -180,6 +180,16 @@ prior timer state after notebook release, including failure/initially paused cas
 Tests: [bindings](../tests/test_m01.py), [master](../tests/test_m07.py),
 [Python 02](../tests/test_python02.py), [Python 03](../tests/test_python03.py), [Python 04](../tests/test_python04_deployment.py),
 [Python 05](../tests/test_python05.py).
+
+### Permanent retirement and account reuse
+
+[Retirement checks](../tests/test_retirement.py) exercise the confirmed POST, revocation before
+timer shutdown, no stale claim or restart, manual GETs, blocked and interrupted reconciliation,
+archived journals and histories, and a fresh Q0 after reuse. Check controller name, full indicator
+titles, disable date and trading P/L after charges excluding transfers. Check the copy fallback,
+keyboard, small screens and links back to the correct experiment. Require mixed and all-archived
+[release checks](../tests/test_controller_deploy.py) and [backup recovery](../tests/test_practice_backup.py).
+Test fixtures cannot establish operating timer, privilege or OANDA behaviour.
 
 ## Account and execution evidence
 

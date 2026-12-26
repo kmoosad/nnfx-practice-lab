@@ -1,6 +1,7 @@
 """Exercise the operator command against two bound notebooks on isolated storage."""
 
 from contextlib import closing, redirect_stderr, redirect_stdout
+from dataclasses import asdict
 import fcntl
 import hashlib
 import io
@@ -111,6 +112,31 @@ class PracticeBackupTests(NotebookCase):
         self.invoke()
         self.assertEqual(len(list(self.usb.iterdir())), 2)
         self.assertEqual(list(self.work.glob('nnfx-practice-backup-*')), [])
+
+    def test_retirement_preserves_original_evidence_after_a_later_release(self):
+        path = self.settings/'qualification/controller-a.json'
+        original = dict(json.loads(path.read_bytes()), enabled=True, run_id='initial',
+                        account_binding_sha256='a'*64, manifest_sha256='b'*64,
+                        config_sha256='c'*64, code_sha256='d'*64)
+        proof = self.settings/'old.json'
+        proof.write_bytes(b'{"original":true}')
+        digest = hashlib.sha256(proof.read_bytes()).hexdigest()
+        original['evidence']['old'] = dict(path=str(proof), sha256=digest)
+        receipt = dict(original_plan=original, experiment=asdict(self.binding().experiment), receipt_id='f'*32,
+                       disabled_at='2026-12-10T21:50:00Z', timer_stopped=True, phase='archived',
+                       final=dict(snapshot_id='e'*32, boundary='10', currency='USD',
+                                  refreshed_at='2026-12-10T23:50:00Z', opening_balance='10', balance='10',
+                                  cash_adjustments='0', trading_pl='0'))
+        path.write_text(json.dumps(dict(original, enabled=False, evidence={}, retirement=receipt)))
+        self.invoke()
+        archive, = self.usb.iterdir()
+        recovered = self.work/'restore'
+        recovered.mkdir()
+        subprocess.run(['tar','--zstd','-xf',archive,'-C',recovered], check=True)
+        self.assertEqual((recovered/'settings/qualification/controller-a.json').read_bytes(), path.read_bytes())
+        self.assertEqual((recovered/'evidence'/(digest+'.json')).read_bytes(), proof.read_bytes())
+        self.assertTrue((recovered/'data/var/notebooks/notebook-a.sqlite3').exists())
+        self.assertTrue((recovered/'data/var/qualification/controller-a/2026-12-04.claim').exists())
 
     def test_without_sidecars(self):
         fresh = self.paths[1]

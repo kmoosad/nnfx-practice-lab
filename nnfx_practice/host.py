@@ -155,7 +155,7 @@ def main():
         from .broker import PracticeBroker
         from .config import load_binding
         from .disposition import record_disposition
-        binding = load_binding(args.root, args.controller_id)
+        binding = load_binding(args.root, args.controller_id, allow_disabled=True)
         with PracticeBroker(binding) as broker:
             record_disposition(args.root, args.controller_id, broker,
                                service=controller_service(args.controller_id), issue_id=args.issue_id,

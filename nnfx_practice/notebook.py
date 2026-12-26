@@ -90,8 +90,10 @@ def _connect(path, mode):
 
 
 @contextmanager
-def open_notebook(root: Path, binding: Binding, *, create: bool = False):
+def open_notebook(root: Path, binding: Binding, *, create: bool = False, allow_disabled=False):
     """Open a bound writer or explicitly create and bind an empty notebook."""
+    from .retirement import require_writable
+    require_writable(root, binding.experiment, allow_disabled=allow_disabled and not create)
     if binding.connection.lookback_candles != binding.manifest.lookback_candles:
         raise ConfigurationError("Configured lookback differs from the qualified count")
     shared = bool(os.environ.get('NNFX_NOTEBOOK_READ_GROUP'))
